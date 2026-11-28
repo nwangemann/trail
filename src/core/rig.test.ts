@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Station } from './layout.ts';
-import { createRig, rigSettled, snapRig, stepRig } from './rig.ts';
+import { ARRIVAL, arriveRig, createRig, rigSettled, snapRig, stepRig } from './rig.ts';
 
 const a: Station = { position: [0, 2, 10], target: [0, 1, 0], focus: [0, 1, 0] };
 const b: Station = { position: [12, 3, -16], target: [12, 2, -24], focus: [12, 2, -24] };
@@ -80,5 +80,30 @@ describe('camera rig', () => {
     snapRig(rig, a);
     stepRig(rig, b, 5);
     expect(rig.position[0].value).toBeLessThan(12);
+  });
+
+  it('arrives from behind and above, looking where the station looks, and settles in', () => {
+    const rig = createRig();
+    arriveRig(rig, a);
+    // Station a looks from z = 10 toward z = 0: behind it is further along +Z.
+    expect(at(rig)).toEqual([0, 2 + ARRIVAL.up, 10 + ARRIVAL.back]);
+    expect(rig.target.map((s) => s.value)).toEqual([0, 1, 0]);
+    expect(rig.placed).toBe(true);
+    let highest = 0;
+    for (let i = 0; i < 60 * 4; i++) {
+      stepRig(rig, a, 1 / 60);
+      highest = Math.max(highest, rig.position[1].value + rig.lift);
+      // It only ever comes closer: no overshoot past the station.
+      expect(rig.position[2].value).toBeGreaterThanOrEqual(10 - 1e-6);
+    }
+    expect(highest).toBeLessThanOrEqual(2 + ARRIVAL.up + 1e-6);
+    expect(rigSettled(rig, a)).toBe(true);
+  });
+
+  it('arrives along the line of sight of a station that looks sideways', () => {
+    const rig = createRig();
+    const side: Station = { position: [5, 2, 0], target: [0, 2, 0], focus: [0, 2, 0] };
+    arriveRig(rig, side);
+    expect(at(rig)).toEqual([5 + ARRIVAL.back, 2 + ARRIVAL.up, 0]);
   });
 });

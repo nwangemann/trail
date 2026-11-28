@@ -12,7 +12,7 @@ import {
   stepLook,
   type LookState,
 } from '../core/look.ts';
-import { RIG_MAX_DT, createRig, stepRig, type Rig } from '../core/rig.ts';
+import { RIG_MAX_DT, arriveRig, createRig, stepRig, type Rig } from '../core/rig.ts';
 import type { Route } from '../core/route.ts';
 import { projectIndex, stopIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
@@ -49,7 +49,9 @@ function aim(camera: Camera, rig: Rig, look: LookState, v: Scratch) {
  * the route or the window's shape changes; each frame only advances the springs and copies them
  * to the camera. Nothing else in the app moves the camera. A mouse drag on the canvas turns the
  * view a little and it eases back on release (`core/look.ts`); that changes where the camera
- * looks, never where it stands or the route. Renders nothing.
+ * looks, never where it stands or the route. When the page opens at home, the camera starts
+ * behind and above the home station and settles in; under reduced motion, or on a link to any
+ * other place, it starts at its station. Renders nothing.
  */
 export function CameraRig() {
   const route = useSyncExternalStore(subscribeRoute, currentRoute);
@@ -69,6 +71,8 @@ export function CameraRig() {
     [route, width, height],
   );
   const rig = useMemo(() => createRig(), []);
+  // The page opened at home: the camera arrives there. Any other link opens at its station.
+  const opensAtHome = useMemo(() => currentRoute().space === 'home', []);
   const look = useMemo(() => createLook(), []);
   const scratch = useMemo<Scratch>(() => ({ from: [0, 0, 0], to: [0, 0, 0], out: [0, 0, 0] }), []);
   const canvas = useThree((s) => s.gl.domElement);
@@ -76,6 +80,7 @@ export function CameraRig() {
 
   useFrame(({ camera }, delta) => {
     const reduced = prefersReducedMotion();
+    if (!rig.placed && opensAtHome && route.space === 'home' && !reduced) arriveRig(rig, station);
     stepRig(rig, station, delta, reduced);
     stepLook(look, Math.min(delta, RIG_MAX_DT), reduced);
     aim(camera, rig, look, scratch);
