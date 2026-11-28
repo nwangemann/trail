@@ -2,6 +2,8 @@ import { Suspense, lazy } from 'react';
 import { AboutPanel } from './AboutPanel.tsx';
 import { ContactCard } from './ContactCard.tsx';
 import { Dock } from './Dock.tsx';
+import { Hint } from './Hint.tsx';
+import { KeyHelp } from './KeyHelp.tsx';
 import { ProjectList } from './ProjectList.tsx';
 import { ProjectPanel } from './ProjectPanel.tsx';
 import { StatusLine } from './StatusLine.tsx';
@@ -14,8 +16,8 @@ import { useKeys } from './useKeys.ts';
 const Scene = lazy(() => import('../scene/Scene.tsx'));
 
 /**
- * The scene with the interface over it: title block, dock, panels, legends, keys, wheel and
- * swipe, and the status line. Loaded as its own chunk, after the resume has painted.
+ * The scene with the interface over it: title block, dock, panels, legends, the key list and
+ * the first-visit hint, keys, wheel and swipe, and the status line. Loaded as its own chunk, after the resume has painted.
  */
 export default function World() {
   useKeys();
@@ -27,11 +29,13 @@ export default function World() {
       </Suspense>
       <TitleBlock />
       <div className="corner-links">
+        <KeyHelp />
         <AboutPanel />
         <a className="plain-link" href="?plain">
           Plain resume
         </a>
       </div>
+      <Hint />
       <Dock />
       <StopPanel />
       <Timeline />

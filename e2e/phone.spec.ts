@@ -57,7 +57,7 @@ test('home: the title, the facts, the corner links and the dock stay apart and i
     expect(b.x + b.width).toBeLessThanOrEqual(375);
   }
   await expectThumbSized(dock.getByRole('link'));
-  await expectThumbSized(page.locator('.corner-links > button, .corner-links > a'));
+  await expectThumbSized(page.locator('.corner-links > button:visible, .corner-links > a:visible'));
   expect(await contrastFailures(page)).toEqual([]);
   // The page itself never scrolls sideways.
   expect(await page.evaluate('document.documentElement.scrollWidth')).toBeLessThanOrEqual(375);

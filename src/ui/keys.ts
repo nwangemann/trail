@@ -1,0 +1,17 @@
+/** The keyboard controls, as the key list shows them (docs/world.md, "Controls"). */
+export const KEY_LIST: readonly { keys: readonly string[]; does: string }[] = [
+  { keys: ['1', '2', '3', '4'], does: 'Home, Career, Projects, Contact' },
+  { keys: ['→', 'D'], does: 'Next stop or project' },
+  { keys: ['←', 'A'], does: 'Previous stop or project' },
+  { keys: ['Esc'], does: 'Up one level: an item, then its section, then home' },
+  { keys: ['H'], does: 'Home' },
+  { keys: ['Tab'], does: 'Move between the links and buttons' },
+  { keys: ['?'], does: 'Show this list' },
+];
+
+/** The other ways to move, listed under the keys. */
+export const OTHER_WAYS: readonly string[] = [
+  'Scroll, or swipe, to step through stops and projects.',
+  'Click or tap a building, a wagon, a signpost arm or the telegraph office to open it.',
+  'Drag with the mouse to look around a little.',
+];

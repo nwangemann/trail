@@ -60,6 +60,8 @@
 ### Interface
 
 - The About and plain resume links stand on a darker backdrop, so they pass contrast over the brightest sky.
+- A key list (`?` or the Keys button) and a one-line hint at home on a first visit.
+- While the resume fades out under the scene it can no longer take focus.
 - An About dialog for other engineers: the stack, how the scene is made, and that the page has no downloads after load and no trackers.
 
 ### Loading

@@ -66,10 +66,11 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
   page,
 }) => {
   for (const [path, expected] of [
-    ['/', ['About', 'Plain resume', 'Home', 'Career', 'Projects', 'Contact']],
+    ['/', ['Keys', 'About', 'Plain resume', 'Home', 'Career', 'Projects', 'Contact']],
     [
       '/#/career/hovrtek',
       [
+        'Keys',
         'About',
         'Plain resume',
         'Home',
@@ -83,7 +84,16 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
     ],
     [
       '/#/projects',
-      ['About', 'Plain resume', 'Home', 'Career', 'Projects', 'Contact', PROJECTS[0]!.title],
+      [
+        'Keys',
+        'About',
+        'Plain resume',
+        'Home',
+        'Career',
+        'Projects',
+        'Contact',
+        PROJECTS[0]!.title,
+      ],
     ],
   ] as const) {
     // A fresh page each time: a change of address alone would keep the last focus.

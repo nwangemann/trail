@@ -168,3 +168,36 @@ test('About opens a dialog that holds the keyboard, and Escape closes it without
   await expect(page).toHaveURL(/#\/career\/hovrtek$/);
   await expect(about).toBeFocused();
 });
+
+test('? opens the key list, and Escape closes it without moving', async ({ page }) => {
+  await page.goto('/#/projects');
+  await expect(page.getByRole('status')).toHaveText(/^Projects/);
+  await page.keyboard.press('?');
+  const keys = page.getByRole('dialog', { name: 'Keys' });
+  await expect(keys).toBeVisible();
+  await expect(keys).toContainText('Next stop or project');
+  await page.keyboard.press('Escape');
+  await expect(keys).toBeHidden();
+  await expect(page).toHaveURL(/#\/projects$/);
+  // The button opens the same list.
+  await page.getByRole('button', { name: 'Keys' }).click();
+  await expect(keys).toBeVisible();
+});
+
+test('the first-visit hint shows at home and goes at the first move', async ({ page }) => {
+  await page.goto('/');
+  const hint = page.getByText('Use the dock or the arrow keys');
+  await expect(hint).toBeVisible();
+  await page.keyboard.press('2');
+  await expect(hint).toBeHidden();
+  await page.keyboard.press('1');
+  await expect(page).toHaveURL(/#\/$/);
+  await page.waitForTimeout(800);
+  await expect(hint).toBeHidden();
+});
+
+test('a link to a place opens without the hint', async ({ page }) => {
+  await page.goto('/#/career');
+  await expect(page.getByRole('status')).toHaveText(/^Career/);
+  await expect(page.getByText('Use the dock or the arrow keys')).toHaveCount(0);
+});

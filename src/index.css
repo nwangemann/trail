@@ -249,6 +249,89 @@ a {
   cursor: pointer;
 }
 
+/* The Keys button is for a keyboard: a touch-only screen does not show it. */
+@media (hover: none) and (pointer: coarse) {
+  .keys-button {
+    display: none;
+  }
+}
+
+.key-list {
+  margin: 0;
+}
+
+.key-list div {
+  display: flex;
+  gap: 1rem;
+  padding: 0.3rem 0;
+}
+
+.key-list dt {
+  flex: none;
+  display: flex;
+  gap: 0.25rem;
+  width: 8.5rem;
+}
+
+.key-list dd {
+  margin: 0;
+}
+
+kbd {
+  min-width: 1.6rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.3rem;
+  font:
+    0.8125rem ui-monospace,
+    monospace;
+  text-align: center;
+}
+
+/* The first-visit hint: one line just above the dock, at home, until the first move. */
+.hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--dock-clear) - 0.1rem);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.15rem 0.7rem;
+  border-radius: 1rem;
+  background: var(--scrim);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    opacity 0.6s ease,
+    visibility 0.6s;
+}
+
+.hint.gone {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hint-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .hint-keys {
+    display: none;
+  }
+
+  .hint-touch {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint {
+    transition: none;
+  }
+}
+
 .about {
   width: min(34rem, 100% - 2rem);
   max-height: calc(100% - 2rem);
@@ -468,8 +551,9 @@ a {
     font-size: 0.8125rem;
   }
 
+  /* Above the dock and the first-visit hint. */
   .title-facts {
-    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    bottom: calc(7.1rem + env(safe-area-inset-bottom));
     margin: 0;
   }
 }

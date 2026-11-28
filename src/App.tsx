@@ -86,14 +86,12 @@ export function App() {
   const printing = usePrinting();
   const scene = started && !PLAIN && !failed;
   const resume = !scene || contextLost || !gone || printing;
+  // Fading out under the scene: still drawn for a moment, but no longer there to focus or read.
+  const leaving = scene && drawn && !contextLost && !printing;
   return (
     <>
       {resume && (
-        <div
-          className={
-            scene && drawn && !contextLost && !printing ? 'resume-layer leaving' : 'resume-layer'
-          }
-        >
+        <div className={leaving ? 'resume-layer leaving' : 'resume-layer'} inert={leaving}>
           {/* The way back to the scene is offered only where there is a scene to go back to. */}
           <Resume sceneLink={started && PLAIN} printButton={started} />
         </div>
