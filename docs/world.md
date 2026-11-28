@@ -6,12 +6,12 @@ This is the design of the scene: what is where, what each thing means, how a vis
 
 Dusk in the desert. A campfire burns at the centre; behind it the sun has just set over a small frontier town. The resume is laid out as places:
 
-| Space    | Place                             | What it holds                          | Link                                    |
-| -------- | --------------------------------- | -------------------------------------- | --------------------------------------- |
-| Home     | The campfire and the signpost     | Name, title, summary, headline numbers | `#/`                                    |
-| Career   | Main street, across the horizon   | Seven stops, oldest on the left        | `#/career`, `#/career/<stop id>`        |
-| Projects | Six wagons circled round the fire | The six repositories pinned on GitHub  | `#/projects`, `#/projects/<repository>` |
-| Contact  | The telegraph office              | GitHub and LinkedIn links              | `#/contact`                             |
+| Space    | Place                             | What it holds                         | Link                                    |
+| -------- | --------------------------------- | ------------------------------------- | --------------------------------------- |
+| Home     | The campfire and the signpost     | Name, title, summary, headline facts  | `#/`                                    |
+| Career   | Main street, across the horizon   | Seven stops, oldest on the left       | `#/career`, `#/career/<stop id>`        |
+| Projects | Six wagons circled round the fire | The six repositories pinned on GitHub | `#/projects`, `#/projects/<repository>` |
+| Contact  | The telegraph office              | GitHub and LinkedIn links             | `#/contact`                             |
 
 ## Map
 

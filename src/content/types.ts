@@ -52,7 +52,7 @@ export interface Profile {
   title: string;
   location: string;
   summary: string;
-  /** A few headline numbers for the home view. No traffic or revenue figures. */
+  /** A few headline facts for the home view, each read as "value label". No traffic or revenue figures. */
   facts: readonly { value: string; label: string }[];
   links: readonly ContactLink[];
 }

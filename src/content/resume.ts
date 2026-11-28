@@ -13,7 +13,7 @@ export const PROFILE: Profile = {
   facts: [
     { value: '6+', label: 'years building for the web' },
     { value: '8', label: 'engineers led' },
-    { value: '2', label: 'promotions in under three years' },
+    { value: 'Steady growth', label: 'in scope and team responsibility' },
   ],
   links: [
     {
