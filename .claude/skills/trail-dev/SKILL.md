@@ -41,3 +41,6 @@ The workspace `.claude/launch.json` defines `trail-web` on port 5177. Start it w
 - The Playwright preview server uses port 4177 (elemental 4173, soundscape 4175, solar 4176 and 4178). `npm run test:e2e` refuses to start while another `vite preview` of this folder is running.
 - Prettier realigns markdown tables. Find a table row by its first cell when editing it with a script, then run Prettier. `docs:check` fails when a package is installed but not in `docs/dependencies.md`, or the reverse.
 - Before editing, check that no other session is working in this checkout (`git status` showing files you didn't touch is the sign).
+- React Three Fiber sends `onClick` even after the pointer was dragged; it only reports the distance as `event.delta`. A clickable object must ignore clicks with `delta` above `LOOK.clickSlopPx` (`core/look.ts`), or a drag opens what it started on.
+- `e2e/` is type-checked without the DOM library, so `document` inside `page.evaluate` fails the build (and with it `npm run test:e2e`, as "webServer was not able to start"). Use locators and their assertions instead (`toHaveCSS`, `getAttribute`).
+- The preview tool looks for `.claude/launch.json` in this repo, not the workspace's, so `preview_start` by name fails. If `trail-web` is already running on 5177, open it by URL (`preview_start` with `url`).
