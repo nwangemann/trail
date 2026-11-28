@@ -5,6 +5,10 @@ import {
   FOG,
   FOV_DEG,
   HITCH,
+  MILEPOST,
+  STREET_LANTERNS,
+  milepostPosition,
+  streetLanternPosition,
   GROUND_SIZE,
   LIGHTS,
   MESA_BANDS,
@@ -86,6 +90,47 @@ describe('main street', () => {
     expect(walkerPosition(-4, 7)).toEqual([-18, 0, STREET.walkZ]);
     expect(walkerPosition(99, 7)).toEqual([18, 0, STREET.walkZ]);
     expect(STREET.walkZ).toBeGreaterThan(STREET.z);
+  });
+});
+
+describe('mileposts and street lanterns', () => {
+  it('stands mileposts in front of the walk line, in order, clear of the figure', () => {
+    for (const count of [1, 2, 3, 4]) {
+      const xs = Array.from({ length: count }, (_, i) => milepostPosition(3, 7, i, count));
+      for (const [i, p] of xs.entries()) {
+        expect(p[2]).toBe(MILEPOST.z);
+        expect(p[2]).toBeGreaterThan(STREET.walkZ);
+        // Clear of the figure at the stop, and inside the stop's own 6 m of street.
+        expect(Math.abs(p[0] - stopX(3, 7))).toBeGreaterThanOrEqual(1.2);
+        expect(Math.abs(p[0] - stopX(3, 7))).toBeLessThan(STREET.spacing / 2);
+        if (i > 0) expect(p[0] - xs[i - 1]![0]).toBeGreaterThanOrEqual(0.95);
+      }
+    }
+  });
+
+  it('follows its stop along the street', () => {
+    expect(milepostPosition(0, 7, 0, 1)[0] - stopX(0, 7)).toBe(
+      milepostPosition(6, 7, 0, 1)[0] - stopX(6, 7),
+    );
+  });
+
+  it('shares the width evenly when a stop has more than four milestones', () => {
+    const xs = Array.from({ length: 6 }, (_, i) => milepostPosition(2, 7, i, 6)[0]);
+    for (let i = 1; i < xs.length; i++) expect(xs[i]! - xs[i - 1]!).toBeCloseTo(0.92);
+    expect(xs[0]).toBe(stopX(2, 7) + MILEPOST.slots[0]);
+  });
+
+  it('lines eight lanterns along the street behind the figure at the last stop', () => {
+    const all = Array.from({ length: STREET_LANTERNS.count }, (_, i) =>
+      streetLanternPosition(i, 7),
+    );
+    expect(all).toHaveLength(8);
+    for (const [i, p] of all.entries()) {
+      expect(p[0]).toBeLessThan(stopX(6, 7) - 1);
+      expect(p[2]).toBeLessThan(STREET.walkZ);
+      expect(p[2]).toBeGreaterThan(STREET.z + 2.5);
+      if (i > 0) expect(all[i - 1]![0] - p[0]).toBeCloseTo(STREET_LANTERNS.spacing);
+    }
   });
 });
 

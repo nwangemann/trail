@@ -137,7 +137,8 @@ Seven stops, 6 m apart, oldest on the left. Each has a structure, a name board, 
 - **The figure:** the small figure from solar and elemental, with accessories added per stage (`CareerStop.stage`, 0 to 6). Accessories only ever accumulate, and its height grows from 0.85 to 1.0 of full size across the stages. There are two of him:
   - **By the fire** (`CAMP.figure`): as he is today, in the full kit of the last stage, standing and warming his hands. He is there in the home, projects and contact spaces and fades out in the career space.
   - **On the street:** the journey. He fades in when the career space opens, at the stage of the current stop, and walks along `STREET.walkZ` between stops while the camera travels with him. At the career overview he stands at the latest stop.
-- **Mileposts:** short posts in front of each structure, one per entry in `CareerStop.milestones`, with the label on a small board. They light up when their stop is current.
+- **Mileposts:** short posts in front of each structure, one per entry in `CareerStop.milestones`, with the label on a small board. They stand to either side of where the figure stops, never in front of him, in the order of the milestones (`milepostPosition` in `layout.ts`). They light up when their stop is current: brighter boards, full lettering and a small lantern on each.
+- **Team lanterns:** eight small lanterns on thin posts behind the figure at the last stop, one for each engineer on the team, lit once the last stop has been reached.
 - **Windows:** lit windows on a structure show that its stop has been reached; structures to the right of the current stop are dark. At the overview, and from anywhere outside the career space, all are lit.
 - **Name boards:** each building carries its organisation's name on a board over the door (the tent has a sign on two stakes beside the way in).
 

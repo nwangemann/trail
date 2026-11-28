@@ -101,6 +101,46 @@ export function walkerPosition(t: number, count: number): Vec3 {
   return [stopX(clamped, count), 0, STREET.walkZ];
 }
 
+/**
+ * Mileposts stand in front of the walk line, toward the camp, so their boards face the visitor.
+ * They keep to four places either side of where the figure stands, so none hides him.
+ */
+export const MILEPOST = {
+  z: STREET.walkZ + 1.2,
+  /** Offsets from the stop along X, left to right. */
+  slots: [-2.3, -1.3, 1.3, 2.3],
+} as const;
+
+/**
+ * Where milepost `index` of `count` stands at stop `stop` of `stops`. Mileposts are in the
+ * order of their milestones, left to right. One or two take the places nearest the figure;
+ * three add the far right, four fill every place; more than four share the stop's width evenly
+ * (and may then stand in front of him).
+ */
+export function milepostPosition(stop: number, stops: number, index: number, count: number): Vec3 {
+  const x = stopX(stop, stops);
+  const slots = MILEPOST.slots;
+  if (count > slots.length) {
+    const span = slots[slots.length - 1]! - slots[0]!;
+    return [x + slots[0]! + (span * index) / (count - 1), 0, MILEPOST.z];
+  }
+  // The first place used, so that the posts in use are as near the middle as they can be.
+  const first = count === 1 ? 2 : count === 4 ? 0 : 1;
+  return [x + slots[Math.min(first + index, slots.length - 1)]!, 0, MILEPOST.z];
+}
+
+/** Small lanterns along the street behind the figure at the last stop: one per engineer. */
+export const STREET_LANTERNS = { count: 8, spacing: 1.2, height: 1.6 } as const;
+
+/**
+ * Lantern `index` (0 is nearest the last stop), on its post just behind the walk line, in front
+ * of the boardwalks.
+ */
+export function streetLanternPosition(index: number, stops: number): Vec3 {
+  const last = stopX(stops - 1, stops);
+  return [last - 1.5 - index * STREET_LANTERNS.spacing, 0, STREET.walkZ - 0.35];
+}
+
 // ── Contact: the telegraph office ───────────────────────────────────────────
 
 /** Unit vector from the office toward the camera that looks at it. */

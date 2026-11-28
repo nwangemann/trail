@@ -35,4 +35,5 @@
 - He gains something at every stop: a book, a hat, a satchel, a vest and rope, a wider hat and boots, and at the last stop a lit lantern; he also stands a little taller each time.
 - The same figure, as he is today, stands by the campfire warming his hands in every space but career.
 - The horse: hitched by the telegraph office, led along the street at the sixth stop and ridden at the seventh.
+- Mileposts for every milestone, lit at the current stop, and eight lanterns along the street at the last stop, one for each engineer on the team.
 - A stop's view now starts at the ground in front of the building, clear of the dock, instead of centring on the building's middle.
