@@ -43,6 +43,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `flicker.ts`: the flicker of firelight, a brightness that wanders between 0.85 and 1.15 as a pure function of time.
 - `gesture.ts`: turns wheel deltas and swipe distances into at most one step per gesture. After a step it stays locked until the input has been quiet for 350 ms, so a trackpad flick's inertia cannot step twice.
 - `describe.ts`: `describeRoute`, the sentence the status line announces ("Career: Software Engineer at Extra Space Storage, stop 6 of 7"), and `SPACE_LABELS`, the dock's names for the spaces.
+- `signs.ts`: fitting a label to a board: where to break it into two lines and how large the lettering can be, from an estimate of text width.
 - `mesa.ts`: the far mesas: a seeded outline of flat tops and stepped sides, and its triangles for the scene.
 - `sky.ts`: the dusk sky as data: the gradient's stops, the sun's glow, and a seeded field of stars (the same sky every time).
 - `palette.ts`: every colour, with `contrast` to test text against WCAG AA, and `SCRIM_ALPHA`, how opaque the dark backdrop behind text over the scene must be for that text to pass over the brightest thing behind it.
@@ -68,6 +69,7 @@ The objects are a grey-box for now: plain boxes stand where they will be, under 
 - `Campfire.tsx`: the stones, logs, flames, halo and embers at the centre of the camp (`core/embers.ts`, `core/flicker.ts`). Clicking it goes home.
 - `Greybox.tsx`: one box per object not yet built, placed from `core/layout.ts`. A wagon, a building or the telegraph office opens its place when clicked.
 - `clickable.ts`: `opens(route)`, the props that make an object open a place: the click (unless the press moved more than 6 px) and the pointer cursor.
+- `signTexture.ts` and `SignText.tsx`: lettering for boards. The text is drawn once to a canvas, fitted by `core/signs.ts`, and shared as a texture by every board with the same text; the texture is disposed when the last board using it goes.
 - `Sky.tsx`: the sky sphere and the stars, each one draw call with a small shader, centred on the camera every frame (`core/sky.ts`).
 - `Lights.tsx`: the three lights: the flickering fire, the afterglow of the sunset and the dim light of the sky.
 - `Terrain.tsx`: the ground plane, the mesa bands as one unlit mesh (`core/mesa.ts`), and the scene's haze.
