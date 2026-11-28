@@ -27,6 +27,10 @@ export const PALETTE = {
   cactus: '#3f6b4f',
   window: '#ffc977',
 
+  /** The figure: elemental's warm off-white skin, and its eyes. */
+  figure: '#f5ead6',
+  figureEye: '#11151c',
+
   /** Fire and its light. */
   fireCore: '#fff1c2',
   fire: '#ff9a3c',
@@ -41,6 +45,10 @@ export const PALETTE = {
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;
+
+/** The figure's colours under the names solar and elemental use (`core/figure.ts`). */
+export const CHARACTER_COLOR = PALETTE.figure;
+export const EYE_COLOR = PALETTE.figureEye;
 
 const channel = (v: number) => {
   const c = v / 255;

@@ -13,6 +13,7 @@ import { QualityGovernor } from './QualityGovernor.tsx';
 import { Sky } from './Sky.tsx';
 import { Street } from './Street.tsx';
 import { Terrain } from './Terrain.tsx';
+import { Walker } from './Walker.tsx';
 
 /**
  * Colour (docs/world.md, "Look"). Output is sRGB, with no tone mapping: a surface in plain light
@@ -53,6 +54,7 @@ export default function Scene() {
         <Terrain />
         <Campfire />
         <Street />
+        <Walker />
         <Greybox />
         <CameraRig />
         {/* After the rig, so the sky is centred on where the camera is this frame. */}

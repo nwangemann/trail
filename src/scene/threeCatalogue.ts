@@ -32,6 +32,7 @@ export {
   WebGLRenderer,
   // JSX elements used in src/scene
   BoxGeometry,
+  CapsuleGeometry,
   DirectionalLight,
   Fog,
   Group,
