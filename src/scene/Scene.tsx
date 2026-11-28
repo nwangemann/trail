@@ -92,7 +92,8 @@ export default function Scene() {
 /**
  * The `?perf` overlay: draw calls, triangles, mean and p95 frame interval and the pixel ratio,
  * written straight into an `<output>` twice a second (no React state), and onto its `data-*`
- * attributes for scripts.
+ * attributes for scripts, which also carry what the scene holds on the GPU (geometries,
+ * textures, shader programs).
  */
 function usePerfOverlay() {
   const output = useRef<HTMLOutputElement>(null);
@@ -107,6 +108,9 @@ function usePerfOverlay() {
     el.dataset.mean = mean;
     el.dataset.p95 = p95;
     el.dataset.dpr = String(r.dpr);
+    el.dataset.geometries = String(r.geometries);
+    el.dataset.textures = String(r.textures);
+    el.dataset.programs = String(r.programs);
   }, []);
   return { output, report };
 }

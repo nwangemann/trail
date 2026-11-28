@@ -168,3 +168,30 @@ test('on a phone the mark is inside the window and clear of the resume heading',
   expect(m.y + m.height).toBeLessThanOrEqual(568);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test("the scene's scripts are asked for once each, from the page itself", async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (r) => {
+    const name = /\/assets\/(World|Scene)-[^/]+\.js$/.exec(r.url())?.[1];
+    if (name) asked.push(name);
+  });
+  await page.goto('/');
+  await expect(page.locator('canvas')).toBeVisible();
+  // The early request and the app's own import are one download, not two.
+  expect(asked.toSorted()).toEqual(['Scene', 'World']);
+  // They are named in the page, so the download starts before the first script has run.
+  await expect(page.locator('link[rel="modulepreload"][href*="/assets/Scene-"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="modulepreload"][href*="/assets/World-"]')).toHaveCount(1);
+});
+
+test('the plain page does not ask for the scene at all', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (r) => {
+    if (/\/assets\/(World|Scene)-/.test(r.url())) asked.push(r.url());
+  });
+  await page.goto('/?plain');
+  await expect(page.getByRole('link', { name: '3D view' })).toBeVisible();
+  await page.waitForTimeout(800);
+  expect(asked).toEqual([]);
+  await expect(page.locator('link[rel="modulepreload"][href*="Scene-"]')).toHaveCount(0);
+});

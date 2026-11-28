@@ -2,6 +2,10 @@ import react from '@vitejs/plugin-react';
 import { createServer, type Plugin } from 'vite';
 
 const ROOT = '<div id="root"></div>';
+/** In `index.html`'s inline script: the list of the scene's chunks, empty until the build fills it. */
+const EARLY = '/*scene-chunks*/ []';
+/** The lazily loaded chunks the scene needs: the interface over it, and the scene itself. */
+const SCENE_CHUNKS = ['World', 'Scene'];
 
 /**
  * Puts the plain resume into `index.html` at build time (ADR 5). It renders the app's first
@@ -9,18 +13,38 @@ const ROOT = '<div id="root"></div>';
  * shows the resume before any script runs, and without scripts at all, and React takes over
  * that markup (`hydrateRoot` in `src/main.tsx`) instead of drawing it again.
  *
+ * It also tells the page's inline script which files the scene's two lazy chunks are, so the
+ * browser can start downloading them while the first script is still on its way: on a slow
+ * connection that is most of half a second sooner. The plain page (`?plain`) does not ask for
+ * them.
+ *
  * The page's modules are TypeScript with JSX, so they are loaded through a short-lived Vite
  * server in middleware mode, the same way Vite renders on a server. Build only: the dev
  * server keeps an empty `#root` and renders in the browser.
  */
 export function prerender(): Plugin {
+  let base = '/';
   return {
     name: 'trail:prerender',
     apply: 'build',
+    configResolved(config) {
+      base = config.base;
+    },
     transformIndexHtml: {
       order: 'post',
-      async handler(html) {
+      async handler(html, ctx) {
         if (!html.includes(ROOT)) throw new Error('prerender: index.html has no empty #root');
+        if (!html.includes(EARLY))
+          throw new Error('prerender: index.html has no scene-chunks list');
+        const early = Object.values(ctx.bundle ?? {})
+          .filter((file) => file.type === 'chunk' && SCENE_CHUNKS.includes(file.name))
+          .map((file) => `${base}${file.fileName}`)
+          .toSorted();
+        if (early.length !== SCENE_CHUNKS.length) {
+          throw new Error(
+            `prerender: expected the chunks ${SCENE_CHUNKS.join(', ')}, found ${early.length}`,
+          );
+        }
         const server = await createServer({
           configFile: false,
           plugins: [react()],
@@ -33,7 +57,9 @@ export function prerender(): Plugin {
           const entry = (await server.ssrLoadModule('/src/prerender.tsx')) as {
             renderApp: () => string;
           };
-          return html.replace(ROOT, `<div id="root">${entry.renderApp()}</div>`);
+          return html
+            .replace(EARLY, JSON.stringify(early))
+            .replace(ROOT, `<div id="root">${entry.renderApp()}</div>`);
         } finally {
           await server.close();
         }

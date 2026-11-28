@@ -13,9 +13,21 @@
       // The scene's loading mark (src/ui/Loader.tsx) is shown only where the scene can load:
       // a script is running, the address does not ask for the plain page, and WebGL 2 is
       // there. Checked on the first frame, so it never holds up the first paint.
+      // On that same frame, where the address does not ask for the plain page, the scene's two
+      // scripts are asked for as well, so they download beside the first script and not
+      // after it has run. (After the first paint, so they never compete with the stylesheet.
+      // The list is filled in at build time.)
       (function () {
         if (/[?&]plain(=|&|$)/.test(location.search)) return;
+        var early = /*scene-chunks*/ [];
         requestAnimationFrame(function () {
+          for (var i = 0; i < early.length; i++) {
+            var link = document.createElement('link');
+            link.rel = 'modulepreload';
+            link.crossOrigin = '';
+            link.href = early[i];
+            document.head.appendChild(link);
+          }
           try {
             var gl = document.createElement('canvas').getContext('webgl2');
             if (!gl) return;

@@ -14,6 +14,10 @@ export interface PerfReport {
   p95Ms: number;
   /** The renderer's device pixel ratio (the quality governor may lower it). */
   dpr: number;
+  /** What the scene holds on the GPU: geometries, textures and shader programs. */
+  geometries: number;
+  textures: number;
+  programs: number;
 }
 
 /**
@@ -30,6 +34,9 @@ export function PerfProbe({ onReport }: { onReport: (report: Readonly<PerfReport
     meanMs: 0,
     p95Ms: 0,
     dpr: 1,
+    geometries: 0,
+    textures: 0,
+    programs: 0,
   });
 
   const frames = useRef(0);
@@ -46,6 +53,9 @@ export function PerfProbe({ onReport }: { onReport: (report: Readonly<PerfReport
     r.calls = gl.info.render.calls;
     r.triangles = gl.info.render.triangles;
     r.dpr = gl.getPixelRatio();
+    r.geometries = gl.info.memory.geometries;
+    r.textures = gl.info.memory.textures;
+    r.programs = gl.info.programs?.length ?? 0;
     r.meanMs = stats.current.mean();
     r.p95Ms = stats.current.percentile(0.95);
     onReport(r);
