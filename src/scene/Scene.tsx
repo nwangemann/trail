@@ -3,7 +3,12 @@ import { NoToneMapping, SRGBColorSpace } from 'three';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { FOV_DEG } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
-import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/visibility.ts';
+import {
+  sceneVisibility,
+  setContextLost,
+  setSceneDrawn,
+  subscribeVisibility,
+} from '../state/visibility.ts';
 import { Cactus } from './Cactus.tsx';
 import { CameraRig } from './CameraRig.tsx';
 import { CampFigure } from './CampFigure.tsx';
@@ -29,6 +34,11 @@ import { Walker } from './Walker.tsx';
  */
 const RENDERER = { toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace } as const;
 
+/** Tells the page the scene is on screen, two frames after the renderer is ready. */
+function announceFirstFrames() {
+  requestAnimationFrame(() => requestAnimationFrame(setSceneDrawn));
+}
+
 /** `?perf` shows draw calls and frame times over the scene. */
 const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
 
@@ -51,6 +61,7 @@ export default function Scene() {
         frameloop={pageHidden || contextLost ? 'never' : 'always'}
         camera={{ fov: FOV_DEG, near: 0.1, far: 400 }}
         gl={RENDERER}
+        onCreated={announceFirstFrames}
         role="img"
         aria-label="A 3D view of a desert camp at dusk. The sections, panels and links on this page hold everything it shows."
       >

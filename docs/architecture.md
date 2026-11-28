@@ -9,7 +9,8 @@ Each layer imports only from the layers above it in this list. The one exception
 - `src/state`: small external stores read with `useSyncExternalStore` (ADR 3).
 - `src/scene`: React Three Fiber components, loaded as their own chunk. They read positions from `core/layout.ts` and content from `src/content`; they hold no resume text and no layout numbers of their own.
 - `src/ui`: the DOM interface: the plain resume, and the controls over the scene.
-- `src/App.tsx`: chooses between the plain resume (`?plain`) and the scene with its interface.
+- `src/App.tsx`: the page. Its first render is the plain resume; then it loads the scene over it, and brings the resume back whenever the scene cannot draw.
+- `src/prerender.tsx` and `scripts/prerender.ts`: render that first render into `index.html` at build time (ADR 5).
 - `scripts`: Node scripts run by hand, by the build or in CI, such as the pinned-projects refresh.
 
 ## How a move works
@@ -20,9 +21,16 @@ Each layer imports only from the layers above it in this list. The one exception
 
 Nothing else moves the camera, so a link, a key press and a click always end in the same place. Looking around with a mouse drag turns only where the camera looks, and eases back on release; it never changes the route.
 
+## How the page loads
+
+1. `index.html` arrives with the plain resume already in it (ADR 5) and a link to the stylesheet. The resume is readable at once, and stays so with JavaScript off.
+2. The entry script takes over that markup (`hydrateRoot`) and, unless the address has `?plain`, starts loading two more chunks at once: the interface over the scene (`ui/World.tsx`) and the scene (`scene/Scene.tsx`, with three.js).
+3. When the scene has drawn its first frames it says so (`setSceneDrawn` in `state/visibility.ts`). The resume fades out and is removed from the page; the scene and its interface fade in. Under reduced motion it is a cut.
+4. A link to a place opens with the camera already at that place's station. A link to home opens with the arrival move.
+
 ## When the scene cannot draw
 
-- **No WebGL, or a failure at start-up:** `SceneBoundary` catches it and shows the plain resume instead, with no link back to the 3D view.
+- **No WebGL, or a failure at start-up:** `SceneBoundary` catches it and tells the page, and the plain resume simply stays, with no link back to the 3D view.
 - **The context is lost later** (a GPU reset, too many contexts): the scene stays mounted but hidden, its frame loop stops, and the plain resume shows. When the browser restores the context, the scene comes back where it was.
 - **The page is hidden** (another tab, a minimised window): the frame loop stops, and nothing is drawn until the page shows again.
 
@@ -65,7 +73,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `motion.ts`: the reduced-motion setting.
 - `hover.ts`: which dock item the pointer or keyboard focus is on, read by the cactus each frame.
 - `input.ts`: whether the last input was the keyboard, so a panel opened from it takes focus.
-- `visibility.ts`: whether the page is hidden, and whether the WebGL context is lost.
+- `visibility.ts`: whether the page is hidden, whether the WebGL context is lost, and whether the scene has drawn yet.
 
 ## Scene modules
 
@@ -99,7 +107,8 @@ Every object is built in code from simple shapes; nothing is downloaded.
 ## Interface modules
 
 - `Resume.tsx`: the plain resume, at `?plain` and wherever the scene cannot draw.
-- `SceneBoundary.tsx`: swaps the scene for the plain resume (see "When the scene cannot draw").
+- `SceneBoundary.tsx`: catches a scene that cannot start and tells the page (see "When the scene cannot draw").
+- `World.tsx`: the scene and everything over it, as one lazily loaded chunk.
 - `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.
 - `useKeys.ts`: the keyboard controls: `1`–`4`, the arrows or `A` / `D`, `Esc` and `H`.
 - `useGestures.ts`: wheel, trackpad and swipe stepping. It counts only input that lands on the 3D view.
@@ -124,4 +133,5 @@ Every object is built in code from simple shapes; nothing is downloaded.
   - `e2e/gestures.spec.ts`: a trackpad flick steps once, the wheel does nothing over the dock or at home, and a drag starting on a wagon turns the view without opening it.
   - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.
   - `e2e/panel.spec.ts`: a stop's panel: its content, Next, Previous and Close, the ends of the street, focus when opened from the keyboard, and its place on a phone and on a wide window; and the career overview's legend; every project's panel against the content, the circle of projects, the projects list, the contact card, and the About dialog.
+  - `e2e/nojs.spec.ts`: with JavaScript off the built page is the whole resume, styled; with it on, the page takes over the built markup without a hydration warning.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.

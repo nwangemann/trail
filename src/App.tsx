@@ -1,57 +1,86 @@
-import { Suspense, lazy } from 'react';
-import { AboutPanel } from './ui/AboutPanel.tsx';
-import { ContactCard } from './ui/ContactCard.tsx';
-import { Dock } from './ui/Dock.tsx';
-import { ProjectList } from './ui/ProjectList.tsx';
-import { ProjectPanel } from './ui/ProjectPanel.tsx';
+import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react';
+import { prefersReducedMotion } from './state/motion.ts';
+import { sceneVisibility, subscribeVisibility } from './state/visibility.ts';
 import { Resume } from './ui/Resume.tsx';
 import { SceneBoundary } from './ui/SceneBoundary.tsx';
-import { StatusLine } from './ui/StatusLine.tsx';
-import { StopPanel } from './ui/StopPanel.tsx';
-import { Timeline } from './ui/Timeline.tsx';
-import { TitleBlock } from './ui/TitleBlock.tsx';
-import { useGestures } from './ui/useGestures.ts';
-import { useKeys } from './ui/useKeys.ts';
 
-// The scene (three, React Three Fiber) is its own chunk, so the page does not wait for it (ADR 2).
-const Scene = lazy(() => import('./scene/Scene.tsx'));
-
+const IN_BROWSER = typeof window !== 'undefined';
 /** `?plain` shows the plain resume in place of the scene. */
-const PLAIN = new URLSearchParams(window.location.search).has('plain');
+const PLAIN = IN_BROWSER && new URLSearchParams(window.location.search).has('plain');
 
-/** The scene with the interface over it: title block, dock, keys, wheel and swipe, and the status line. */
-function World() {
-  useKeys();
-  useGestures();
-  return (
-    <>
-      <Suspense>
-        <Scene />
-      </Suspense>
-      <TitleBlock />
-      <div className="corner-links">
-        <AboutPanel />
-        <a className="plain-link" href="?plain">
-          Plain resume
-        </a>
-      </div>
-      <Dock />
-      <StopPanel />
-      <Timeline />
-      <ProjectPanel />
-      <ProjectList />
-      <ContactCard />
-      <StatusLine />
-    </>
+// The scene's interface and the scene itself (three, React Three Fiber) are their own chunks,
+// so the resume never waits for them (ADR 2). Both start loading at once.
+const loadWorld = () => import('./ui/World.tsx');
+const World = lazy(loadWorld);
+if (IN_BROWSER && !PLAIN) {
+  void loadWorld();
+  void import('./scene/Scene.tsx');
+}
+
+const never = () => () => {};
+const NOT_YET = { pageHidden: false, contextLost: false, drawn: false } as const;
+/** How long the resume takes to fade out once the scene has drawn, in milliseconds. */
+const FADE_MS = 400;
+
+/**
+ * False in the prerendered markup and in the first render in the browser, which must match it;
+ * true from then on.
+ */
+function useStarted(): boolean {
+  return useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
   );
 }
 
+/** True once the resume should be gone: a moment after the scene drew, for the cross-fade. */
+function useResumeGone(drawn: boolean): boolean {
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    if (!drawn) return;
+    const timer = setTimeout(() => setGone(true), prefersReducedMotion() ? 0 : FADE_MS);
+    return () => clearTimeout(timer);
+  }, [drawn]);
+  return gone;
+}
+
+/**
+ * The page. Its first render is the plain resume and nothing else: that is what is built into
+ * `index.html` (ADR 5), so the resume shows before any script runs and without scripts. Then
+ * the scene loads over it, and when the scene has drawn its first frame the resume fades out
+ * and leaves the page. It comes back whenever the scene cannot draw: no WebGL, a failed load,
+ * or a lost graphics context. With `?plain` the scene never loads.
+ */
 export function App() {
-  if (PLAIN) return <Resume />;
+  const started = useStarted();
+  const [failed, setFailed] = useState(false);
+  const { contextLost, drawn } = useSyncExternalStore(
+    subscribeVisibility,
+    sceneVisibility,
+    () => NOT_YET,
+  );
+  const gone = useResumeGone(drawn);
+  const scene = started && !PLAIN && !failed;
+  const resume = !scene || contextLost || !gone;
   return (
-    // Without WebGL the scene gives way to the plain resume, with no link back to the scene.
-    <SceneBoundary fallback={<Resume sceneLink={false} />}>
-      <World />
-    </SceneBoundary>
+    <>
+      {resume && (
+        <div className={scene && drawn && !contextLost ? 'resume-layer leaving' : 'resume-layer'}>
+          {/* The way back to the scene is offered only where there is a scene to go back to. */}
+          <Resume sceneLink={started && PLAIN} />
+        </div>
+      )}
+      {scene && (
+        <SceneBoundary onFail={() => setFailed(true)}>
+          {/* The same element either way, so hiding never remounts the scene. */}
+          <div className={drawn ? 'world ready' : 'world'} hidden={contextLost}>
+            <Suspense>
+              <World />
+            </Suspense>
+          </div>
+        </SceneBoundary>
+      )}
+    </>
   );
 }

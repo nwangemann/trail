@@ -59,3 +59,8 @@
 ### Interface
 
 - An About dialog for other engineers: the stack, how the scene is made, and that the page has no downloads after load and no trackers.
+
+### Loading
+
+- The plain resume is built into the HTML: it shows before any script runs, and the page is the whole resume with JavaScript off (ADR 5).
+- The scene loads over the resume and they cross-fade when the scene has drawn its first frames. No spinner.

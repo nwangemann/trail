@@ -125,12 +125,6 @@ a {
   color: var(--text-muted);
 }
 
-.noscript {
-  max-width: 34rem;
-  margin: 6rem auto 0;
-  padding: 0 1rem;
-}
-
 .resume-nav {
   display: flex;
   flex-wrap: wrap;
@@ -146,6 +140,35 @@ a {
 
 .resume-nav .scene-link {
   margin-left: auto;
+}
+
+/*
+ * The resume is the page until the scene has drawn; then it fades out and the scene and its
+ * interface fade in over it.
+ */
+.resume-layer.leaving {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.world:not(.ready) {
+  visibility: hidden;
+}
+
+.world {
+  opacity: 0;
+}
+
+.world.ready {
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resume-layer.leaving,
+  .world.ready {
+    transition: none;
+  }
 }
 
 /* The 3D scene fills the window; the interface sits over it. */
