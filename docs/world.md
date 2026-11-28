@@ -29,16 +29,16 @@ One unit is one metre. +Y is up. The sun sets toward −Z. Seen from above:
 
                                                   ▣ telegraph office (13, −7)
                   W3 ╱‾‾‾‾‾‾‾‾‾‾╲ W2            ♞ horse (10.2, −4.9)
-                    ╱ 🌵      ⚑   ╲
-               W4  │      🔥      │  W1       wagons W0–W5: 8.5 m from the fire,
-                    ╲  ☺ (0,0)    ╱            at bearings 30°, 90°, … 330°
+                    ╱🌵          ⚑╲
+               W4  │    ☺ 🔥      │  W1       wagons W0–W5: 8.5 m from the fire,
+                    ╲    (0,0)    ╱            at bearings 30°, 90°, … 330°
                   W5 ╲__________╱ W0           (bearing 0° is +Z; gaps at 0° and 180°)
 
                       ◉ home camera, in the gap between W5 and W0
                           (+Z)
 ```
 
-Inside the circle: the cactus at (−3.4, −1.2), the signpost at (3, −1.6) and the figure at (−1.7, 0.9), so all three are in the home view with the fire. Wagon numbering follows `wagonBearing(i)`: W0 is at bearing 30° (front right), then round through +X, the back, and −X to W5 at 330° (front left). The picture is schematic; trust `core/layout.ts`.
+Inside the circle: the cactus at (−4.5, −2.6), the signpost at (4.5, −2.5) and the figure at (−1.8, 0) beside the fire. All three are whole in the home view on a wide window; on a narrow one the view keeps to the fire and the figure. They stand where no camera goes: a panel shifts a project camera sideways off the line from the fire to its wagon, so their places were found by testing every station at window sizes from a phone to an ultrawide screen (`layout.test.ts`). Wagon numbering follows `wagonBearing(i)`: W0 is at bearing 30° (front right), then round through +X, the back, and −X to W5 at 330° (front left). The picture is schematic; trust `core/layout.ts`.
 
 ## Camera
 

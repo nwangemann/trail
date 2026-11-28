@@ -13,15 +13,20 @@ export const FOV_DEG = 45;
 /** The camp at the centre of the world. */
 export const CAMP = {
   fire: [0, 0, 0],
-  /** The signpost whose arms point to the three spaces. */
-  signpost: [3, 0, -1.6],
+  /*
+   * The props stand where no camera goes: a panel shifts a project camera sideways off the line
+   * from the fire to its wagon, so the clear places were found by testing every station at real
+   * window sizes (layout.test.ts, "camp props and the cameras").
+   */
+  /** The signpost whose arms point to the three spaces, right of the fire in the home view. */
+  signpost: [4.5, 0, -2.5],
   /** The cactus guide, left of the fire in the home view. */
-  cactus: [-3.4, 0, -1.2],
+  cactus: [-4.5, 0, -2.6],
   /**
    * Where the figure stands by the fire, as he is today, in every space but career. In the
    * career space a second figure walks the street (docs/world.md, "The figure").
    */
-  figure: [-1.7, 0, 0.9],
+  figure: [-1.8, 0, 0],
   /** The horse, hitched beside the telegraph office, to the left of it as the camera sees it. */
   horse: [10.2, 0, -4.9],
 } as const satisfies Record<string, Vec3>;

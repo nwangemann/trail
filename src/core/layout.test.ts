@@ -230,3 +230,156 @@ describe('camera stations', () => {
     expect(home.target[2]).toBeLessThan(0);
   });
 });
+
+/**
+ * Keeping the camp props out of the cameras' way. Every station is checked at real window
+ * sizes, phone to ultrawide, each with the panel inset that size gets, because a panel shifts
+ * the camera sideways off the line from the fire to the wagon.
+ */
+describe('camp props and the cameras', () => {
+  const SIZES = [
+    [360, 640],
+    [375, 812],
+    [390, 844],
+    [412, 915],
+    [600, 800],
+    [768, 1024],
+    [1024, 768],
+    [800, 600],
+    [1280, 720],
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+    [2560, 1080],
+    [812, 375],
+    [844, 390],
+    [915, 412],
+  ] as const;
+  /** Footprint radius (with the signpost's arms and the cactus's arms) and height, from the specs. */
+  const PROPS = [
+    { name: 'signpost', at: CAMP.signpost, radius: 0.9, height: 2.6, wideOnly: true },
+    { name: 'cactus', at: CAMP.cactus, radius: 0.95, height: 2.2, wideOnly: true },
+    { name: 'figure', at: CAMP.figure, radius: 0.35, height: 1.8, wideOnly: false },
+  ] as const;
+  /** How close a camera may come to the edge of a prop's footprint. */
+  const ROOM = 0.6;
+  const WAGON_CENTRE_Y = 1.45;
+
+  const routes: Route[] = [
+    { space: 'home' },
+    { space: 'career', stop: null },
+    ...Array.from({ length: 7 }, (_, i): Route => ({ space: 'career', stop: `s${i}` })),
+    { space: 'projects', project: null },
+    ...wagons.map((i): Route => ({ space: 'projects', project: `p${i}` })),
+    { space: 'contact' },
+  ];
+  const stations = SIZES.flatMap(([w, h]) =>
+    routes.map((route) => {
+      const stopIndex = route.space === 'career' && route.stop ? Number(route.stop.slice(1)) : -1;
+      const projectIndex =
+        route.space === 'projects' && route.project ? Number(route.project.slice(1)) : -1;
+      const inset = stopIndex >= 0 || projectIndex >= 0 || route.space === 'contact';
+      const station = stationFor(
+        route,
+        ctx({
+          aspect: w / h,
+          inset: inset ? panelInset(w, h) : NO_INSET,
+          stopIndex,
+          projectIndex,
+        }),
+      );
+      return {
+        label: `${route.space} ${stopIndex}/${projectIndex} at ${w}×${h}`,
+        station,
+        projectIndex,
+      };
+    }),
+  );
+
+  it('never stands a camera inside or against a prop', () => {
+    for (const { label, station } of stations) {
+      for (const prop of PROPS) {
+        const [x, y, z] = station.position;
+        if (y > prop.height + 0.3) continue;
+        const gap = Math.hypot(x - prop.at[0], z - prop.at[2]) - prop.radius;
+        expect(gap, `${label}: ${prop.name}`).toBeGreaterThanOrEqual(ROOM);
+      }
+    }
+  });
+
+  it('never stands a prop between a project camera and its wagon', () => {
+    for (const { label, station, projectIndex } of stations) {
+      if (projectIndex < 0) continue;
+      const from = station.position;
+      const to = wagonPlacement(projectIndex).position;
+      const dx = to[0] - from[0];
+      const dz = to[2] - from[2];
+      for (const prop of PROPS) {
+        const t = clamp01(
+          ((prop.at[0] - from[0]) * dx + (prop.at[2] - from[2]) * dz) / (dx * dx + dz * dz),
+        );
+        // The sightline's height where it passes the prop: over the top is fine.
+        if (from[1] + (WAGON_CENTRE_Y - from[1]) * t > prop.height + 0.2) continue;
+        const miss = Math.hypot(from[0] + t * dx - prop.at[0], from[2] + t * dz - prop.at[2]);
+        expect(miss, `${label}: ${prop.name}`).toBeGreaterThanOrEqual(prop.radius + 0.1);
+      }
+    }
+  });
+
+  it('shows the whole figure in the home view on every screen, and the cactus and signpost on a wide one', () => {
+    for (const [w, h] of SIZES) {
+      const aspect = w / h;
+      const home = stationFor({ space: 'home' }, ctx({ aspect }));
+      for (const prop of PROPS) {
+        if (prop.wideOnly && aspect < 1.2) continue;
+        const half = Math.tan((FOV_DEG * Math.PI) / 360);
+        // Base and top within the middle 92% of the view, so the prop is not cut by an edge.
+        for (const y of [0, prop.height]) {
+          const [sx, sy] = onScreen(home.position, home.target, [prop.at[0], y, prop.at[2]]);
+          const where = `${prop.name} ${y ? 'top' : 'base'} at ${w}×${h}`;
+          expect(Math.abs(sx), where).toBeLessThan(half * aspect * 0.92);
+          expect(Math.abs(sy), where).toBeLessThan(half * 0.92);
+        }
+      }
+    }
+  });
+
+  it('keeps the props apart, inside the circle and clear of the fire and the wagons', () => {
+    for (const [i, a] of PROPS.entries()) {
+      const fromFire = Math.hypot(a.at[0], a.at[2]);
+      expect(fromFire, a.name).toBeGreaterThan(1.5);
+      expect(fromFire, a.name).toBeLessThan(WAGON_RING_RADIUS - 3);
+      for (const w of wagons) {
+        const [x, , z] = wagonPlacement(w).position;
+        expect(Math.hypot(x - a.at[0], z - a.at[2]), a.name).toBeGreaterThan(3 + a.radius);
+      }
+      for (const b of PROPS.slice(i + 1)) {
+        const apart = Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]);
+        expect(apart, `${a.name}–${b.name}`).toBeGreaterThan(a.radius + b.radius + 0.5);
+      }
+    }
+  });
+});
+
+function clamp01(v: number) {
+  return Math.max(0, Math.min(1, v));
+}
+
+/** Where `p` lands in a camera at `from` looking at `to`, as tangents: x right, y up. */
+function onScreen(from: Vec3, to: Vec3, p: Vec3): [number, number] {
+  const f = norm([to[0] - from[0], to[1] - from[1], to[2] - from[2]]);
+  const r = norm([-f[2], 0, f[0]]);
+  const u: Vec3 = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  const d: Vec3 = [p[0] - from[0], p[1] - from[1], p[2] - from[2]];
+  const depth = dot(d, f);
+  return [dot(d, r) / depth, dot(d, u) / depth];
+}
+
+function norm(v: Vec3): Vec3 {
+  const l = Math.hypot(v[0], v[1], v[2]);
+  return [v[0] / l, v[1] / l, v[2] / l];
+}
+
+function dot(a: Vec3, b: Vec3) {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
