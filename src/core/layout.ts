@@ -28,7 +28,7 @@ export const CAMP = {
    */
   figure: [-1.8, 0, 0],
   /** The horse, hitched beside the telegraph office, to the left of it as the camera sees it. */
-  horse: [10.2, 0, -4.9],
+  horse: [12.7, 0, 6.6],
 } as const satisfies Record<string, Vec3>;
 
 // ── Projects: six wagons in a circle round the fire ─────────────────────────
@@ -143,13 +143,18 @@ export function streetLanternPosition(index: number, stops: number): Vec3 {
 
 // ── Contact: the telegraph office ───────────────────────────────────────────
 
+/*
+ * The office stands east of the camp, outside the wagon circle and behind every camera that
+ * looks at a career stop: those stand between the camp and the street, as far back as
+ * z = −4 on a phone, and an office in that strip hid the stop behind its roof.
+ */
 /** Unit vector from the office toward the camera that looks at it. */
 // It points away from the camp, so that on any screen the contact camera stands outside the
 // wagon circle.
 const OFFICE_VIEW: Vec3 = [0.196, 0, 0.981];
 
 export const TELEGRAPH: Placement = {
-  position: [13, 0, -7],
+  position: [15.5, 0, 4.5],
   rotationY: Math.atan2(OFFICE_VIEW[0], OFFICE_VIEW[2]),
 };
 

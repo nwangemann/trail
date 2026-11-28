@@ -453,6 +453,18 @@ describe('camp props and the cameras', () => {
     }
   });
 
+  it('keeps the telegraph office and the horse behind every career camera', () => {
+    // The office is 2.8 m deep with a porch, its poles lead east: nothing of it may stand
+    // between a stop's camera and the street, at any window size.
+    // (The overview is not a stop: it stands high above the camp and looks over everything.)
+    const stops = stations.filter((s) => /^career [0-6]\//.test(s.label));
+    expect(stops).toHaveLength(7 * SIZES.length);
+    for (const { label, station } of stops) {
+      expect(station.position[2], label).toBeLessThan(TELEGRAPH.position[2] - 4);
+      expect(station.position[2], label).toBeLessThan(CAMP.horse[2] - 4);
+    }
+  });
+
   it('keeps the props apart, inside the circle and clear of the fire and the wagons', () => {
     for (const [i, a] of PROPS.entries()) {
       const fromFire = Math.hypot(a.at[0], a.at[2]);

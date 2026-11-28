@@ -19,11 +19,15 @@ const PORCH = { y: 2.3, depth: 1.2 } as const;
 const BOARD: NameBoard = { width: 2.2, at: [0, PORCH.y + 0.3, FRONT + PORCH.depth - 0.05] };
 
 const POLE = { height: 5, arm: 1.2, armY: 4.6 } as const;
-/** The poles: the first beside the office, the others further off behind it. */
+/**
+ * The poles: the first beside the office, the others leading away to the east, clear of the
+ * camp and of the street. (The office is turned 11° from the world's axes; these offsets
+ * are in its own frame and come out due east.)
+ */
 const POLES: readonly V3[] = [
   [W / 2 + 2.5, 0, -0.4],
-  [W / 2 + 2.5 + 9.9, 0, -10.3],
-  [W / 2 + 2.5 + 19.8, 0, -20.2],
+  [W / 2 + 2.5 + 10, 0, 1.6],
+  [W / 2 + 2.5 + 20, 0, 3.6],
 ];
 
 function pole([x, , z]: V3): Part[] {

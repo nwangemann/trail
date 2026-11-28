@@ -49,6 +49,7 @@
 ### Contact
 
 - The signpost by the fire: three arms pointing to Career, Projects and Contact, each clickable.
+- The telegraph office stands east of the camp, behind the cameras that look at the career stops: in its first place its roof hid a stop on a phone and its wires crossed the last stop. A layout test keeps it clear.
 - The telegraph office, with its poles and wires and the hitching post, and the contact card with the GitHub and LinkedIn links.
 
 ### Camp
