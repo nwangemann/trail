@@ -1,4 +1,5 @@
 import { Suspense, lazy } from 'react';
+import { ContactCard } from './ui/ContactCard.tsx';
 import { Dock } from './ui/Dock.tsx';
 import { ProjectList } from './ui/ProjectList.tsx';
 import { ProjectPanel } from './ui/ProjectPanel.tsx';
@@ -35,6 +36,7 @@ function World() {
       <Timeline />
       <ProjectPanel />
       <ProjectList />
+      <ContactCard />
       <StatusLine />
     </>
   );

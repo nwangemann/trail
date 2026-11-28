@@ -45,3 +45,7 @@
 - A small moving model on each wagon: a globe with a river and a falling drop, a row of element tiles, a sun with planets, a constellation, a glass box of bubbles, a green with a flag; any other repository gets a lettered crate.
 - The project panel (title, description, tags, repository and live page links) and a list of the six projects at the overview.
 - Six covered wagons round the fire, each open toward it, with a lantern and the project's title on a board. Clicking one opens its project.
+
+### Contact
+
+- The telegraph office, with its poles and wires and the hitching post, and the contact card with the GitHub and LinkedIn links.

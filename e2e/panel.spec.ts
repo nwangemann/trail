@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { PROJECTS } from '../src/content/projects.ts';
+import { PROFILE } from '../src/content/resume.ts';
 
 test('a career stop opens its panel, and Next and Previous step along the street', async ({
   page,
@@ -130,4 +131,19 @@ test('the projects overview lists the six wagons, and each entry opens its proje
   await list.getByRole('link', { name: PROJECTS[2]!.title }).click();
   await expect(page).toHaveURL(new RegExp(`#/projects/${PROJECTS[2]!.name}$`));
   await expect(list).toHaveCount(0);
+});
+
+test('the contact card shows the name and only the public profile links', async ({ page }) => {
+  await page.goto('/#/contact');
+  const card = page.getByRole('complementary', { name: 'Contact' });
+  await expect(card.getByRole('heading', { level: 2 })).toHaveText(PROFILE.name);
+  for (const link of PROFILE.links) {
+    await expect(card.getByRole('link', { name: link.text })).toHaveAttribute('href', link.href);
+  }
+  // Close and the two profiles: nothing else to follow, and no way to step.
+  await expect(card.getByRole('link')).toHaveCount(PROFILE.links.length + 1);
+  await expect(card.getByText('Previous')).toHaveCount(0);
+  await expect(card).not.toContainText('@');
+  await card.getByRole('link', { name: 'Close' }).click();
+  await expect(page).toHaveURL(/#\/$/);
 });

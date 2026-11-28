@@ -39,18 +39,22 @@ export function Panel({
   label: string;
   /** Changes when the panel shows a different item. */
   itemKey: string;
-  /** For example "Stop 3 of 7". */
-  count: string;
+  /** For example "Stop 3 of 7"; left out for a panel that is not one of a series. */
+  count?: string;
   title: string;
-  /** Where Previous and Next go; `null` at an end of the line. */
-  previous: Route | null;
-  next: Route | null;
+  /**
+   * Where Previous and Next go; `null` at an end of the line. Leave both out for a panel that
+   * is not one of a series: it then has only Close.
+   */
+  previous?: Route | null;
+  next?: Route | null;
   close: Route;
   children: ReactNode;
 }) {
   const { width, height } = useWindowSize();
   const inset = panelInset(width, height);
   const side = inset.right > 0;
+  const series = previous !== undefined || next !== undefined;
   const aside = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -84,13 +88,13 @@ export function Panel({
       }
     >
       <header className="panel-head">
-        <p className="panel-count">{count}</p>
+        {count && <p className="panel-count">{count}</p>}
         <h2 ref={heading} tabIndex={-1}>
           {title}
         </h2>
         <nav className="panel-nav" aria-label={`${label} navigation`}>
-          <StepLink to={previous}>Previous</StepLink>
-          <StepLink to={next}>Next</StepLink>
+          {series && <StepLink to={previous ?? null}>Previous</StepLink>}
+          {series && <StepLink to={next ?? null}>Next</StepLink>}
           <a href={formatRoute(close)} onClick={() => focusDock()}>
             Close
           </a>

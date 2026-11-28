@@ -1,4 +1,4 @@
-import { CAMP, TELEGRAPH, type Vec3 } from '../core/layout.ts';
+import { CAMP, type Vec3 } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import type { Route } from '../core/route.ts';
 import { opens } from './clickable.ts';
@@ -33,21 +33,13 @@ function Block({
 /**
  * Stand-ins for everything in the world: one box per object, placed only by `core/layout.ts`.
  * They exist to prove the layout and the camera stations before the real objects are built,
- * and each is removed when its object arrives. A box that stands for a place opens it when
- * clicked: the telegraph office opens contact.
+ * and each is removed when its object arrives.
  */
 export function Greybox() {
   return (
     <group>
       <Block at={CAMP.signpost} size={[0.3, 2.6, 0.3]} color={PALETTE.woodLit} />
       <Block at={CAMP.cactus} size={[0.6, 2.2, 0.6]} color={PALETTE.cactus} />
-      <Block
-        at={TELEGRAPH.position}
-        size={[3.4, 2.6, 2.8]}
-        color={PALETTE.skyLow}
-        rotationY={TELEGRAPH.rotationY}
-        to={{ space: 'contact' }}
-      />
     </group>
   );
 }

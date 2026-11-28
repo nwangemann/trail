@@ -81,6 +81,7 @@ Objects not yet built are plain boxes standing where they will be.
 - `Mileposts.tsx`: a short post and board for each milestone in front of its stop; those of the current stop light up. `Street.tsx` also stands the eight team lanterns by the last stop.
 - `WagonCircle.tsx` and `Wagon.tsx`: the six covered wagons round the fire, one per pinned project (`wagonModel.ts` holds the shape). A wagon with a project has a lit lantern, the project's title on its board, its model on the bed, and opens the project when clicked.
 - `dioramas/`: the model each wagon carries: `Solar`, `Elemental`, `BubbleBox`, `Raindrop`, `Stellar`, `Fore`, and `Generic` (a lettered crate) for any other repository; `Diorama.tsx` picks one by the project's `diorama`. Each is two to four draw calls, moves gently by the scene's clock (`time.ts`) and holds still under reduced motion.
+- `Telegraph.tsx`: the telegraph office (`telegraphModel.ts`): a gabled office with a porch and "Contact" on its board, three poles with sagging wires leading away, and the hitching post in front of the horse. Clicking the office opens contact.
 - `Greybox.tsx`: one box per object not yet built, placed from `core/layout.ts`.
 - `clickable.ts`: `opens(route)`, the props that make an object open a place: the click (unless the press moved more than 6 px) and the pointer cursor.
 - `signTexture.ts` and `SignText.tsx`: lettering for boards. The text is drawn once to a canvas, fitted by `core/signs.ts`, and shared as a texture by every board with the same text; the texture is disposed when the last board using it goes.
@@ -102,12 +103,11 @@ Objects not yet built are plain boxes standing where they will be.
 - `Panel.tsx`: the shell of a panel: a side panel on a wide window, a sheet above the dock on a narrow one, sized from `panelInset` in `core/layout.ts` so it covers what the camera left free. Previous, Next and Close are links to routes. Opened from the keyboard it takes focus on its heading (`state/input.ts` knows the last kind of input); closing hands focus to the dock. Only its body scrolls, so the arrow keys keep stepping.
 - `StopPanel.tsx`: the panel's content for a career stop.
 - `ProjectPanel.tsx`: the panel's content for a project: title, description, tags, and links to the repository and the live page.
+- `ContactCard.tsx`: the contact card at `#/contact`: name, title, and the GitHub and LinkedIn links, in the same panel shell with only Close.
 - `ProjectList.tsx`: the legend of the projects overview: one link per wagon.
 - `Timeline.tsx`: the legend of the career overview: the seven stops as links with their years, role and organisation, in a strip above the dock that scrolls sideways on a narrow window.
 - `useWindowSize.ts`: the window's size, kept current.
 - `TitleBlock.tsx`: the page's heading. At home it shows the name, title, summary and headline facts over the scene, clear of the campfire; elsewhere only the heading remains, for screen readers.
-
-The contact card comes later.
 
 ## Testing
 
@@ -118,5 +118,5 @@ The contact card comes later.
   - `e2e/keys.spec.ts`: the keyboard controls, the dock, and the links between the scene and the plain resume.
   - `e2e/gestures.spec.ts`: a trackpad flick steps once, the wheel does nothing over the dock or at home, and a drag starting on a wagon turns the view without opening it.
   - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.
-  - `e2e/panel.spec.ts`: a stop's panel: its content, Next, Previous and Close, the ends of the street, focus when opened from the keyboard, and its place on a phone and on a wide window; and the career overview's legend; every project's panel against the content, the circle of projects, and the projects list.
+  - `e2e/panel.spec.ts`: a stop's panel: its content, Next, Previous and Close, the ends of the street, focus when opened from the keyboard, and its place on a phone and on a wide window; and the career overview's legend; every project's panel against the content, the circle of projects, the projects list, and the contact card.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.

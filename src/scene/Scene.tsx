@@ -14,6 +14,7 @@ import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
 import { Sky } from './Sky.tsx';
 import { Street } from './Street.tsx';
+import { Telegraph } from './Telegraph.tsx';
 import { Terrain } from './Terrain.tsx';
 import { WagonCircle } from './WagonCircle.tsx';
 import { Walker } from './Walker.tsx';
@@ -58,6 +59,7 @@ export default function Scene() {
         <Campfire />
         <Street />
         <WagonCircle />
+        <Telegraph />
         <Walker />
         <CampFigure />
         <HitchedHorse />
