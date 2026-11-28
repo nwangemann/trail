@@ -56,7 +56,7 @@ The adaptive resolution stayed at the device's full pixel ratio throughout.
 | JavaScript before the resume is interactive | 74 kB   | 75 kB   | 80 kB  |
 | All JavaScript, with the scene              | 289 kB  | 290 kB  | 320 kB |
 
-three.js is 133 kB of it, React Three Fiber 51 kB, React 67 kB and the app 35 kB. `index.html` is 9 kB with the resume in it, and the stylesheet 11 kB. Nothing else is downloaded: no models, textures or fonts.
+three.js is 133 kB of it, React Three Fiber 51 kB, React 67 kB and the app 34 kB. `index.html` is 9 kB with the resume in it, and the stylesheet 11 kB. Nothing else is downloaded: no models, textures or fonts.
 
 ### Project screenshots
 
