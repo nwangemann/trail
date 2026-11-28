@@ -6,12 +6,25 @@ import { CAREER, PROFILE, SKILLS, formatRange } from '../content/resume.ts';
  * search engines read, and what is shown when the 3D scene cannot run. It reads the same
  * content modules as the scene, so the two never disagree. Section ids match the routes
  * (`#/career` ↔ `id="career"`).
+ *
+ * `sceneLink` offers the way back to the 3D view; it is off when the scene could not run.
  */
-export function Resume() {
+export function Resume({ sceneLink = true }: { sceneLink?: boolean }) {
   // Latest first: the usual order for a written resume. The scene walks oldest to latest.
   const stops = CAREER.toReversed();
   return (
     <main className="resume">
+      <nav className="resume-nav" aria-label="On this page">
+        <a href="#career">Career</a>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+        {sceneLink && (
+          <a className="scene-link" href="./">
+            3D view
+          </a>
+        )}
+      </nav>
       <header>
         <h1>{PROFILE.name}</h1>
         <p className="title">

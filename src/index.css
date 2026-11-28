@@ -127,9 +127,77 @@ a {
   padding: 0 1rem;
 }
 
+.resume-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.resume-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.resume-nav .scene-link {
+  margin-left: auto;
+}
+
 /* The 3D scene fills the window; the interface sits over it. */
 .scene {
   position: fixed !important;
   inset: 0;
   touch-action: none;
+}
+
+/* The four sections, bottom centre, clear of a phone's home indicator. */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+}
+
+.dock a,
+.plain-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border-radius: 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.dock a:hover {
+  background: color-mix(in srgb, var(--panel-edge) 60%, transparent);
+}
+
+.dock a[aria-current='page'] {
+  background: var(--panel-edge);
+  color: var(--accent);
+}
+
+.plain-link {
+  position: fixed;
+  top: calc(0.5rem + env(safe-area-inset-top));
+  right: calc(0.5rem + env(safe-area-inset-right));
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+}
+
+@media (max-width: 26rem) {
+  .dock a {
+    padding: 0 0.6rem;
+  }
 }
