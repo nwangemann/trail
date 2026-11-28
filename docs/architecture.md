@@ -24,9 +24,10 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 ## How the page loads
 
 1. `index.html` arrives with the plain resume already in it (ADR 5) and a link to the stylesheet. The resume is readable at once, and stays so with JavaScript off.
-2. The entry script takes over that markup (`hydrateRoot`) and, unless the address has `?plain`, starts loading two more chunks at once: the interface over the scene (`ui/World.tsx`) and the scene (`scene/Scene.tsx`, with three.js).
-3. When the scene has drawn its first frames it says so (`setSceneDrawn` in `state/visibility.ts`). The resume fades out and is removed from the page; the scene and its interface fade in. Under reduced motion it is a cut.
-4. A link to a place opens with the camera already at that place's station. A link to home opens with the arrival move.
+2. One frame after the first paint, a short inline script in `index.html` checks that the scene can load here (the address does not ask for the plain page, and a WebGL 2 context can be made) and, if so, shows the loading mark that is already in the page (`ui/Loader.tsx`): an ember that breathes, "Loading the 3D scene", and a line that fills as the real steps finish.
+3. The entry script takes over that markup (`hydrateRoot`) and, unless the address has `?plain`, starts loading two more chunks at once: the interface over the scene (`ui/World.tsx`) and the scene (`scene/Scene.tsx`, with three.js).
+4. When the scene has drawn its first frames it says so (`setSceneDrawn` in `state/visibility.ts`). The resume and the loading mark fade out and are removed from the page; the scene and its interface fade in. Under reduced motion it is a cut.
+5. A link to a place opens with the camera already at that place's station. A link to home opens with the arrival move.
 
 ## When the scene cannot draw
 
@@ -109,6 +110,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 ## Interface modules
 
 - `Resume.tsx`: the plain resume: the page's first render, the page itself at `?plain` and wherever the scene cannot draw, and what prints. Its "Print or save as PDF" button is the downloadable resume.
+- `Loader.tsx`: the loading mark shown while the scene loads, and only where it can (see "How the page loads").
 - `SceneBoundary.tsx`: catches a scene that cannot start and tells the page (see "When the scene cannot draw").
 - `World.tsx`: the scene and everything over it, as one lazily loaded chunk.
 - `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.
@@ -147,4 +149,5 @@ Every object is built in code from simple shapes; nothing is downloaded.
   - `e2e/print.spec.ts`: print gives the resume in black on white with link addresses and no controls, from the plain page and from the scene; the print button asks the browser to print.
   - `e2e/screenshots.spec.ts`: no screenshot is requested outside a project's panel; a panel shows its project's screenshots, loaded, sized and described; the strip works from the keyboard and on a phone.
   - `e2e/contact.spec.ts`: at seven window sizes, both contact links are wholly in view when the card opens, inside the card, clear of the dock, and nothing scrolls; the links' names, safety and Tab order; focus from the keyboard; contrast; print.
+  - `e2e/loading.spec.ts`: the loading mark shows while the scene loads (with the scene's chunk held back), its line fills by real steps, and it is gone once the scene has drawn; it never shows without JavaScript, without WebGL or on the plain page; it holds still under reduced motion; the page does not shift because of it.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.

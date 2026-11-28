@@ -74,6 +74,7 @@
 
 - The plain resume is built into the HTML: it shows before any script runs, and the page is the whole resume with JavaScript off (ADR 5).
 - A size check in `npm run check` holds the gzipped JavaScript under 75 kB before the resume is interactive and 290 kB in all.
+- A loading mark shows while the scene loads: a breathing ember, "Loading the 3D scene" and a line that fills by real steps, at the foot of the window where the dock will appear. It shows only where the scene can load (never without JavaScript, without WebGL or on the plain page) and fades out with the resume.
 - The scene loads over the resume and they cross-fade when the scene has drawn its first frames. No spinner.
 
 ### Performance

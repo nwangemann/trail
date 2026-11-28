@@ -9,6 +9,23 @@
       name="description"
       content="The resume of Nathan Wangemann, Senior Software Engineer, as a 3D scene to explore: career timeline, pinned projects and contact details."
     />
+    <script>
+      // The scene's loading mark (src/ui/Loader.tsx) is shown only where the scene can load:
+      // a script is running, the address does not ask for the plain page, and WebGL 2 is
+      // there. Checked on the first frame, so it never holds up the first paint.
+      (function () {
+        if (/[?&]plain(=|&|$)/.test(location.search)) return;
+        requestAnimationFrame(function () {
+          try {
+            var gl = document.createElement('canvas').getContext('webgl2');
+            if (!gl) return;
+            var lose = gl.getExtension('WEBGL_lose_context');
+            if (lose) lose.loseContext();
+            document.documentElement.classList.add('scene-loading');
+          } catch (e) {}
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react
 import { flushSync } from 'react-dom';
 import { prefersReducedMotion } from './state/motion.ts';
 import { sceneVisibility, subscribeVisibility } from './state/visibility.ts';
+import { Loader, type LoadStage } from './ui/Loader.tsx';
 import { Resume } from './ui/Resume.tsx';
 import { SceneBoundary } from './ui/SceneBoundary.tsx';
 
@@ -13,10 +14,9 @@ const PLAIN = IN_BROWSER && new URLSearchParams(window.location.search).has('pla
 // so the resume never waits for them (ADR 2). Both start loading at once.
 const loadWorld = () => import('./ui/World.tsx');
 const World = lazy(loadWorld);
-if (IN_BROWSER && !PLAIN) {
-  void loadWorld();
-  void import('./scene/Scene.tsx');
-}
+/** The two chunks on their way, or `null` where the scene will not load. */
+const LOADING =
+  IN_BROWSER && !PLAIN ? { world: loadWorld(), scene: import('./scene/Scene.tsx') } : null;
 
 const never = () => () => {};
 const NOT_YET = { pageHidden: false, contextLost: false, drawn: false } as const;
@@ -47,6 +47,29 @@ function useResumeGone(drawn: boolean): boolean {
 }
 
 /**
+ * How far the scene's loading has come, for the loading mark: each chunk's arrival is a step,
+ * and the first drawn frame is the last. Real steps, not a timer.
+ */
+function useLoadStage(drawn: boolean): LoadStage {
+  const [arrived, setArrived] = useState({ world: false, scene: false });
+  useEffect(() => {
+    if (!LOADING) return;
+    let live = true;
+    const mark = (key: 'world' | 'scene') => () => {
+      if (live) setArrived((a) => ({ ...a, [key]: true }));
+    };
+    // A chunk that fails to load is the boundary's business; here it is simply not a step.
+    LOADING.world.then(mark('world'), () => {});
+    LOADING.scene.then(mark('scene'), () => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (drawn) return 3;
+  return ((arrived.world ? 1 : 0) + (arrived.scene ? 1 : 0)) as LoadStage;
+}
+
+/**
  * True while the browser is printing. The resume is put back on the page for it, before the
  * browser takes its picture, so printing from the scene gives the resume too.
  */
@@ -69,8 +92,9 @@ function usePrinting(): boolean {
 /**
  * The page. Its first render is the plain resume and nothing else: that is what is built into
  * `index.html` (ADR 5), so the resume shows before any script runs and without scripts. Then
- * the scene loads over it, and when the scene has drawn its first frame the resume fades out
- * and leaves the page. It comes back whenever the scene cannot draw: no WebGL, a failed load,
+ * the scene loads over it, with a small mark at the foot of the window to say so (`Loader`),
+ * and when the scene has drawn its first frame the resume and the mark fade out and leave the
+ * page. It comes back whenever the scene cannot draw: no WebGL, a failed load,
  * or a lost graphics context, and while the page is being printed. With `?plain` the scene
  * never loads.
  */
@@ -84,6 +108,7 @@ export function App() {
   );
   const gone = useResumeGone(drawn);
   const printing = usePrinting();
+  const stage = useLoadStage(drawn);
   const scene = started && !PLAIN && !failed;
   const resume = !scene || contextLost || !gone || printing;
   // Fading out under the scene: still drawn for a moment, but no longer there to focus or read.
@@ -96,6 +121,8 @@ export function App() {
           <Resume sceneLink={started && PLAIN} printButton={started} />
         </div>
       )}
+      {/* In the first render, to match the built page; after that, only while the scene loads. */}
+      {(!started || (scene && !gone)) && <Loader stage={stage} leaving={scene && drawn} />}
       {scene && (
         <SceneBoundary onFail={() => setFailed(true)}>
           {/* The same element either way, so hiding never remounts the scene. */}

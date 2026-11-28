@@ -114,6 +114,7 @@ The street is built in the order things happened: the oldest stop on the left, t
 
 DOM elements, so they are sharp, selectable and readable by a screen reader:
 
+- **Loading mark:** while the scene loads over the plain resume, a small mark at the foot of the window, where the dock will be: an ember that breathes, the words "Loading the 3D scene", and a thin line that fills as loading really advances. It shows only where the scene can load, fades out with the resume as the scene fades in, and holds still under reduced motion.
 - **Dock:** four links, bottom centre. The current space is marked with `aria-current="page"`.
 - **Title block (home only):** name, title, summary and the facts from `PROFILE`, on a soft dark backdrop opaque enough for the text to pass WCAG AA over anything in the scene. It keeps clear of the campfire: top left on a wide window; on a portrait phone the heading sits over the sky and the facts over the ground between the fire and the dock; on a short window (a phone on its side) the summary is left out.
 - **Panel:** an `<aside>` for the current stop or project. A stop shows role, organisation, dates, the growth sentence, highlights, milestones and skills. A project shows title, description, up to three screenshots from its README in a strip that scrolls sideways (each opens at full size), tags, and "Repository" and "Live page" links. It has Previous, Next and Close buttons.
