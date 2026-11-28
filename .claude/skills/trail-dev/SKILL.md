@@ -67,4 +67,6 @@ The workspace `.claude/launch.json` defines `trail-web` on port 5177. Start it w
 - The scene and its interface (`.world`) are hidden until the scene has drawn (`.world.ready`). A script that needs the scene waits for `.world.ready` or a visible `canvas`.
 - Draw calls: milepost lettering and lantern halos are drawn only in the career space; things that never move share one shadow mesh (`scene/shadows.ts`). `dev/sheet.mjs` lays several shots on one sheet (use it for shots of the same shape).
 - A script that edits a markdown table row must find it by its first cell: Prettier pads the cells, so the exact row text changes.
+- The commit-message check wants the subject to start in lower case (`docs: rewrite the readme`, not `docs: README …`). The pre-commit hook runs `npm run check` (with a build), not the browser tests: run `npm run test:e2e` yourself before committing a change the browser tests cover.
+- The total-JavaScript ceiling in `scripts/size-check.mjs` sits just above the build. When a feature needs more, raise it in that change, on purpose, and keep it under the budget in `docs/standards.md`.
 
