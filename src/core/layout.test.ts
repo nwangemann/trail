@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   CAMP,
+  FOG,
   FOV_DEG,
+  GROUND_SIZE,
+  MESA_BANDS,
   NO_INSET,
   PANEL,
   STREET,
@@ -383,3 +386,35 @@ function norm(v: Vec3): Vec3 {
 function dot(a: Vec3, b: Vec3) {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
+
+describe('far scenery', () => {
+  it('stands the mesa bands behind the town, each further and taller than the last', () => {
+    expect(MESA_BANDS.length).toBe(3);
+    let z: number = STREET.z;
+    let height = 0;
+    for (const band of MESA_BANDS) {
+      expect(band.z).toBeLessThan(z - 20);
+      expect(band.maxHeight).toBeGreaterThan(height);
+      z = band.z;
+      height = band.maxHeight;
+    }
+  });
+
+  it('keeps every band on the ground plane and inside the sky sphere (300 m)', () => {
+    for (const band of MESA_BANDS) {
+      expect(Math.abs(band.z)).toBeLessThan(GROUND_SIZE / 2);
+      expect(Math.hypot(band.width / 2, band.z)).toBeLessThan(300 - 60);
+    }
+  });
+
+  it('gives each band its own outline', () => {
+    expect(new Set(MESA_BANDS.map((b) => b.seed)).size).toBe(MESA_BANDS.length);
+  });
+
+  it('hides the edge of the ground in the haze, and keeps the camp and the street clear', () => {
+    expect(FOG.far).toBeLessThanOrEqual(GROUND_SIZE / 2);
+    expect(FOG.near).toBeGreaterThan(WAGON_RING_RADIUS * 2);
+    const home = stationFor({ space: 'home' }, ctx({ aspect: 16 / 9 }));
+    expect(dist(home.position, [0, 0, STREET.z])).toBeLessThan(FOG.near);
+  });
+});

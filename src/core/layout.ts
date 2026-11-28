@@ -106,6 +106,32 @@ export const TELEGRAPH: Placement = {
   rotationY: Math.atan2(OFFICE_VIEW[0], OFFICE_VIEW[2]),
 };
 
+// ── Far scenery: mesas, ground and haze ─────────────────────────────────────
+
+export interface MesaBand {
+  /** The line the band stands on; it is a flat silhouette facing the camp. */
+  z: number;
+  /** Its length along X, centred on x = 0. */
+  width: number;
+  /** Height of its tallest mesa. */
+  maxHeight: number;
+  /** Chooses its outline (`core/mesa.ts`): the same seed always gives the same shapes. */
+  seed: number;
+}
+
+/** Three bands of mesas behind the town, nearest first; each is taller and further away. */
+export const MESA_BANDS: readonly MesaBand[] = [
+  { z: -60, width: 300, maxHeight: 9, seed: 7 },
+  { z: -90, width: 300, maxHeight: 14, seed: 43 },
+  { z: -130, width: 300, maxHeight: 20, seed: 66 },
+];
+
+/** The ground is one square plane this long on each side, centred on the fire. */
+export const GROUND_SIZE = 400;
+
+/** Distance haze: none nearer than `near`, complete from `far`, measured from the camera. */
+export const FOG = { near: 40, far: 200 } as const;
+
 // ── Camera stations ─────────────────────────────────────────────────────────
 
 export interface Station {

@@ -22,3 +22,4 @@
 ### The look
 
 - The dusk sky: a gradient from a warm horizon to deep blue, the glow of the sun just set behind the town, and stars that come out higher up and twinkle slowly (still under reduced motion).
+- Mesas on the horizon: three bands of flat-topped silhouettes that pale with distance, with a gap behind the town for the sun's glow, and haze that fades the far ground into the dusk.
