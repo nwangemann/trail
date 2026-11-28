@@ -18,10 +18,10 @@ Taken on 2026-11-28 on a Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×.
 
 | Connection      | Resume painted | Scene drawn | Budget        |
 | --------------- | -------------- | ----------- | ------------- |
-| Fast (20 Mbps)  | 0.12 s         | 0.58 s      | 1 s and 2 s   |
-| Slow (1.6 Mbps) | 0.38 s         | 2.16 s      | reported only |
+| Fast (20 Mbps)  | 0.11 s         | 0.38 s      | 1 s and 2 s   |
+| Slow (1.6 Mbps) | 0.36 s         | 2.01 s      | reported only |
 
-The first load of a fresh browser also starts its GPU process: that run drew the scene at about 1.8 s, the two after it at 0.58 s. On the slow connection the scene's chunk (three.js) is what the two seconds are spent on; the resume is readable throughout.
+The page asks for the scene's two chunks itself, one frame after the first paint, instead of waiting for the entry script to ask: on a fast connection that took the scene from about 0.44 s to 0.38 s. The first load of a fresh browser also starts its GPU process, which can add more than a second to that run. On the slow connection the scene's chunk (three.js) is what the two seconds are spent on; the resume is readable throughout.
 
 ### Frames at rest
 
@@ -42,7 +42,7 @@ Each of these now includes the rider's ride and the camera following him.
 
 | Move                                        | Frame work, 95th percentile | Slowest frame                                  | Most draw calls |
 | ------------------------------------------- | --------------------------- | ---------------------------------------------- | --------------- |
-| Arrival at home (after the first 20 frames) | 0.6 to 3.6 ms               | 60 ms (the first frames: shaders and geometry) | 114             |
+| Arrival at home (after the first 20 frames) | 0.6 to 3.6 ms               | 60 ms (the first frames: shaders and geometry) | 115             |
 | Home to the current role                    | 0.7 to 3.8 ms               | 9.9 ms                                         | 104             |
 | Along the whole street                      | 0.5 to 3.1 ms               | 8.0 ms                                         | 54              |
 | To the projects overview                    | 0.6 to 3.8 ms               | 5.3 ms                                         | 101             |
@@ -58,7 +58,18 @@ The adaptive resolution stayed at the device's full pixel ratio throughout.
 | JavaScript before the resume is interactive | 74 kB   | 75 kB   | 80 kB  |
 | All JavaScript, with the scene              | 291 kB  | 296 kB  | 320 kB |
 
-three.js is 133 kB of it, React Three Fiber 51 kB, React 67 kB and the app 34 kB. `index.html` is 9 kB with the resume in it, and the stylesheet 11 kB. Nothing else is downloaded: no models, textures or fonts.
+three.js is 133 kB of it, React Three Fiber 51 kB, React 67 kB and the app 37 kB (each gzipped alone). `index.html` is 10 kB with the resume in it. The page's stylesheet, which the first paint waits for, is 4 kB (1.5 kB gzipped); the scene interface's 10 kB comes with its chunk.
+
+### Memory
+
+| What                           | JavaScript heap | On the GPU                                     |
+| ------------------------------ | --------------- | ---------------------------------------------- |
+| The plain resume               | 1.3 MB          | nothing                                        |
+| Home, after the arrival        | 8.0 MB          | 80 geometries, 14 textures, 15 shader programs |
+| After visiting every place     | 8.7 to 8.8 MB   | 103 geometries, 17 textures, 19 programs       |
+| The same tour three times over | 8.7 to 8.8 MB   | the same                                       |
+
+Places build their parts the first time they are seen and keep them; nothing grows after one full tour. `?perf` records the GPU counts as data attributes on its overlay. Nothing else is downloaded: no models, textures or fonts.
 
 ### Project screenshots
 

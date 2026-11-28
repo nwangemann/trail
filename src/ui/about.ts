@@ -11,13 +11,13 @@ export const ABOUT = {
     'Everything in the scene is built in code from simple shapes: no model, texture or font is downloaded.',
     "The page has no trackers or analytics and calls no other service. After it loads it asks only for a project's screenshots, from this site, when that project's panel is open.",
     'The address is the source of truth for navigation, so every place has a link and Back works.',
-    'Without WebGL, and under reduced motion, the content and the controls stay the same.',
+    'Without WebGL the same content shows as a plain page. Under reduced motion the camera cuts between places and the scene holds still.',
   ],
   /** Measured sizes and frame cost, as label and value; filled in from `docs/performance.md`. */
   measured: [
     { label: 'JavaScript before the resume is interactive', value: '74 kB gzipped' },
     { label: 'All JavaScript, with the scene', value: '291 kB gzipped' },
-    { label: 'Draw calls, busiest moment', value: '114' },
+    { label: 'Draw calls, busiest moment', value: '115' },
     { label: 'Frame work, 95th percentile, on a recent laptop', value: 'under 4 ms' },
   ] as readonly { label: string; value: string }[],
   /** Links to the source and the documents; added when the repository is public. */
