@@ -1,17 +1,11 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef, useSyncExternalStore } from 'react';
+import { useRef } from 'react';
 import { CylinderGeometry, type Group, type Mesh } from 'three';
-import { CAREER } from '../content/resume.ts';
 import { headDip, headNod, legSwing, tailSwing, type Leg } from '../core/horse.ts';
-import { HITCH } from '../core/layout.ts';
-import { kitFor } from '../core/stages.ts';
-import { stopIndex } from '../state/known.ts';
-import { prefersReducedMotion } from '../state/motion.ts';
-import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { BlobShadow } from './BlobShadow.tsx';
 import { ball, box, cone, cyl, merge, part, rod, type V3 } from './build.ts';
 import { FIGURE_FRAME_PRIORITY } from './Figure.tsx';
-import { useFigureMaterials, type FigureMaterials } from './figureMaterials.ts';
+import type { FigureMaterials } from './figureMaterials.ts';
 
 // The horse, in metres, facing +Z, about 1.55 m at the shoulder. Built for its outline: a
 // deep chest, a rising neck, a long head held forward, four slim legs and a hanging tail.
@@ -140,34 +134,6 @@ export function Horse({ motion, materials }: { motion: HorseMotion; materials: F
       ))}
       <mesh ref={reins} geometry={REINS} material={coat} visible={false} />
       <BlobShadow width={0.9} depth={2.2} />
-    </group>
-  );
-}
-
-function tick(motion: HorseMotion, dt: number): void {
-  motion.time += dt;
-}
-
-/**
- * The horse at the hitching post beside the telegraph office. In the career space, from the
- * stop where the figure gains it, it is on the street with him instead (`Walker`), so this one
- * is away.
- */
-export function HitchedHorse() {
-  const route = useSyncExternalStore(subscribeRoute, currentRoute);
-  // At the overview the street figure stands at the latest stop.
-  const index = route.space === 'career' ? stopIndex(route.stop) : -1;
-  const stop =
-    route.space === 'career' ? CAREER[index >= 0 ? index : CAREER.length - 1] : undefined;
-  const away = stop ? kitFor(stop.stage).horse : false;
-  const materials = useFigureMaterials();
-  const motion = useMemo<HorseMotion>(() => ({ time: 0, phase: 0, blend: 0, led: false }), []);
-  useFrame((_, delta) => {
-    if (!prefersReducedMotion()) tick(motion, Math.min(delta, 0.1));
-  }, FIGURE_FRAME_PRIORITY - 0.5);
-  return (
-    <group position={[...HITCH.position]} rotation={[0, HITCH.rotationY, 0]} visible={!away}>
-      <Horse motion={motion} materials={materials} />
     </group>
   );
 }

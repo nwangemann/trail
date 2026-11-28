@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Station } from './layout.ts';
-import { ARRIVAL, arriveRig, createRig, rigSettled, snapRig, stepRig } from './rig.ts';
+import {
+  ARRIVAL,
+  RIG_FOLLOW,
+  arriveRig,
+  createRig,
+  rigSettled,
+  snapRig,
+  stepRig,
+  type Follow,
+} from './rig.ts';
 
 const a: Station = { position: [0, 2, 10], target: [0, 1, 0], focus: [0, 1, 0] };
 const b: Station = { position: [12, 3, -16], target: [12, 2, -24], focus: [12, 2, -24] };
@@ -105,5 +114,51 @@ describe('camera rig', () => {
     const side: Station = { position: [5, 2, 0], target: [0, 2, 0], focus: [0, 2, 0] };
     arriveRig(rig, side);
     expect(at(rig)).toEqual([5 + ARRIVAL.back, 2 + ARRIVAL.up, 0]);
+  });
+
+  it('looks at the rider while he rides, and at the station as he arrives', () => {
+    const rig = createRig();
+    snapRig(rig, a);
+    const ride: Follow = { x: -6, z: -4, progress: 0, duration: 3 };
+    // Early in the ride: the look goes to him, well away from the station's own target.
+    for (let i = 0; i < 45; i++) {
+      ride.progress = i / 180;
+      stepRig(rig, b, 1 / 60, false, ride);
+    }
+    expect(rig.target[0].value).toBeLessThan(-3);
+    expect(rig.target[1].value).toBeCloseTo(RIG_FOLLOW.height, 0);
+    // Through to the end: the look is the station's, and the camera is nearly there.
+    for (let i = 45; i <= 180; i++) {
+      ride.progress = i / 180;
+      stepRig(rig, b, 1 / 60, false, ride);
+    }
+    expect(rig.target[0].value).toBeGreaterThan(11);
+    expect(Math.abs(rig.position[0].value - 12)).toBeLessThan(0.6);
+    // With the ride over it settles exactly, as it does without one.
+    for (let i = 0; i < 60 * 4; i++) stepRig(rig, b, 1 / 60);
+    expect(rigSettled(rig, b)).toBe(true);
+  });
+
+  it('keeps pace with a long ride: it is still well short of the station a second in', () => {
+    const alone = createRig();
+    snapRig(alone, a);
+    const paced = createRig();
+    snapRig(paced, a);
+    const ride: Follow = { x: 0, z: 0, progress: 0, duration: 3.4 };
+    for (let i = 0; i < 60; i++) {
+      ride.progress = i / 204;
+      stepRig(alone, b, 1 / 60);
+      stepRig(paced, b, 1 / 60, false, ride);
+    }
+    expect(Math.abs(alone.position[0].value - 12)).toBeLessThan(2.5);
+    expect(Math.abs(paced.position[0].value - 12)).toBeGreaterThan(4);
+  });
+
+  it('does not follow under a cut, and a short ride is no slower than a plain move', () => {
+    const rig = createRig();
+    snapRig(rig, a);
+    stepRig(rig, b, 1 / 60, true, { x: -6, z: -4, progress: 0.2, duration: 3 });
+    expect(rigSettled(rig, b)).toBe(true);
+    expect(RIG_FOLLOW.settle / 1.2).toBeGreaterThan(3.5);
   });
 });

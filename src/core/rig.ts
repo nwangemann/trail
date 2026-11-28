@@ -24,6 +24,38 @@ export interface Rig {
 
 /** Natural frequency of the springs, in 1/seconds. A move settles in a little over a second. */
 export const RIG_OMEGA = 3.5;
+
+/**
+ * Travelling with the rider (docs/world.md, "The rider's path"). While he rides, the camera
+ * looks at him, a little above the saddle, and moves at a pace set by how long his ride takes,
+ * so the two arrive together; over the last part of the ride its look goes over to the station.
+ */
+export const RIG_FOLLOW = {
+  /** The spring's rate for a ride of `duration` seconds is this over the duration. */
+  settle: 5.2,
+  /** Never slower than this, 1/s, however long the ride. */
+  slowest: 1.4,
+  /** How high above the ground it looks at him. */
+  height: 1.5,
+  /**
+   * The look starts to leave him at `release` of the way through the ride and is all the
+   * station's by `released`, which leaves it time to settle there before he stops.
+   */
+  release: 0.3,
+  released: 0.7,
+  /** How briskly the look turns, to him and back, 1/s. */
+  lookRate: 6,
+} as const;
+
+/** What the rig needs to travel with the rider: where he is and how his ride is going. */
+export interface Follow {
+  x: number;
+  z: number;
+  /** 0 at the start of the ride, 1 at its end. */
+  progress: number;
+  /** Seconds the whole ride takes. */
+  duration: number;
+}
 /** Longest step fed to the springs, so a stalled frame does not fling the camera. */
 export const RIG_MAX_DT = 0.1;
 /** The arc's peak height is this share of the move's length, up to `RIG_MAX_LIFT` metres. */
@@ -87,9 +119,16 @@ function groundDistance(rig: Rig, station: Station): number {
 
 /**
  * Advances the rig toward the station by `dt` seconds. The first call, and every call with
- * `cut` set (reduced motion), goes straight there. Allocation-free.
+ * `cut` set (reduced motion), goes straight there. With `follow` (the rider is on his way) it
+ * keeps pace with him and looks at him. Allocation-free.
  */
-export function stepRig(rig: Rig, station: Station, dt: number, cut = false): void {
+export function stepRig(
+  rig: Rig,
+  station: Station,
+  dt: number,
+  cut = false,
+  follow: Follow | null = null,
+): void {
   if (!rig.placed || cut) {
     snapRig(rig, station);
     return;
@@ -99,10 +138,37 @@ export function stepRig(rig: Rig, station: Station, dt: number, cut = false): vo
     rig.span = groundDistance(rig, station);
   }
   const step = Math.min(Math.max(dt, 0), RIG_MAX_DT);
+  // With the rider: slower, by the length of his ride, and looking at him until he is nearly
+  // there. `onHim` is how much of the look is his: all of it early on, none at the end.
+  const omega = follow
+    ? Math.max(RIG_FOLLOW.slowest, Math.min(RIG_OMEGA, RIG_FOLLOW.settle / follow.duration))
+    : RIG_OMEGA;
+  const late = follow
+    ? Math.min(
+        1,
+        Math.max(
+          0,
+          (follow.progress - RIG_FOLLOW.release) / (RIG_FOLLOW.released - RIG_FOLLOW.release),
+        ),
+      )
+    : 1;
+  const onHim = follow ? 1 - late * late * (3 - 2 * late) : 0;
   for (let i = 0; i < 3; i++) {
     const axis = i as 0 | 1 | 2;
-    stepSpring(rig.position[axis], station.position[axis], RIG_OMEGA, step);
-    stepSpring(rig.target[axis], station.target[axis], RIG_OMEGA, step);
+    // Looking at him keeps the station's own sideways shift (its target is off its subject by
+    // the room a panel takes), so he rides in the part of the window that is free.
+    const shift = station.target[axis] - station.focus[axis];
+    const his = follow
+      ? axis === 0
+        ? follow.x + shift
+        : axis === 1
+          ? RIG_FOLLOW.height
+          : follow.z + shift
+      : 0;
+    const look = station.target[axis] + (his - station.target[axis]) * onHim;
+    stepSpring(rig.position[axis], station.position[axis], omega, step);
+    // The look turns to him briskly, whatever the pace of the move.
+    stepSpring(rig.target[axis], look, follow ? RIG_FOLLOW.lookRate : omega, step);
   }
   // A parabola over the move: zero at both ends, highest halfway.
   const done =

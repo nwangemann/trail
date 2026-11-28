@@ -60,7 +60,7 @@ describe('the trail', () => {
     for (let i = 1; i < TRAIL_AT.length; i++)
       expect(TRAIL_AT[i]!).toBeGreaterThan(TRAIL_AT[i - 1]!);
     expect(TRAIL_LENGTH).toBeGreaterThan(40);
-    expect(TRAIL_LENGTH).toBeLessThan(55);
+    expect(TRAIL_LENGTH).toBeLessThan(60);
   });
 
   it('puts the three marks on it, the fire between the other two', () => {
@@ -68,6 +68,11 @@ describe('the trail', () => {
     expect(MARKS.office.at).toBe(TRAIL_LENGTH);
     expect(MARKS.fire.at).toBeGreaterThan(20);
     expect(MARKS.fire.at).toBeLessThan(TRAIL_LENGTH - 15);
+    // Behind the fireside figure as the home view (from +Z) sees them, and further from it.
+    expect(FIRESIDE[2]).toBeLessThan(CAMP.figure[2] - 1);
+    expect(Math.hypot(FIRESIDE[0] - CAMP.figure[0], FIRESIDE[2] - CAMP.figure[2])).toBeGreaterThan(
+      1.5,
+    );
     const p: TrailPoint = { x: 0, z: 0, heading: 0 };
     sampleTrail(MARKS.fire.at, p);
     expect(p.x).toBeCloseTo(FIRESIDE[0]);

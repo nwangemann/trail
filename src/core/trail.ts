@@ -3,14 +3,22 @@ import type { Route } from './route.ts';
 
 /**
  * The rider's trail: the one fixed way he travels between places. It runs from the street,
- * down through the north gap in the wagon circle to the fire, and out through the gap on the
- * east to the telegraph office. Every journey is a ride along part of it, so a position on it
+ * down through the north gap in the wagon circle to the fire, round behind the fire and out
+ * through the gap on the east to the telegraph office. Every journey is a ride along part of it, so a position on it
  * is one number: metres from its start at the street (docs/world.md, "The rider's path").
  */
 export type Mark = 'street' | 'fire' | 'office';
 
-/** Where the horse stands while he is at the fire: 3.6 m out, on the far side from the town. */
-export const FIRESIDE: Vec3 = [-3.36, 0, 1.29];
+/**
+ * Where the horse stands while he is at the fire: behind him as the home view sees them, on
+ * the side away from the visitor, clear of the cactus.
+ */
+export const FIRESIDE: Vec3 = [-3.0, 0, -1.6];
+/**
+ * Beyond the fire as the home view sees it: the way round to the east gap. He rides behind
+ * the fire, not between it and the visitor.
+ */
+const BEHIND_FIRE: Point = [0.8, -3.6];
 
 /** A point of the trail on the ground, as [x, z]. */
 type Point = readonly [x: number, z: number];
@@ -27,16 +35,19 @@ const EAST_GATE: Point = [
 /**
  * The trail's corners, from the street to the office. He comes onto the street from the west
  * along the walk line, so he arrives facing the way the street figure faces; and he comes to
- * the hitching post from the porch side, so he never rides through its rail.
+ * the hitching post from the far side, past the end of its rail, so he never rides through
+ * the rail or across the front of the contact view.
  */
 export const TRAIL: readonly Point[] = [
   JUNCTION,
   [JUNCTION[0] - 2.4, JUNCTION[1]],
   NORTH_GATE,
   [FIRESIDE[0], FIRESIDE[2]],
+  BEHIND_FIRE,
   EAST_GATE,
-  // South of the post, wide of the rail's end, then up to it.
-  [HITCH.position[0] + 0.7, HITCH.position[2] + 4.6],
+  // To the far side of the post from the visitor, past the end of its rail, then down to it:
+  // he comes in behind the horse's place, not across the front of the contact view.
+  [HITCH.position[0] - 1.5, HITCH.position[2] - 3.0],
   [HITCH.position[0], HITCH.position[2]],
 ];
 
@@ -53,8 +64,8 @@ export const TRAIL_LENGTH = TRAIL_AT[TRAIL_AT.length - 1]!;
 export const MARKS: Readonly<Record<Mark, { at: number; facing: number }>> = {
   // Along the street, toward later stops: the way the street figure faces in the saddle.
   street: { at: 0, facing: Math.PI / 2 },
-  // Side-on to the home view, head toward the fire's far side.
-  fire: { at: TRAIL_AT[3]!, facing: Math.atan2(-FIRESIDE[0], -FIRESIDE[2] - 4) },
+  // Side-on to the home view, behind where he stands, head toward the fire.
+  fire: { at: TRAIL_AT[3]!, facing: Math.PI / 2 },
   office: { at: TRAIL_LENGTH, facing: HITCH.rotationY },
 };
 

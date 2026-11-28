@@ -32,6 +32,8 @@ test('no screenshot is loaded at home, in career, at the projects overview or on
 });
 
 test('a project panel shows its screenshots, loaded, sized and described', async ({ page }) => {
+  // Five panels, each opened on a fresh page: more than one test's usual time on a busy machine.
+  test.setTimeout(120_000);
   expect(withShots.length).toBeGreaterThan(0);
   for (const project of withShots) {
     const asked = watch(page);

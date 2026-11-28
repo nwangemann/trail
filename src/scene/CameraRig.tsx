@@ -12,11 +12,12 @@ import {
   stepLook,
   type LookState,
 } from '../core/look.ts';
-import { RIG_MAX_DT, arriveRig, createRig, stepRig, type Rig } from '../core/rig.ts';
+import { RIG_MAX_DT, arriveRig, createRig, stepRig, type Follow, type Rig } from '../core/rig.ts';
 import type { Route } from '../core/route.ts';
 import { projectIndex, stopIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
+import { TRAVELLER } from '../state/traveller.ts';
 
 const hasPanel = (route: Route) =>
   route.space === 'contact' ||
@@ -28,6 +29,16 @@ type Scratch = {
   to: [number, number, number];
   out: [number, number, number];
 };
+
+/** The rider's ride for the rig to travel with, or `null` when he is not on his way. */
+function riding(follow: Follow): Follow | null {
+  if (!TRAVELLER.riding || TRAVELLER.duration <= 0) return null;
+  follow.x = TRAVELLER.x;
+  follow.z = TRAVELLER.z;
+  follow.progress = TRAVELLER.progress;
+  follow.duration = TRAVELLER.duration;
+  return follow;
+}
 
 /** Copies the rig onto the camera, with the look-around offset turning only where it looks. */
 function aim(camera: Camera, rig: Rig, look: LookState, v: Scratch) {
@@ -45,7 +56,9 @@ function aim(camera: Camera, rig: Rig, look: LookState, v: Scratch) {
 }
 
 /**
- * Moves the camera to the station of the current route (ADR 3). The station is worked out when
+ * Moves the camera to the station of the current route (ADR 3). While the rider is on his way
+ * there it keeps pace with him and looks at him (`core/rig.ts`, `state/traveller.ts`); it
+ * still ends at the station. The station is worked out when
  * the route or the window's shape changes; each frame only advances the springs and copies them
  * to the camera. Nothing else in the app moves the camera. A mouse drag on the canvas turns the
  * view a little and it eases back on release (`core/look.ts`); that changes where the camera
@@ -71,6 +84,7 @@ export function CameraRig() {
     [route, width, height],
   );
   const rig = useMemo(() => createRig(), []);
+  const follow = useMemo<Follow>(() => ({ x: 0, z: 0, progress: 1, duration: 1 }), []);
   // The page opened at home: the camera arrives there. Any other link opens at its station.
   const opensAtHome = useMemo(() => currentRoute().space === 'home', []);
   const look = useMemo(() => createLook(), []);
@@ -81,7 +95,7 @@ export function CameraRig() {
   useFrame(({ camera }, delta) => {
     const reduced = prefersReducedMotion();
     if (!rig.placed && opensAtHome && route.space === 'home' && !reduced) arriveRig(rig, station);
-    stepRig(rig, station, delta, reduced);
+    stepRig(rig, station, delta, reduced, riding(follow));
     stepLook(look, Math.min(delta, RIG_MAX_DT), reduced);
     aim(camera, rig, look, scratch);
   });

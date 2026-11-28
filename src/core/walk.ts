@@ -75,6 +75,18 @@ export function stepWalk(state: WalkState, target: number, dt: number, jump = fa
   state.heading = damp(state.heading, facing, WALK.turnRate, dt);
 }
 
+/**
+ * Stands him at stop `t`, at rest, facing the way he rides: where the rider handed over to
+ * him. The next steps walk him on from there.
+ */
+export function placeWalk(state: WalkState, t: number): void {
+  state.t = t;
+  state.velocity = 0;
+  state.heading = Math.PI / 2;
+  state.side = 1;
+  state.placed = true;
+}
+
 /** Whether he is on the move (the gait walks) or standing (it breathes). */
 export function isWalking(state: WalkState): boolean {
   return Math.abs(state.velocity) > 0.05;

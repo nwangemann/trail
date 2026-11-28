@@ -12,12 +12,11 @@ import {
 import { Ambient } from './Ambient.tsx';
 import { Cactus } from './Cactus.tsx';
 import { CameraRig } from './CameraRig.tsx';
-import { CampFigure } from './CampFigure.tsx';
 import { Campfire } from './Campfire.tsx';
-import { HitchedHorse } from './Horse.tsx';
 import { Lights } from './Lights.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
+import { Rider } from './Rider.tsx';
 import { Signpost } from './Signpost.tsx';
 import { Sky } from './Sky.tsx';
 import { Street } from './Street.tsx';
@@ -77,8 +76,7 @@ export default function Scene() {
         <Cactus />
         <Ambient />
         <Walker />
-        <CampFigure />
-        <HitchedHorse />
+        <Rider />
         <CameraRig />
         {/* After the rig, so the sky is centred on where the camera is this frame. */}
         <Sky />

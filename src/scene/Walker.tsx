@@ -8,10 +8,11 @@ import { createMotion, updateMotion } from '../core/figure.ts';
 import { createGait, stepGait, type GaitState } from '../core/gait.ts';
 import { STREET, stopX } from '../core/layout.ts';
 import { heightScale, kitFor } from '../core/stages.ts';
-import { createWalk, nearestStop, stepWalk, type WalkState } from '../core/walk.ts';
+import { createWalk, nearestStop, placeWalk, stepWalk, type WalkState } from '../core/walk.ts';
 import { stopIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
+import { TRAVELLER, setWalkerAtJunction } from '../state/traveller.ts';
 import { BlobShadow } from './BlobShadow.tsx';
 import { FIGURE_FRAME_PRIORITY, Figure } from './Figure.tsx';
 import { BodyKit, Boot, Lantern, type FigureLook } from './FigureKit.tsx';
@@ -45,6 +46,23 @@ function carry(horse: HorseMotion, gait: GaitState, dt: number, led: boolean): v
   horse.led = led;
 }
 
+/** Makes him the rider who has just ridden in: at the junction, in the saddle, as he is today. */
+function takeOver(
+  walk: WalkState,
+  look: FigureLook,
+  height: { value: number },
+  mount: { value: number },
+  side: { value: number },
+  fade: { value: number },
+): void {
+  placeWalk(walk, COUNT - 1);
+  look.stage = CAREER[COUNT - 1]!.stage;
+  height.value = heightScale(look.stage);
+  mount.value = kitFor(look.stage).rides ? 1 : 0;
+  side.value = 1;
+  fade.value = 1;
+}
+
 function wear(
   look: FigureLook,
   height: { value: number },
@@ -60,7 +78,10 @@ function wear(
 /**
  * The figure on the street: the journey. He is there only in the career space, standing at
  * the current stop (the latest one at the overview), and walks along the street when the stop
- * changes (`core/walk.ts`).
+ * changes (`core/walk.ts`). He and the rider (`Rider.tsx`) are one man and are never drawn
+ * together: the rider rides in to the junction in front of the current role and this figure
+ * carries on from there; leaving the street from the junction, the rider carries on from him;
+ * leaving from an earlier stop, this younger figure fades and the rider comes in.
  */
 export function Walker() {
   const route = useSyncExternalStore(subscribeRoute, currentRoute);
@@ -86,15 +107,26 @@ export function Walker() {
       // 0 on foot, 1 in the saddle; and the way the horse faces, eased between −1 and 1.
       mount: { value: 0 },
       side: { value: 1 },
+      // Whether he was on show last frame, to see the moment he takes over or hands back.
+      was: { value: 0 },
     }),
     [],
   );
 
   useFrame((_, delta) => {
-    const { walk, gait, motion, fade, look, height, horseGait, horse, mount, side } = state;
+    const { walk, gait, motion, fade, look, height, horseGait, horse, mount, side, was } = state;
     const dt = Math.min(delta, MAX_DT);
     const reduced = prefersReducedMotion();
-    const shown = inCareer ? 1 : 0;
+    // He is on show once the rider has reached the street (`state/traveller.ts`).
+    const shown = inCareer && TRAVELLER.onStreet ? 1 : 0;
+    if (shown && !was.value && TRAVELLER.arrival === 'rode') {
+      // The rider rode in: he is that rider, at the junction, in the saddle, with no fade.
+      takeOver(walk, look, height, mount, side, fade);
+    } else if (!shown && was.value && TRAVELLER.walkerAtJunction) {
+      // Handing back at the junction: the rider is drawn in his place from this frame.
+      ease(fade, 0, 1, dt, true);
+    }
+    ease(was, shown, 1, dt, true);
     stepFade(fade, shown, dt, reduced);
     const hidden = fade.value < 0.01;
     const cut = reduced || hidden;
@@ -105,6 +137,8 @@ export function Walker() {
     const kit = kitFor(look.stage);
     ease(mount, kit.rides ? 1 : 0, 4, dt, cut);
     ease(side, walk.side, 6, dt, cut);
+
+    setWalkerAtJunction(shown === 1 && Math.abs(walk.t - (COUNT - 1)) < 0.02 && mount.value > 0.95);
 
     const g = group.current;
     const r = rider.current;

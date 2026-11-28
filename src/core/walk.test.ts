@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WALK, createWalk, isWalking, nearestStop, stepWalk } from './walk.ts';
+import { WALK, createWalk, isWalking, nearestStop, placeWalk, stepWalk } from './walk.ts';
 
 const run = (state: ReturnType<typeof createWalk>, target: number, seconds: number) => {
   let top = 0;
@@ -83,5 +83,16 @@ describe('the street walk', () => {
     expect(nearestStop(w, 7)).toBe(3);
     w.t = 9;
     expect(nearestStop(w, 7)).toBe(6);
+  });
+
+  it('can be stood at a stop, to walk on from where the rider handed over', () => {
+    const w = createWalk();
+    placeWalk(w, 6);
+    expect(w).toMatchObject({ t: 6, velocity: 0, side: 1, placed: true });
+    // The next step walks, it does not jump to the target.
+    stepWalk(w, 3, 1 / 60);
+    expect(w.t).toBeGreaterThan(5.9);
+    run(w, 3, 8);
+    expect(w.t).toBe(3);
   });
 });
