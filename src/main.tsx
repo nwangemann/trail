@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './App.tsx';
-import './index.css';
+import './styles/page.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');

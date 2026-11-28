@@ -107,15 +107,6 @@ export function stopPlacement(index: number, count: number): Placement {
 }
 
 /**
- * Where the figure stands for a walk position `t` measured in stops: 0 is the first stop,
- * 2.5 is halfway between the third and fourth. Clamped to the street.
- */
-export function walkerPosition(t: number, count: number): Vec3 {
-  const clamped = Math.min(Math.max(t, 0), Math.max(count - 1, 0));
-  return [stopX(clamped, count), 0, STREET.walkZ];
-}
-
-/**
  * Mileposts stand in front of the walk line, toward the camp, so their boards face the visitor.
  * They keep to four places either side of where the figure stands, so none hides him.
  */
@@ -175,7 +166,7 @@ export const TELEGRAPH: Placement = {
 /**
  * The horse at the hitching post: side-on to the contact camera, its head away from the
  * office, so its outline is clear against the ground and the sky. The rail stands across its
- * chest (step 5.1 builds it from this).
+ * chest.
  */
 export const HITCH: Placement = {
   position: CAMP.horse,
@@ -248,15 +239,6 @@ export interface Station {
   focus: Vec3;
 }
 
-/**
- * How far back a camera must stand for `width` metres to span the view, for a vertical field
- * of view and a viewport aspect ratio (width ÷ height). A narrow phone needs to stand further.
- */
-export function fitDistance(width: number, fovDeg: number, aspect: number): number {
-  const halfHeight = Math.tan((fovDeg * Math.PI) / 360);
-  return width / (2 * halfHeight * Math.max(aspect, 0.1));
-}
-
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /**
@@ -293,7 +275,7 @@ export function panelInset(width: number, height: number): Inset {
 }
 
 /**
- * The dock at the foot of the window (`.dock` in `index.css`): links 44 px tall, in a bar with
+ * The dock at the foot of the window (`.dock` in `styles/world.css`): links 44 px tall, in a bar with
  * 4 px of padding and a 1 px border, 12 px above the edge. With a little air above it, the
  * lowest `clearPx` of the window is not free for the scene's subject.
  */

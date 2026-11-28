@@ -2,7 +2,7 @@ import { damp } from './damp.ts';
 
 /**
  * The street figure's walk. His place on the street is `t`, measured in stops (0 is the first
- * stop; `layout.walkerPosition` turns it into a point). Each frame he heads for the current
+ * stop; `layout.stopX` turns it into a place on the walk line). Each frame he heads for the current
  * stop at a walking pace, capped so a long trip is brisk and never a blur, turns to face the
  * way he is going, and turns back to the camp when he arrives.
  */

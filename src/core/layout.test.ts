@@ -20,7 +20,6 @@ import {
   WAGON_COUNT,
   WAGON_RING_RADIUS,
   dockInset,
-  fitDistance,
   panelInset,
   stationFor,
   stopPlacement,
@@ -28,7 +27,6 @@ import {
   streetCentreX,
   wagonBearing,
   wagonPlacement,
-  walkerPosition,
   type StationContext,
   type Vec3,
 } from './layout.ts';
@@ -91,10 +89,7 @@ describe('main street', () => {
     expect(stopX(0, 1)).toBe(STREET.lastX);
   });
 
-  it('walks the figure in front of the buildings and keeps it on the street', () => {
-    expect(walkerPosition(2.5, 7)).toEqual([-21, 0, STREET.walkZ]);
-    expect(walkerPosition(-4, 7)).toEqual([-36, 0, STREET.walkZ]);
-    expect(walkerPosition(99, 7)).toEqual([0, 0, STREET.walkZ]);
+  it('walks the figure in front of the buildings', () => {
     expect(STREET.walkZ).toBeGreaterThan(STREET.z);
   });
 });
@@ -137,15 +132,6 @@ describe('mileposts and street lanterns', () => {
       expect(p[2]).toBeGreaterThan(STREET.z + 2.5);
       if (i > 0) expect(all[i - 1]![0] - p[0]).toBeCloseTo(STREET_LANTERNS.spacing);
     }
-  });
-});
-
-describe('fitDistance', () => {
-  it('stands further back on a narrow screen', () => {
-    const wide = fitDistance(10, FOV_DEG, 16 / 9);
-    const tall = fitDistance(10, FOV_DEG, 9 / 16);
-    expect(tall).toBeGreaterThan(wide);
-    expect(2 * wide * Math.tan((FOV_DEG * Math.PI) / 360) * (16 / 9)).toBeCloseTo(10);
   });
 });
 

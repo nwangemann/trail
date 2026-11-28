@@ -73,7 +73,7 @@ export function contrast(a: string, b: string): number {
 /**
  * How opaque the `panel` colour is behind text laid straight over the scene (the home title
  * block). High enough that `text` passes WCAG AA over the brightest thing the scene can show.
- * `index.css` repeats it as `--scrim`.
+ * `styles/page.css` repeats it as `--scrim`.
  */
 export const SCRIM_ALPHA = 0.8;
 

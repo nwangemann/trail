@@ -1,4 +1,5 @@
 import { Suspense, lazy } from 'react';
+import '../styles/world.css';
 import { AboutPanel } from './AboutPanel.tsx';
 import { ContactCard } from './ContactCard.tsx';
 import { Dock } from './Dock.tsx';

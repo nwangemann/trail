@@ -9,7 +9,7 @@ import { CAREER, PROFILE, SKILLS, formatRange } from '../content/resume.ts';
  *
  * `sceneLink` offers the way back to the 3D view; it is off when the scene could not run.
  * `printButton` offers "Print or save as PDF"; it is off until the page's script runs, since
- * it needs one. Printing gives the resume in black on white (`@media print` in `index.css`).
+ * it needs one. Printing gives the resume in black on white (`@media print` in `styles/page.css`).
  */
 export function Resume({
   sceneLink = true,

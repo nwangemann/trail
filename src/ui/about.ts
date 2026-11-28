@@ -1,6 +1,6 @@
 /**
  * The text of the "About this site" panel: what the site is made of, for other engineers. It
- * is about the site, not the person, so it is not part of the resume content.
+ * is about the site, not its author, so it is not part of the resume content.
  */
 export const ABOUT = {
   title: 'About this site',
