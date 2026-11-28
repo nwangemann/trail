@@ -26,6 +26,7 @@
 - Lighting: a flickering fire that lights the camp, a low afterglow that gives the buildings form, and a dim violet light from the sky. No tone mapping, so lit colours match the palette.
 - The campfire: stones, crossed logs, three flames that move with the light, a halo and rising embers. Clicking it goes home.
 - The home view keeps the whole campfire above the dock on every screen size.
+- The second headline fact reads "Dev Lead for a team of developers".
 - The home title block: name, title, summary and headline facts over the scene, placed clear of the fire on wide, portrait and short windows, on a backdrop tested for contrast.
 
 ### Career
