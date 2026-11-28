@@ -18,6 +18,7 @@ Each layer imports only from the layers above it in this list. The one exception
 1. A control (dock link, key, wheel or swipe, click in the scene, browser Back) changes the address, for example to `#/career/hovrtek`.
 2. The route store parses it with `parseRoute`, rewrites it to its canonical spelling if needed, and notifies its subscribers.
 3. The camera rig asks `stationFor(route, …)` for the new station and springs toward it. The dock marks the current space and the status line announces the place.
+4. The rider sets off along the trail for that place's mark (`core/trail.ts`, `core/journey.ts`). While he rides, the camera keeps pace with him and looks at him; it ends at the station all the same.
 
 Nothing else moves the camera, so a link, a key press and a click always end in the same place. Looking around with a mouse drag turns only where the camera looks, and eases back on release; it never changes the route.
 
@@ -46,7 +47,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 
 - `route.ts`: the `Route` type and the link scheme. `parseRoute` and `formatRoute` convert between a route and a `location.hash`; `spaceRoute`, `parentRoute` and `stepRoute` are what the dock, Escape and the arrow keys do.
 - `layout.ts`: where everything stands (`CAMP`, `wagonPlacement`, `stopPlacement` with the current role's stop straight behind the fire, `walkerPosition`, `TELEGRAPH`, and the far scenery: `MESA_BANDS`, `GROUND_SIZE`, `FOG`, `LIGHTS`) and where the camera rests for each route (`stationFor`). A station frames a subject of a set width and height in the part of the window no panel covers (`panelInset`, `PANEL`), and the home view keeps the campfire above the dock (`dockInset`, `DOCK`), so the same things are in view on any screen shape. Its tests check every station at 16 window sizes, phone to ultrawide, so no camera stands in or looks through a camp prop.
-- `rig.ts`: the camera's motion: springs that follow the current station, a cut on the first frame and under reduced motion, an upward arc over long moves, and the arrival from behind and above when the page opens at home.
+- `rig.ts`: the camera's motion: springs that follow the current station, a cut on the first frame and under reduced motion, an upward arc over long moves, the arrival from behind and above when the page opens at home, and keeping pace with the rider and looking at him while he is on his way (`RIG_FOLLOW`).
 - `look.ts`: look-around. A mouse drag turns where the camera looks by up to 12° sideways and 6° up or down, and a spring returns it on release. `lookTarget` applies the turn to the station's target, keeping its distance. A press that moves more than 6 px is a drag, not a click.
 - `embers.ts`: the embers that rise from the fire, stepped in place in typed arrays so a frame allocates nothing.
 - `flicker.ts`: the flicker of firelight, a brightness that wanders between 0.85 and 1.15 as a pure function of time.
@@ -57,6 +58,8 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `ambient.ts`: ambient life as data and functions of time: the field of dust motes, the smoke's shape, and when and where a shooting star crosses.
 - `guide.ts`: the cactus guide's manner: its sway, the wave on arriving home, and which way it faces for a hovered dock item.
 - `horse.ts`: the horse's small motions: an idle head dip, a swaying tail, legs stepping in diagonal pairs.
+- `trail.ts`: the rider's trail: the one fixed line from the street past the fire to the telegraph office, the three marks on it, where he stands on foot, and which mark a route sends him to. No horse in Projects (`horseShown`).
+- `journey.ts`: a ride along the trail: how long it takes for its distance, where he is at each moment, mounting and getting down, turning, a new choice part-way, and the jump for a trip too long to show.
 - `walk.ts`: the street figure's walk: toward the current stop at a capped pace, facing the way he goes, stopping exactly on the mark.
 - `signs.ts`: fitting a label to a board: where to break it into two lines and how large the lettering can be, from an estimate of text width.
 - `mesa.ts`: the far mesas: a seeded outline of flat tops and stepped sides, and its triangles for the scene.
@@ -73,6 +76,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `route.ts`: mirrors the address. `currentRoute`, `subscribeRoute` and `go`, which sets the hash and so adds a history entry.
 - `known.ts`: the stops and projects that exist (`KNOWN`). Career stops are listed in the order of the visit, the current role first (`VISIT_ORDER`), which is what stepping, the status line, the panel's count and the legend follow; `stopIndex` still gives a stop's place on the street, oldest first, for the layout. `entryRoute` is where a section opens: Career at the current role.
 - `motion.ts`: the reduced-motion setting.
+- `traveller.ts`: what the rider and the street figure tell each other (who is on show, and how the street was reached), and the ride in progress for the camera to follow.
 - `hover.ts`: which dock item the pointer or keyboard focus is on, read by the cactus each frame.
 - `input.ts`: whether the last input was the keyboard, so a panel opened from it takes focus.
 - `visibility.ts`: whether the page is hidden, whether the WebGL context is lost, and whether the scene has drawn yet.
@@ -88,9 +92,9 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `Street.tsx`: main street. One building per career stop, from `structures/` (`schoolhouse.ts`, `tent.ts`, `shack.ts`, `storefront.ts`, `headquarters.ts`, with the shared door, window, boardwalk and name board in `parts.ts`). `structures/Structure.tsx` draws one: body, glass (glowing when its stop has been reached), the name on its board, and an unseen box that opens the stop when clicked.
 - `Figure.tsx`: the figure, copied from solar. Here its materials come from its parent (`figureMaterials.ts`), so the figure and what it wears fade as one, and it has places to hang a kit.
 - `FigureKit.tsx`: what the figure wears: book, hat, satchel, vest, rope, boots and lantern, as one merged shape per stage that is swapped as he passes a stop (`core/stages.ts`). `Halo.tsx` is the glow round a lantern.
-- `Walker.tsx`: the figure on the street. He is shown only in the career space, stands at the current stop and walks to the next (`core/walk.ts`), wearing the kit of the stop he is nearest.
-- `CampFigure.tsx`: the figure by the fire, in the kit of the last stage, warming his hands, his lantern on the ground. He fades out in the career space.
-- `Horse.tsx`: the horse, built from tapered cylinders and faceted balls in seven draw calls, and `HitchedHorse`, the one at the hitching post. From the stop where the figure gains it, `Walker` shows it on the street instead: led on the reins, then ridden. `BlobShadow.tsx` is the dark oval under it.
+- `Walker.tsx`: the figure on the street. He is shown only in the career space, stands at the current stop and walks to the next (`core/walk.ts`), wearing the kit of the stop he is nearest. He and the rider are one man and are never drawn together: they change over at the junction in front of the current role (`state/traveller.ts`).
+- `Rider.tsx`: today's rider, the one figure off the street: he rides the trail between the fire, the street and the telegraph office (`core/trail.ts`, `core/journey.ts`), gets down at the fire and at the office, and stays by the fire in Projects, where the horse is not drawn.
+- `Horse.tsx`: the horse, built from tapered cylinders and faceted balls in seven draw calls. `Rider` and `Walker` each draw it with their figure: ridden, led on the reins, or standing by. `BlobShadow.tsx` is the dark oval under it.
 - `Mileposts.tsx`: a short post and board for each milestone in front of its stop; those of the current stop light up. `Street.tsx` also stands the eight team lanterns by the last stop.
 - `WagonCircle.tsx` and `Wagon.tsx`: the six covered wagons round the fire, one per pinned project (`wagonModel.ts` holds the shape). A wagon with a project has a lit lantern, the project's title on its board, its model on the bed, and opens the project when clicked.
 - `dioramas/`: the model each wagon carries: `Solar`, `Elemental`, `BubbleBox`, `Raindrop`, `Stellar`, `Fore`, and `Generic` (a lettered crate) for any other repository; `Diorama.tsx` picks one by the project's `diorama`. Each is two to four draw calls, moves gently by the scene's clock (`time.ts`) and holds still under reduced motion.
@@ -150,4 +154,5 @@ Every object is built in code from simple shapes; nothing is downloaded.
   - `e2e/screenshots.spec.ts`: no screenshot is requested outside a project's panel; a panel shows its project's screenshots, loaded, sized and described; the strip works from the keyboard and on a phone.
   - `e2e/contact.spec.ts`: at seven window sizes, both contact links are wholly in view when the card opens, inside the card, clear of the dock, and nothing scrolls; the links' names, safety and Tab order; focus from the keyboard; contrast; print.
   - `e2e/loading.spec.ts`: the loading mark shows while the scene loads (with the scene's chunk held back), its line fills by real steps, and it is gone once the scene has drawn; it never shows without JavaScript, without WebGL or on the plain page; it holds still under reduced motion; the page does not shift because of it.
+  - `e2e/journey.spec.ts`: the rider's path: the address, panel and status change at once, before he arrives; quick choices one after another end at the last; only one figure is ever drawn (by draw calls); no horse in Projects; no ride under reduced motion.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.

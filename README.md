@@ -6,7 +6,7 @@ An interactive 3D resume for the browser. A campfire at dusk in the desert: the 
 
 ## What is in it
 
-- **Home:** the campfire, with name, title and summary, a signpost to the three sections, and a cactus that waves when you arrive.
+- **Home:** the campfire, with name, title and summary, a signpost to the three sections, a cactus that waves when you arrive, and the figure warming his hands with his horse behind him. When you choose Career or Contact he rides there, and the camera rides with him.
 - **Career:** seven stops along main street. It opens at the current role, and each step onward goes back in time. A figure walks from stop to stop; over the years he gains a book, a hat, a satchel, a vest, boots, a horse and a lantern, so walking back he sheds them. The buildings grow with the roles, and each stop has mileposts for its milestones and a panel with the details.
 - **Projects:** the six repositories pinned on GitHub, one per wagon, each with a small moving model and a panel with screenshots of the real thing and its links.
 - **Contact:** the telegraph office, with links to GitHub and LinkedIn.
@@ -29,7 +29,7 @@ An interactive 3D resume for the browser. A campfire at dusk in the desert: the 
 - **The resume is in the HTML.** It is rendered into the page at build time, so it shows before any script runs and the page is the whole resume with JavaScript off. The scene loads over it and they cross-fade.
 - **The address is the source of truth.** Controls change the route; the camera follows the route to a fixed station for each place, framed for any screen shape and kept clear of the panel and the dock.
 - **It degrades on purpose.** Without WebGL, or if the graphics context is lost, the plain resume stands in. With reduced motion the camera cuts and the scene holds still.
-- **It is measured.** On a recent laptop a frame costs under 4 ms and the busiest moment is 119 draw calls; the scene is on screen 0.6 s after a cold load on a fast connection; all the JavaScript is 289 kB gzipped. See [performance](docs/performance.md).
+- **It is measured.** On a recent laptop a frame costs under 4 ms and the busiest moment is 114 draw calls; the scene is on screen 0.6 s after a cold load on a fast connection; all the JavaScript is 291 kB gzipped. See [performance](docs/performance.md).
 
 ## Stack
 

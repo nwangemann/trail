@@ -97,3 +97,11 @@
 ### Project screenshots
 
 - A project's panel shows up to three screenshots from the project's own README, in a strip that scrolls sideways; each opens at full size. They are copied in from the projects' repositories (`npm run screenshots`), listed with their descriptions in the content, and loaded only while that panel is open (ADR 6). elemental has none yet.
+
+### The rider's path
+
+- There is now one figure, and he goes where the visitor goes: choosing Home, Career or Contact sends him in the saddle along a fixed trail between the fire, the street and the telegraph office, and the camera keeps pace and looks at him on the way. Nothing waits for him: the address, the panel and the status change at once.
+- He gets down at the fire, to warm his hands with the horse behind him, and at the office, where the horse stands at the hitching post. On the street the figure of each stop takes over from him at the junction in front of the current role, and hands back when he leaves.
+- In Projects there is no horse and no ride: only the camera moves between the wagons.
+- Reduced motion has no rides; a page opened on a link starts with him already there.
+- The total-JavaScript ceiling is raised from 290 to 296 kB for this (the budget is 320).

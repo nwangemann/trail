@@ -74,4 +74,7 @@ The workspace `.claude/launch.json` defines `trail-web` on port 5177. Start it w
 - The loading mark (`ui/Loader.tsx`) is in the built page but shown only by the inline script in `index.html` (class `scene-loading` on the root element), where the scene can load. In a browser test, hold the scene's chunk back with `page.route(/\/assets\/Scene-[^/]+\.js$/, …)` to get a loading time long enough to look at (`e2e/loading.spec.ts`).
 - `e2e/contrast.ts` measures text against a screenshot with the interface hidden; text that lies under another fixed element (the loading mark over the resume) gives a false failure. Check such an element's own colours instead.
 - A Close link must not focus the dock at once: the address changes a moment after the click, and until then the dock marks the old section. Use `focusDockAfterMove` (`ui/focus.ts`).
+- The rider (`scene/Rider.tsx`) and the street figure (`scene/Walker.tsx`) are one man and must never both be drawn. They change over through `state/traveller.ts`; `e2e/journey.spec.ts` checks it by draw calls. A change to either must keep that test passing.
+- Where he travels is `core/trail.ts` (one line, three marks); how a ride goes is `core/journey.ts`; how the camera keeps pace is `RIG_FOLLOW` in `core/rig.ts`. No horse is drawn in Projects (`horseShown`). To judge a ride, shoot it part-way: `ARGS="<out> 1280x720 home contact 1000" … dev/shot1.mjs`.
+- In a browser test with `?perf`, `getByRole('status')` matches the overlay too (an `<output>`): use `p[role="status"]` for the route's line.
 

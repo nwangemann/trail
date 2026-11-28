@@ -27,25 +27,27 @@ The first load of a fresh browser also starts its GPU process: that run drew the
 
 | View                  | Frame work, 95th percentile | Draw calls |
 | --------------------- | --------------------------- | ---------- |
-| Home                  | 0.5 to 3.7 ms               | 76         |
+| Home                  | 0.5 to 3.7 ms               | 84         |
 | Career overview       | 0.6 to 4.0 ms               | 79         |
 | A career stop (seven) | 0.4 to 3.1 ms               | 34 to 54   |
 | Projects overview     | 0.6 ms                      | 105        |
 | A project (six)       | 0.4 to 3.1 ms               | 15 to 51   |
-| Contact               | 0.5 ms                      | 75         |
+| Contact               | 0.5 ms                      | 85         |
 
-Budget: 8 ms at the 95th percentile and 150 draw calls, in any view. The ranges are across four runs: on this machine a view's frame work sits near 0.5 ms in some runs and near 3 ms in others, with nothing in between, which points at the browser's own scheduling and not the scene.
+Budget: 8 ms at the 95th percentile and 150 draw calls, in any view. The ranges are across five runs: on this machine a view's frame work sits near 0.5 ms in some runs and near 3 ms in others, with nothing in between, which points at the browser's own scheduling and not the scene.
 
 ### Frames during a move
 
-| Move                                        | Frame work, 95th percentile | Slowest frame                                 | Most draw calls |
-| ------------------------------------------- | --------------------------- | --------------------------------------------- | --------------- |
-| Arrival at home (after the first 20 frames) | 0.6 to 3.6 ms               | 50 ms (the first frame: shaders and geometry) | 106             |
-| Home to the current role                    | 0.7 to 3.8 ms               | 9.9 ms                                        | 119             |
-| Along the whole street                      | 0.5 to 3.1 ms               | 8.0 ms                                        | 54              |
-| To the projects overview                    | 0.6 to 3.8 ms               | 5.3 ms                                        | 107             |
-| Across the wagon circle                     | 0.5 to 3.0 ms               | 4.1 ms                                        | 105             |
-| Back home                                   | 0.5 to 3.6 ms               | 4.7 ms                                        | 77              |
+Each of these now includes the rider's ride and the camera following him.
+
+| Move                                        | Frame work, 95th percentile | Slowest frame                                  | Most draw calls |
+| ------------------------------------------- | --------------------------- | ---------------------------------------------- | --------------- |
+| Arrival at home (after the first 20 frames) | 0.6 to 3.6 ms               | 60 ms (the first frames: shaders and geometry) | 114             |
+| Home to the current role                    | 0.7 to 3.8 ms               | 9.9 ms                                         | 104             |
+| Along the whole street                      | 0.5 to 3.1 ms               | 8.0 ms                                         | 54              |
+| To the projects overview                    | 0.6 to 3.8 ms               | 5.3 ms                                         | 101             |
+| Across the wagon circle                     | 0.5 to 3.0 ms               | 4.1 ms                                         | 101             |
+| Back home                                   | 0.5 to 3.6 ms               | 4.7 ms                                         | 85              |
 
 The adaptive resolution stayed at the device's full pixel ratio throughout.
 
@@ -54,7 +56,7 @@ The adaptive resolution stayed at the device's full pixel ratio throughout.
 | What                                        | Gzipped | Ceiling | Budget |
 | ------------------------------------------- | ------- | ------- | ------ |
 | JavaScript before the resume is interactive | 74 kB   | 75 kB   | 80 kB  |
-| All JavaScript, with the scene              | 289 kB  | 290 kB  | 320 kB |
+| All JavaScript, with the scene              | 291 kB  | 296 kB  | 320 kB |
 
 three.js is 133 kB of it, React Three Fiber 51 kB, React 67 kB and the app 34 kB. `index.html` is 9 kB with the resume in it, and the stylesheet 11 kB. Nothing else is downloaded: no models, textures or fonts.
 
