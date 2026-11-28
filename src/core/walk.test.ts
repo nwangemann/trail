@@ -58,8 +58,13 @@ describe('the street walk', () => {
     expect(w.heading).toBeGreaterThan(1.2);
     run(w, 5, 6);
     expect(w.heading).toBeCloseTo(0, 2);
+    expect(w.side).toBe(1);
     run(w, 1, 0.6);
     expect(w.heading).toBeLessThan(-1.2);
+    expect(w.side).toBe(-1);
+    run(w, 1, 8);
+    // Standing again, he remembers which way he came.
+    expect(w.side).toBe(-1);
   });
 
   it('jumps when told to: reduced motion, or while out of sight', () => {
@@ -67,7 +72,7 @@ describe('the street walk', () => {
     stepWalk(w, 0, 1 / 60);
     run(w, 6, 0.3);
     stepWalk(w, 6, 1 / 60, true);
-    expect(w).toMatchObject({ t: 6, velocity: 0, heading: 0 });
+    expect(w).toMatchObject({ t: 6, velocity: 0, heading: 0, side: 1 });
   });
 
   it('names the nearest stop, for the kit worn on the way', () => {

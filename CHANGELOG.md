@@ -34,4 +34,5 @@
 - The figure from solar and elemental walks main street: he stands at the current stop, walks to the next when it changes while the camera travels with him, and fades out outside the career space.
 - He gains something at every stop: a book, a hat, a satchel, a vest and rope, a wider hat and boots, and at the last stop a lit lantern; he also stands a little taller each time.
 - The same figure, as he is today, stands by the campfire warming his hands in every space but career.
+- The horse: hitched by the telegraph office, led along the street at the sixth stop and ridden at the seventh.
 - A stop's view now starts at the ground in front of the building, clear of the dock, instead of centring on the building's middle.

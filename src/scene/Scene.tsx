@@ -8,6 +8,7 @@ import { CameraRig } from './CameraRig.tsx';
 import { CampFigure } from './CampFigure.tsx';
 import { Campfire } from './Campfire.tsx';
 import { Greybox } from './Greybox.tsx';
+import { HitchedHorse } from './Horse.tsx';
 import { Lights } from './Lights.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
@@ -57,6 +58,7 @@ export default function Scene() {
         <Street />
         <Walker />
         <CampFigure />
+        <HitchedHorse />
         <Greybox />
         <CameraRig />
         {/* After the rig, so the sky is centred on where the camera is this frame. */}

@@ -27,12 +27,14 @@ export interface WalkState {
   velocity: number;
   /** Rotation about +Y, radians: 0 faces the camp (+Z), +π/2 faces later stops (+X). */
   heading: number;
+  /** The way he last walked: 1 toward later stops (+X), −1 toward earlier ones. */
+  side: 1 | -1;
   /** False until the first step, which starts him at his target instead of walking there. */
   placed: boolean;
 }
 
 export function createWalk(): WalkState {
-  return { t: 0, velocity: 0, heading: 0, placed: false };
+  return { t: 0, velocity: 0, heading: 0, side: 1, placed: false };
 }
 
 /**
@@ -44,6 +46,7 @@ export function stepWalk(state: WalkState, target: number, dt: number, jump = fa
     state.t = target;
     state.velocity = 0;
     state.heading = jump ? 0 : state.heading;
+    if (jump) state.side = 1;
     state.placed = true;
     return;
   }
@@ -67,6 +70,7 @@ export function stepWalk(state: WalkState, target: number, dt: number, jump = fa
     state.t = target;
     state.velocity = 0;
   }
+  if (isWalking(state)) state.side = state.velocity > 0 ? 1 : -1;
   const facing = isWalking(state) ? (Math.sign(state.velocity) * Math.PI) / 2 : 0;
   state.heading = damp(state.heading, facing, WALK.turnRate, dt);
 }

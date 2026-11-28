@@ -4,6 +4,7 @@ import {
   DOCK,
   FOG,
   FOV_DEG,
+  HITCH,
   GROUND_SIZE,
   LIGHTS,
   MESA_BANDS,
@@ -445,6 +446,20 @@ function norm(v: Vec3): Vec3 {
 function dot(a: Vec3, b: Vec3) {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
+
+describe('the hitching post', () => {
+  it('stands the horse side-on to the contact camera, head away from the office', () => {
+    const facing: Vec3 = [Math.sin(HITCH.rotationY), 0, Math.cos(HITCH.rotationY)];
+    const view: Vec3 = [Math.sin(TELEGRAPH.rotationY), 0, Math.cos(TELEGRAPH.rotationY)];
+    expect(facing[0] * view[0] + facing[2] * view[2]).toBeCloseTo(0);
+    const toOffice = [
+      TELEGRAPH.position[0] - HITCH.position[0],
+      TELEGRAPH.position[2] - HITCH.position[2],
+    ] as const;
+    expect(facing[0] * toOffice[0] + facing[2] * toOffice[1]).toBeLessThan(0);
+    expect(HITCH.position).toBe(CAMP.horse);
+  });
+});
 
 describe('far scenery', () => {
   it('stands the mesa bands behind the town, each further and taller than the last', () => {

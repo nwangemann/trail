@@ -5,9 +5,9 @@ import { CAREER } from '../content/resume.ts';
 import { CONFIG } from '../core/config.ts';
 import { damp } from '../core/damp.ts';
 import { createMotion, updateMotion } from '../core/figure.ts';
-import { createGait, stepGait } from '../core/gait.ts';
+import { createGait, stepGait, type GaitState } from '../core/gait.ts';
 import { STREET, stopX } from '../core/layout.ts';
-import { heightScale } from '../core/stages.ts';
+import { heightScale, kitFor } from '../core/stages.ts';
 import { createWalk, nearestStop, stepWalk, type WalkState } from '../core/walk.ts';
 import { stopIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
@@ -15,6 +15,7 @@ import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { FIGURE_FRAME_PRIORITY, Figure } from './Figure.tsx';
 import { BodyKit, Boot, Lantern, type FigureLook } from './FigureKit.tsx';
 import { setOpacity, useFigureMaterials } from './figureMaterials.ts';
+import { Horse, LEAD_DISTANCE, SADDLE_HEIGHT, type HorseMotion } from './Horse.tsx';
 
 /** How fast the street figure fades in and out with the career space, 1/s. */
 const FADE_RATE = 5;
@@ -27,6 +28,21 @@ function stepFade(fade: { value: number }, shown: number, dt: number, cut: boole
 
 /** Where the lantern hangs, from the shoulder: just below the hand. */
 const HAND = [0, -0.27, 0.09] as const;
+
+/** Where his feet are when he rides: a little into the saddle, so he sits and does not stand. */
+const SEAT = SADDLE_HEIGHT - 0.2;
+
+function ease(v: { value: number }, to: number, rate: number, dt: number, cut: boolean): void {
+  v.value = cut ? to : damp(v.value, to, rate, dt);
+}
+
+/** Writes the horse's motion for this frame from its gait. */
+function carry(horse: HorseMotion, gait: GaitState, dt: number, led: boolean): void {
+  horse.time += dt;
+  horse.phase = gait.phase;
+  horse.blend = gait.blend;
+  horse.led = led;
+}
 
 function wear(
   look: FigureLook,
@@ -52,6 +68,8 @@ export function Walker() {
   const target = index >= 0 ? index : COUNT - 1;
 
   const group = useRef<Group>(null);
+  const rider = useRef<Group>(null);
+  const mountGroup = useRef<Group>(null);
   const materials = useFigureMaterials();
   const state = useMemo(
     () => ({
@@ -61,47 +79,74 @@ export function Walker() {
       fade: { value: 0 },
       look: { stage: 0 } as FigureLook,
       height: { value: heightScale(0) },
+      horseGait: createGait(),
+      horse: { time: 0, phase: 0, blend: 0, led: false } as HorseMotion,
+      // 0 on foot, 1 in the saddle; and the way the horse faces, eased between −1 and 1.
+      mount: { value: 0 },
+      side: { value: 1 },
     }),
     [],
   );
 
   useFrame((_, delta) => {
-    const { walk, gait, motion, fade, look, height } = state;
+    const { walk, gait, motion, fade, look, height, horseGait, horse, mount, side } = state;
     const dt = Math.min(delta, MAX_DT);
     const reduced = prefersReducedMotion();
     const shown = inCareer ? 1 : 0;
     stepFade(fade, shown, dt, reduced);
     const hidden = fade.value < 0.01;
+    const cut = reduced || hidden;
     // Out of sight he is simply put at the stop, so he is waiting there when the space opens.
-    stepWalk(walk, target, dt, reduced || hidden);
+    stepWalk(walk, target, dt, cut);
+    // He wears the kit of the stop he is at or nearest, and grows into its height.
+    wear(look, height, walk, dt, cut);
+    const kit = kitFor(look.stage);
+    ease(mount, kit.rides ? 1 : 0, 4, dt, cut);
+    ease(side, walk.side, 6, dt, cut);
 
     const g = group.current;
-    if (!g) return;
+    const r = rider.current;
+    const h = mountGroup.current;
+    if (!g || !r || !h) return;
     g.visible = !hidden;
     g.position.set(stopX(walk.t, COUNT), 0, STREET.walkZ);
-    g.rotation.y = walk.heading;
-    // He wears the kit of the stop he is at or nearest, and grows into its height.
-    wear(look, height, walk, dt, reduced || hidden);
-    g.scale.setScalar(CONFIG.figure.scale * height.value);
     setOpacity(materials, fade.value);
-    // The gait works in the figure's own units.
+
+    // On foot he turns to the camp when he stops; in the saddle he faces the way the horse does.
+    const along = (side.value * Math.PI) / 2;
+    r.rotation.y = walk.heading + (along - walk.heading) * mount.value;
+    r.position.y = SEAT * mount.value;
+    r.scale.setScalar(CONFIG.figure.scale * height.value);
+    // The horse: behind him on the reins, then under him.
+    h.visible = kit.horse;
+    h.rotation.y = along;
+    h.position.x = -side.value * LEAD_DISTANCE * (1 - mount.value);
+
+    // The gaits work in the figure's own units. Riding, his own legs are still.
     const speed = (Math.abs(walk.velocity) * STREET.spacing) / (CONFIG.figure.scale * height.value);
-    stepGait(gait, speed, dt, CONFIG.character);
+    stepGait(gait, speed * (1 - mount.value), dt, CONFIG.character);
     updateMotion(motion, gait, CONFIG.character, 0);
+    stepGait(horseGait, speed, dt, CONFIG.character);
+    carry(horse, horseGait, reduced ? 0 : dt, kit.horse && mount.value < 0.5);
   }, FIGURE_FRAME_PRIORITY - 0.5);
 
   return (
-    <group ref={group} visible={false} scale={CONFIG.figure.scale}>
-      <Figure
-        motion={state.motion}
-        materials={materials}
-        kit={{
-          body: <BodyKit look={state.look} materials={materials} />,
-          rightArm: <Lantern look={state.look} materials={materials} position={HAND} />,
-          leftFoot: <Boot look={state.look} materials={materials} />,
-          rightFoot: <Boot look={state.look} materials={materials} />,
-        }}
-      />
+    <group ref={group} visible={false}>
+      <group ref={mountGroup} visible={false}>
+        <Horse motion={state.horse} materials={materials} />
+      </group>
+      <group ref={rider} scale={CONFIG.figure.scale}>
+        <Figure
+          motion={state.motion}
+          materials={materials}
+          kit={{
+            body: <BodyKit look={state.look} materials={materials} />,
+            rightArm: <Lantern look={state.look} materials={materials} position={HAND} />,
+            leftFoot: <Boot look={state.look} materials={materials} />,
+            rightFoot: <Boot look={state.look} materials={materials} />,
+          }}
+        />
+      </group>
     </group>
   );
 }

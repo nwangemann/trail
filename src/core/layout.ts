@@ -113,6 +113,16 @@ export const TELEGRAPH: Placement = {
   rotationY: Math.atan2(OFFICE_VIEW[0], OFFICE_VIEW[2]),
 };
 
+/**
+ * The horse at the hitching post: side-on to the contact camera, its head away from the
+ * office, so its outline is clear against the ground and the sky. The rail stands across its
+ * chest (step 5.1 builds it from this).
+ */
+export const HITCH: Placement = {
+  position: CAMP.horse,
+  rotationY: TELEGRAPH.rotationY - Math.PI / 2,
+};
+
 // ── Far scenery: mesas, ground and haze ─────────────────────────────────────
 
 export interface MesaBand {
@@ -381,11 +391,11 @@ export function stationFor(route: Route, ctx: StationContext): Station {
     // The office, with the horse and hitching post to its left on a wide window.
     const [ox, , oz] = TELEGRAPH.position;
     const wide = clamp((ctx.aspect - 0.6) / 0.6, 0, 1);
-    // Camera-left of the office is (−view.z, +view.x); a wide view centres 1.2 m that way.
+    // Camera-left of the office is (−view.z, +view.x); a wide view centres 1.7 m that way.
     return frame(
       {
-        centre: [ox - OFFICE_VIEW[2] * 1.2 * wide, 2.4, oz + OFFICE_VIEW[0] * 1.2 * wide],
-        width: 5 + 4 * wide,
+        centre: [ox - OFFICE_VIEW[2] * 1.7 * wide, 2.4, oz + OFFICE_VIEW[0] * 1.7 * wide],
+        width: 5 + 5.4 * wide,
         height: 6.5,
         toward: [OFFICE_VIEW[0], OFFICE_VIEW[2]],
         rise: 0,

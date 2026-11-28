@@ -44,7 +44,6 @@ export function Greybox() {
     <group>
       <Block at={CAMP.signpost} size={[0.3, 2.6, 0.3]} color={PALETTE.woodLit} />
       <Block at={CAMP.cactus} size={[0.6, 2.2, 0.6]} color={PALETTE.cactus} />
-      <Block at={CAMP.horse} size={[0.6, 1.7, 1.9]} color={PALETTE.wood} />
       {WAGONS.map((w, i) => {
         const project = PROJECTS[i];
         return (

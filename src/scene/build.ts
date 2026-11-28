@@ -41,6 +41,31 @@ function place(at: V3, rot: V3 = ZERO, scale: V3 = ONE): Matrix4 {
   );
 }
 
+/** Any geometry as a part: placed at `at`, turned by `rot`, stretched by `scale`. */
+export function part(
+  geometry: BufferGeometry,
+  at: V3,
+  color: PaletteKey,
+  rot?: V3,
+  scale?: V3,
+): Part {
+  return { geometry, matrix: place(at, rot, scale), color };
+}
+
+/** A thin square rod from `from` to `to`: a rein, a wire, a spoke. */
+export function rod(from: V3, to: V3, thickness: number, color: PaletteKey): Part {
+  const a = new Vector3(from[0], from[1], from[2]);
+  const b = new Vector3(to[0], to[1], to[2]);
+  const along = b.clone().sub(a);
+  const length = along.length();
+  const matrix = new Matrix4().compose(
+    a.add(b).multiplyScalar(0.5),
+    new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), along.normalize()),
+    new Vector3(thickness, thickness, length),
+  );
+  return { geometry: UNIT_BOX, matrix, color };
+}
+
 /** A box `size` (width, height, depth) with its centre at `at`. */
 export function box(size: V3, at: V3, color: PaletteKey, rot?: V3): Part {
   return { geometry: UNIT_BOX, matrix: place(at, rot, size), color };
@@ -166,10 +191,10 @@ export function slopedBox(size: V3, rise: number, at: V3, color: PaletteKey, rot
 
 /** Bakes parts into one geometry: positions, normals and a colour per vertex. */
 export function merge(parts: readonly Part[]): BufferGeometry {
-  const pieces = parts.map((part) => {
-    const g = part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone();
+  const pieces = parts.map((p) => {
+    const g = p.geometry.index ? p.geometry.toNonIndexed() : p.geometry.clone();
     if (!g.getAttribute('normal')) g.computeVertexNormals();
-    return g.applyMatrix4(part.matrix);
+    return g.applyMatrix4(p.matrix);
   });
   const count = pieces.reduce((n, g) => n + g.getAttribute('position').count, 0);
   const position = new Float32Array(count * 3);
