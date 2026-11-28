@@ -14,7 +14,12 @@ export const ABOUT = {
     'Without WebGL, and under reduced motion, the content and the controls stay the same.',
   ],
   /** Measured sizes and frame cost, as label and value; filled in from `docs/performance.md`. */
-  measured: [] as readonly { label: string; value: string }[],
+  measured: [
+    { label: 'JavaScript before the resume is interactive', value: '73 kB gzipped' },
+    { label: 'All JavaScript, with the scene', value: '284 kB gzipped' },
+    { label: 'Draw calls, busiest view', value: '132' },
+    { label: 'Frame work, 95th percentile, on a recent laptop', value: 'under 4 ms' },
+  ] as readonly { label: string; value: string }[],
   /** Links to the source and the documents; added when the repository is public. */
   links: [] as readonly { label: string; href: string }[],
 } as const;

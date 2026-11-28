@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { Route } from '../core/route.ts';
-import { BlobShadow } from './BlobShadow.tsx';
 import { DARK, GLOW, HIT_BOX, LIT } from './build.ts';
 import { opens } from './clickable.ts';
 import { Halo } from './Halo.tsx';
@@ -43,7 +42,6 @@ export function Wagon({
         />
       )}
       <group position={[0, BED_TOP, 0]}>{children}</group>
-      <BlobShadow width={3.6} depth={2.1} />
       <mesh
         geometry={HIT_BOX}
         position={[0, WAGON_BOUNDS[1] / 2, 0]}

@@ -9,6 +9,7 @@ import {
   ConeGeometry,
   CylinderGeometry,
   DodecahedronGeometry,
+  Matrix4,
   type Mesh,
   type ShaderMaterial,
 } from 'three';
@@ -18,6 +19,7 @@ import { CAMP } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { HOME } from '../core/route.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { LIT, merge, part, type Part } from './build.ts';
 import { opens } from './clickable.ts';
 
 // Shapes are made once and shared. Sizes are in metres (the campfire's parts, built facing +Z).
@@ -50,6 +52,20 @@ const LOG_CENTRE: [number, number, number] = [
   LOG_FOOT - (LOG_FOOT / LOG_REACH) * 0.55,
 ];
 const LOG_BEARINGS = [0.5, 0.5 + (2 * Math.PI) / 3, 0.5 + (4 * Math.PI) / 3];
+
+/** The stones and the logs never move: one shape, one draw call. */
+const HEARTH = merge([
+  ...STONES.map((stone) => part(STONE, stone.position, 'mesaNear', stone.rotation, stone.scale)),
+  ...LOG_BEARINGS.map((bearing): Part => ({
+    geometry: LOG,
+    // Tilt the log, carry it out to its place, then turn it round the fire.
+    matrix: new Matrix4()
+      .makeRotationY(bearing)
+      .multiply(new Matrix4().makeTranslation(LOG_CENTRE[0], LOG_CENTRE[1], LOG_CENTRE[2]))
+      .multiply(new Matrix4().makeRotationX(LOG_TILT)),
+    color: 'wood',
+  })),
+]);
 
 /** The flames, outermost first: width, height, colour, and where each is in the flicker. */
 const FLAMES = [
@@ -184,18 +200,7 @@ export function Campfire() {
 
   return (
     <group position={CAMP.fire}>
-      {STONES.map((stone, i) => (
-        <mesh key={i} geometry={STONE} {...stone}>
-          <meshLambertMaterial color={PALETTE.mesaNear} flatShading />
-        </mesh>
-      ))}
-      {LOG_BEARINGS.map((bearing) => (
-        <group key={bearing} rotation={[0, bearing, 0]}>
-          <mesh geometry={LOG} position={LOG_CENTRE} rotation={[LOG_TILT, 0, 0]}>
-            <meshLambertMaterial color={PALETTE.wood} flatShading />
-          </mesh>
-        </group>
-      ))}
+      <mesh geometry={HEARTH} material={LIT} />
       {FLAMES.map((flame, i) => (
         <mesh
           key={flame.colour}

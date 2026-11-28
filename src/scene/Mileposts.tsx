@@ -45,9 +45,10 @@ const SETS = CAREER.map(build);
 /**
  * The mileposts in front of every stop: one per milestone, with its label on a small board.
  * The posts of the current stop (`current`, −1 for none) light up: brighter boards, full
- * lettering and a small lantern on each.
+ * lettering and a small lantern on each. The lettering is drawn only when `lettered` (in the
+ * career space): from the camp it is too small to read, and each board is a draw call.
  */
-export function Mileposts({ current }: { current: number }) {
+export function Mileposts({ current, lettered }: { current: number; lettered: boolean }) {
   return (
     <group>
       {SETS.map((set, i) => {
@@ -56,21 +57,22 @@ export function Mileposts({ current }: { current: number }) {
           <group key={set.stop.id}>
             <mesh geometry={lit ? set.lit : set.unlit} material={LIT} />
             {lit && <mesh geometry={set.lanterns} material={GLOW} />}
-            {set.stop.milestones.map((milestone, m) => {
-              const [x, , z] = set.at[m]!;
-              return (
-                <group key={milestone.label}>
-                  <SignText
-                    text={milestone.label}
-                    width={BOARD.width}
-                    height={BOARD.height}
-                    position={[x, BOARD.y, z + BOARD.depth / 2 + 0.01]}
-                    opacity={lit ? 1 : 0.45}
-                  />
-                  {lit && <Halo size={0.5} opacity={0.4} position={[x, LANTERN.y, z]} />}
-                </group>
-              );
-            })}
+            {lettered &&
+              set.stop.milestones.map((milestone, m) => {
+                const [x, , z] = set.at[m]!;
+                return (
+                  <group key={milestone.label}>
+                    <SignText
+                      text={milestone.label}
+                      width={BOARD.width}
+                      height={BOARD.height}
+                      position={[x, BOARD.y, z + BOARD.depth / 2 + 0.01]}
+                      opacity={lit ? 1 : 0.45}
+                    />
+                    {lit && <Halo size={0.5} opacity={0.4} position={[x, LANTERN.y, z]} />}
+                  </group>
+                );
+              })}
           </group>
         );
       })}

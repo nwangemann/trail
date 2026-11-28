@@ -76,10 +76,12 @@ export function Street() {
           />
         </group>
       ))}
-      <Mileposts current={current} />
+      <Mileposts current={current} lettered={route.space === 'career'} />
       <mesh geometry={LANTERN_POSTS} material={LIT} />
       <mesh geometry={LANTERN_GLASS} material={teamLit ? GLOW : DARK} />
+      {/* The glow round each lantern is drawn only on the street: eight draw calls. */}
       {teamLit &&
+        route.space === 'career' &&
         LANTERN_AT.map(([x, , z]) => (
           <Halo key={x} size={0.7} opacity={0.4} position={[x, STREET_LANTERNS.height, z]} />
         ))}

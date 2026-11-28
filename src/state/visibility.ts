@@ -47,6 +47,8 @@ export function setContextLost(lost: boolean): void {
 
 /** Called once, when the scene's first frames are on screen. */
 export function setSceneDrawn(): void {
+  // A mark for the load measurements (`npm run perf`).
+  if (!state.drawn) performance.mark('trail:scene-drawn');
   set({ drawn: true });
 }
 
