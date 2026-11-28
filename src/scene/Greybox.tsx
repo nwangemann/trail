@@ -38,7 +38,6 @@ function Block({
 export function Greybox() {
   return (
     <group>
-      <Block at={CAMP.signpost} size={[0.3, 2.6, 0.3]} color={PALETTE.woodLit} />
       <Block at={CAMP.cactus} size={[0.6, 2.2, 0.6]} color={PALETTE.cactus} />
     </group>
   );

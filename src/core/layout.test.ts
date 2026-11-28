@@ -8,6 +8,7 @@ import {
   MILEPOST,
   STREET_LANTERNS,
   milepostPosition,
+  signpostYaw,
   streetLanternPosition,
   GROUND_SIZE,
   LIGHTS,
@@ -491,6 +492,32 @@ function norm(v: Vec3): Vec3 {
 function dot(a: Vec3, b: Vec3) {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
+
+describe('the signpost', () => {
+  it('points each arm at its place', () => {
+    const places = {
+      career: [0, 0, STREET.z],
+      projects: CAMP.fire,
+      contact: TELEGRAPH.position,
+    } as const;
+    for (const arm of ['career', 'projects', 'contact'] as const) {
+      const yaw = signpostYaw(arm);
+      const dx = places[arm][0] - CAMP.signpost[0];
+      const dz = places[arm][2] - CAMP.signpost[2];
+      const length = Math.hypot(dx, dz);
+      // The arm's direction, +X turned by the yaw, is the direction to the place.
+      expect(Math.cos(yaw)).toBeCloseTo(dx / length);
+      expect(-Math.sin(yaw)).toBeCloseTo(dz / length);
+    }
+  });
+
+  it('points three different ways', () => {
+    const yaws = (['career', 'projects', 'contact'] as const).map(signpostYaw);
+    expect(Math.abs(yaws[0]! - yaws[1]!)).toBeGreaterThan(0.5);
+    expect(Math.abs(yaws[1]! - yaws[2]!)).toBeGreaterThan(0.5);
+    expect(Math.abs(yaws[0]! - yaws[2]!)).toBeGreaterThan(0.5);
+  });
+});
 
 describe('the hitching post', () => {
   it('stands the horse side-on to the contact camera, head away from the office', () => {

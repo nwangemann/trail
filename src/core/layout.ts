@@ -163,6 +163,21 @@ export const HITCH: Placement = {
   rotationY: TELEGRAPH.rotationY - Math.PI / 2,
 };
 
+/** The places the signpost's arms point to. */
+export type SignpostArm = 'career' | 'projects' | 'contact';
+
+/**
+ * The rotation about +Y, in radians, that turns a signpost arm built pointing along +X toward
+ * its place: the middle of main street, the fire at the heart of the wagon circle, or the
+ * telegraph office. Computed from the positions, so the arms stay true if anything moves.
+ */
+export function signpostYaw(arm: SignpostArm): number {
+  const to: Vec3 =
+    arm === 'career' ? [0, 0, STREET.z] : arm === 'projects' ? CAMP.fire : TELEGRAPH.position;
+  // A turn of θ about +Y carries +X to (cos θ, 0, −sin θ).
+  return Math.atan2(-(to[2] - CAMP.signpost[2]), to[0] - CAMP.signpost[0]);
+}
+
 // ── Far scenery: mesas, ground and haze ─────────────────────────────────────
 
 export interface MesaBand {

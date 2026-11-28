@@ -12,6 +12,7 @@ import { HitchedHorse } from './Horse.tsx';
 import { Lights } from './Lights.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
+import { Signpost } from './Signpost.tsx';
 import { Sky } from './Sky.tsx';
 import { Street } from './Street.tsx';
 import { Telegraph } from './Telegraph.tsx';
@@ -60,6 +61,7 @@ export default function Scene() {
         <Street />
         <WagonCircle />
         <Telegraph />
+        <Signpost />
         <Walker />
         <CampFigure />
         <HitchedHorse />

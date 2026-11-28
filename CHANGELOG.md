@@ -48,4 +48,5 @@
 
 ### Contact
 
+- The signpost by the fire: three arms pointing to Career, Projects and Contact, each clickable.
 - The telegraph office, with its poles and wires and the hitching post, and the contact card with the GitHub and LinkedIn links.
