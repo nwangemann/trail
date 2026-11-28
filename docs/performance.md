@@ -27,25 +27,25 @@ The first load of a fresh browser also starts its GPU process: that run drew the
 
 | View                  | Frame work, 95th percentile | Draw calls |
 | --------------------- | --------------------------- | ---------- |
-| Home                  | 0.6 to 3.7 ms               | 87         |
-| Career overview       | 0.6 to 4.0 ms               | 103        |
+| Home                  | 0.5 to 3.7 ms               | 76         |
+| Career overview       | 0.6 to 4.0 ms               | 79         |
 | A career stop (seven) | 0.4 to 3.1 ms               | 34 to 54   |
-| Projects overview     | 0.6 ms                      | 112        |
-| A project (six)       | 0.4 to 3.1 ms               | 15 to 38   |
-| Contact               | 0.5 ms                      | 84         |
+| Projects overview     | 0.6 ms                      | 105        |
+| A project (six)       | 0.4 to 3.1 ms               | 15 to 51   |
+| Contact               | 0.5 ms                      | 75         |
 
-Budget: 8 ms at the 95th percentile and 150 draw calls, in any view. The ranges are across three runs: on this machine a view's frame work sits near 0.5 ms in some runs and near 3 ms in others, with nothing in between, which points at the browser's own scheduling and not the scene. The median is 0.3 to 2.3 ms.
+Budget: 8 ms at the 95th percentile and 150 draw calls, in any view. The ranges are across four runs: on this machine a view's frame work sits near 0.5 ms in some runs and near 3 ms in others, with nothing in between, which points at the browser's own scheduling and not the scene.
 
 ### Frames during a move
 
 | Move                                        | Frame work, 95th percentile | Slowest frame                                 | Most draw calls |
 | ------------------------------------------- | --------------------------- | --------------------------------------------- | --------------- |
-| Arrival at home (after the first 20 frames) | 3.2 to 3.6 ms               | 46 ms (the first frame: shaders and geometry) | 113             |
-| Home to the last stop                       | 0.7 to 3.8 ms               | 9.9 ms                                        | 133             |
+| Arrival at home (after the first 20 frames) | 0.6 to 3.6 ms               | 50 ms (the first frame: shaders and geometry) | 106             |
+| Home to the current role                    | 0.7 to 3.8 ms               | 9.9 ms                                        | 119             |
 | Along the whole street                      | 0.5 to 3.1 ms               | 8.0 ms                                        | 54              |
-| To the projects overview                    | 0.6 to 3.8 ms               | 5.3 ms                                        | 114             |
-| Across the wagon circle                     | 0.5 to 3.0 ms               | 4.1 ms                                        | 112             |
-| Back home                                   | 0.6 to 3.6 ms               | 4.7 ms                                        | 87              |
+| To the projects overview                    | 0.6 to 3.8 ms               | 5.3 ms                                        | 107             |
+| Across the wagon circle                     | 0.5 to 3.0 ms               | 4.1 ms                                        | 105             |
+| Back home                                   | 0.5 to 3.6 ms               | 4.7 ms                                        | 77              |
 
 The adaptive resolution stayed at the device's full pixel ratio throughout.
 

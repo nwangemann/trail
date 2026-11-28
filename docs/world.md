@@ -13,6 +13,18 @@ Dusk in the desert. A campfire burns at the centre; behind it the sun has just s
 | Projects | Six wagons circled round the fire | The six repositories pinned on GitHub | `#/projects`, `#/projects/<repository>`             |
 | Contact  | The telegraph office              | GitHub and LinkedIn links             | `#/contact`                                         |
 
+## Most recent first
+
+One rule decides every default: **when something must be shown or focused by default, it is the most recent, most relevant experience.** Where it applies today:
+
+- **The home view.** The building straight behind the campfire is the current role's (the three-storey headquarters), with the two earlier roles at the same company beside it; older stops run off to the left (`STREET.lastX` in `layout.ts`, and a test at every window size).
+- **Career opens at the current role**, and stepping onward goes back in time (see "The order of the career visit").
+- **The career overview** shows the whole street where there is room; a narrow window keeps the recent end of it, with the current role in view, and lets the oldest stops go.
+- **Counting and lists.** The current role is "Stop 1 of 7"; the legend, the plain resume and the printed resume all list the latest role first.
+- **The figure** stands at the current role whenever the career space is shown without a stop chosen.
+
+The street itself is still built in the order things happened, oldest on the left: that is what makes the growth readable. The rule is about what is in front of the visitor first, not about the order of the world. A new feature that has to pick one stop, one project state or one fact to show first picks the most recent.
+
 ## Map
 
 One unit is one metre. +Y is up. The sun sets toward −Z. Seen from above:
@@ -21,10 +33,12 @@ One unit is one metre. +Y is up. The sun sets toward −Z. Seen from above:
                          sunset  (−Z)
    ~~~~~~~~~~~~~~~ mesas, far silhouettes ~~~~~~~~~~~~~~~
 
-  x: -18    -12     -6      0      6      12     18
+  x: -36    -30    -24    -18    -12     -6      0
       ▟▙     △      ▖      ▛▜     ▉      ▉▉     ▉▉▉      main street, z = −24
-   origins promineo hovrtek busy   ES 1   ES 2   ES 3    (buildings face the camp)
-      ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·     the figure walks here, z = −21
+   origins promineo hovrtek busy   ES 1   ES 2   ES 3    (buildings face the camp;
+                                                 ▲         ES 3, the current role, is
+                                                 │         straight behind the fire)
+      ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·    the figure walks here, z = −21
 
 
 
@@ -52,7 +66,7 @@ Each station names a subject, a box of a given width and height, and the side to
 | Route             | Stands                                                        | Subject                                                                                                |
 | ----------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Home              | At the fireside, in the gap between the two nearest wagons    | The fire, the figure, the cactus and signpost, with the town beyond                                    |
-| Career overview   | Above the camp, high enough to see over the wagons            | The whole street                                                                                       |
+| Career overview   | High on the camp side of the street, level with its middle    | The whole street; on a narrow window, its recent end                                                   |
 | A career stop     | On the camp side of the street, at eye level above the wagons | The ground where the figure walks, the mileposts, and that stop's building to the top of three storeys |
 | Projects overview | Above and in front of the wagon circle                        | All six wagons                                                                                         |
 | A project         | Between the fire and that wagon, the same for every wagon     | That wagon                                                                                             |
@@ -61,7 +75,7 @@ Each station names a subject, a box of a given width and height, and the side to
 - **Room for the panel:** when one stop, one project or the contact card is open, a panel covers part of the window: the right side of a wide window, the bottom of a narrow one (`panelInset` and `PANEL` in `layout.ts`; the interface lays the panel out from the same numbers). The station moves the camera sideways, or aims it lower, so the subject sits in the middle of the part that stays free.
 - **A stop's view is anchored at the ground:** the camera tilts so the ground just in front of the mileposts lies on the lower edge of the free part of the window, above the dock or the bottom sheet, and the building rises from there (`STOP_VIEW` in `layout.ts`). Every stop gets the same frame, so the buildings can be compared. A portrait phone with the sheet open shows a three-storey building up to its top windows; the cornice and flag are cut.
 - **Room for the dock:** the home camera stands at eye level and treats the strip the dock covers at the foot of the window as taken (`dockInset` and `DOCK` in `layout.ts`), so the whole campfire, stones included, sits above the dock on any screen. A test checks this at window sizes from a phone to an ultrawide screen.
-- **Narrow screens:** where a narrow window pushes the project camera back past the fire, it rises to look over the flames. The home view narrows to the fire and the figure so it can stay close. The career overview cannot hold all seven stops on a portrait phone and shows the middle of the street.
+- **Narrow screens:** where a narrow window pushes the project camera back past the fire, it rises to look over the flames. The home view narrows to the fire and the figure so it can stay close. The career overview cannot hold all seven stops on a portrait phone: it shows the recent end of the street, with the current role near the right edge.
 - **Travel:** position and target each move on a critically damped spring (`core/rig.ts`, omega 3.5, so a move settles in a little over a second). No fixed-duration tweens: a new route during a move simply changes the target. A long move also arcs upward in the middle, like a crane shot, which carries the camera over the wagons instead of through them.
 - **Arrival:** when the page opens at home, the camera starts 6 m behind and 2 m above the home station and settles in (`arriveRig` in `core/rig.ts`). A link to any other place opens at that place's station, and so does reduced motion.
 - **Look-around:** dragging with the mouse turns the view by at most 12° left or right and 6° up or down; the scene follows the pointer, and it springs back on release. It never changes the route, and a drag never counts as a click. On touch screens a one-finger drag is a swipe between items instead.
@@ -198,7 +212,7 @@ Not built yet. This section is the design for it; everything above describes the
 ```text
    main street (he walks or rides along z = −21, as now)
    ───●────●────●────●────●────●────●───
-                     │ junction (0, −21)
+                     │ junction (0, −21), in front of the current role
                      │ the trail to town
                      ● north gate (0, −8.5): the gap between W2 and W3; the horse waits here
                ╭─────┼─────╮
@@ -216,7 +230,7 @@ Not built yet. This section is the design for it; everything above describes the
 
 **The camera.** The address is still the source of truth and the camera still ends at the station of the route; nothing about the stations changes. What changes is the way there: while he is travelling the camera looks at him instead of at the far station, and its move is paced to his, so the two leave together and arrive together. The panel, the dock and the status line do not wait: they change at once, as now.
 
-**How long a move takes.** By distance, within limits: the shortest (one wagon to the next, one stop to the next) about 1.2 s, the longest (the fire to the current role, about 40 m) about 3.4 s. He is never drawn moving faster than a canter (about 12 m/s riding, 6 m/s on foot). Where a trip would need more than that, the middle is left out: he sets off, fades, and is seen again arriving on the last few metres.
+**How long a move takes.** By distance, within limits: the shortest (one wagon to the next, one stop to the next) about 1.2 s, the longest (the fire to the oldest stop, about 60 m) about 3.4 s; the fire to the current role, straight up the trail, is about 21 m and 2.4 s. He is never drawn moving faster than a canter (about 12 m/s riding, 6 m/s on foot). Where a trip would need more than that, the middle is left out: he sets off, fades, and is seen again arriving on the last few metres.
 
 **Interruptions and far jumps.** A new choice in the middle of a journey re-plans from where he is on the path; he turns and goes, and nothing is queued. A page opened on a link starts with him already at that place. A jump across the whole world in one step (the oldest stop to the telegraph office) uses the rule above: leave, fade, arrive.
 
@@ -224,7 +238,7 @@ Not built yet. This section is the design for it; everything above describes the
 
 **Phones.** The same paths and timings. A portrait window cannot hold a long ride in view, so the camera keeps him in the free part of the window as he leaves and as he arrives, and looks ahead in between.
 
-**The career order.** Career opens at the current role, so the first journey most visitors see is the long one: up from the fire, into the saddle at the north gate, down the trail and along the street to the tallest building. He arrives there as he is today, which is how the street figure already stands at that stop. Stepping back in time is on foot from the sixth stop on, as now, and the horse waits where he left it.
+**The career order.** Career opens at the current role, and the current role stands at the end of the trail, straight behind the fire. So the first journey most visitors see is also the simplest: up from the fire, into the saddle at the north gate, and down the trail to the tallest building, in full view from the camp. He arrives there as he is today, which is how the street figure already stands at that stop. Stepping back in time is on foot from the sixth stop on, as now, and the horse waits where he left it.
 
 **One figure, not two.** This replaces the two figures described under "Career: main street". The one case that needs care is leaving the street from an early stop, where he is a younger man with no horse: there the younger figure fades at his stop and today's rider comes in from the junction. Whether to keep that cut, or to have him change on the way, is an open question.
 
@@ -232,7 +246,7 @@ Not built yet. This section is the design for it; everything above describes the
 
 ## Known limits
 
-- On a phone held sideways (about 812 × 375), the camera at two career stops stands over the wagons nearest the street, and the edge of a wagon's cover shows at the lower left of the view.
+- On a portrait phone the home title block covers the top storey of the building behind the fire.
 - On a portrait phone with a stop's panel open, the three-storey building is shown up to its top windows; its cornice and flag are cut.
 - The mesa bands stand only toward the sunset, so the views that face sideways (a project on the east or west of the circle, and contact) see where they end.
 - Looking around is for a mouse; on a touch screen a drag is a swipe between items.

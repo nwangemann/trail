@@ -25,6 +25,7 @@ import {
   stationFor,
   stopPlacement,
   stopX,
+  streetCentreX,
   wagonBearing,
   wagonPlacement,
   walkerPosition,
@@ -78,18 +79,22 @@ describe('wagon circle', () => {
 });
 
 describe('main street', () => {
-  it('spaces the stops evenly, centred, oldest on the left', () => {
-    const xs = Array.from({ length: 7 }, (_, i) => stopX(i, 7));
-    expect(xs[0]).toBe(-18);
-    expect(xs[3]).toBe(0);
-    expect(xs[6]).toBe(18);
-    expect(stopPlacement(2, 7).position).toEqual([-6, 0, STREET.z]);
+  it('spaces the stops evenly, oldest on the left, the current role behind the fire', () => {
+    // What is shown by default is the most recent experience: the latest stop stands straight
+    // behind the fire in the home view, and the earlier ones run off to the left.
+    expect(stopX(6, 7)).toBe(STREET.lastX);
+    expect(STREET.lastX).toBe(CAMP.fire[0]);
+    expect(stopX(0, 7)).toBe(-36);
+    for (let i = 1; i < 7; i++) expect(stopX(i, 7) - stopX(i - 1, 7)).toBe(STREET.spacing);
+    expect(streetCentreX(7)).toBe(-18);
+    expect(stopPlacement(4, 7).position).toEqual([-12, 0, STREET.z]);
+    expect(stopX(0, 1)).toBe(STREET.lastX);
   });
 
   it('walks the figure in front of the buildings and keeps it on the street', () => {
-    expect(walkerPosition(2.5, 7)).toEqual([-3, 0, STREET.walkZ]);
-    expect(walkerPosition(-4, 7)).toEqual([-18, 0, STREET.walkZ]);
-    expect(walkerPosition(99, 7)).toEqual([18, 0, STREET.walkZ]);
+    expect(walkerPosition(2.5, 7)).toEqual([-21, 0, STREET.walkZ]);
+    expect(walkerPosition(-4, 7)).toEqual([-36, 0, STREET.walkZ]);
+    expect(walkerPosition(99, 7)).toEqual([0, 0, STREET.walkZ]);
     expect(STREET.walkZ).toBeGreaterThan(STREET.z);
   });
 });
@@ -110,7 +115,7 @@ describe('mileposts and street lanterns', () => {
   });
 
   it('follows its stop along the street', () => {
-    expect(milepostPosition(0, 7, 0, 1)[0] - stopX(0, 7)).toBe(
+    expect(milepostPosition(0, 7, 0, 1)[0] - stopX(0, 7)).toBeCloseTo(
       milepostPosition(6, 7, 0, 1)[0] - stopX(6, 7),
     );
   });
@@ -194,6 +199,24 @@ describe('camera stations', () => {
     expect(s.position[2]).toBeLessThan(-3);
     // Higher than a wagon's cover, so travelling between stops never passes through one.
     expect(s.position[1]).toBeGreaterThan(2.8);
+  });
+
+  it('shows the whole street on a wide window, and its recent end on a narrow one', () => {
+    const half = Math.tan((FOV_DEG * Math.PI) / 360);
+    const across = (s: ReturnType<typeof stationFor>, x: number, aspect: number) =>
+      onScreen(s.position, s.target, [x, 2, STREET.z])[0] / (half * aspect);
+    // Wide: every stop is inside the view, and the view is centred on the street.
+    const wide = stationFor({ space: 'career', stop: null }, ctx({ aspect: 16 / 9 }));
+    expect(wide.position[0]).toBe(streetCentreX(7));
+    for (let i = 0; i < 7; i++) expect(Math.abs(across(wide, stopX(i, 7), 16 / 9))).toBeLessThan(1);
+    // A portrait phone cannot hold seven stops: it keeps the current role, well inside the
+    // right edge, and lets the oldest stops go.
+    const narrow = stationFor({ space: 'career', stop: null }, ctx({ aspect: 375 / 812 }));
+    const current = across(narrow, stopX(6, 7), 375 / 812);
+    expect(current).toBeGreaterThan(0.2);
+    expect(current).toBeLessThan(0.85);
+    expect(across(narrow, stopX(0, 7), 375 / 812)).toBeLessThan(-1);
+    expect(narrow.position[0]).toBeGreaterThan(streetCentreX(7));
   });
 
   it('look over the wagons at the whole street', () => {
@@ -450,6 +473,22 @@ describe('camp props and the cameras', () => {
         expect(down([x, 7, STREET.z + 1.6]), where).toBeGreaterThan(0);
         if (inset.bottom === 0) expect(down([x, 9.3, STREET.z]), where).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it('puts the current role straight behind the fire in the home view, on every screen', () => {
+    const half = Math.tan((FOV_DEG * Math.PI) / 360);
+    for (const [w, h] of SIZES) {
+      const aspect = w / h;
+      const home = stationFor({ space: 'home' }, ctx({ aspect, dock: dockInset(h) }));
+      // The middle of the three-storey building, and its roof line (7.8 m).
+      const [sx] = onScreen(home.position, home.target, [stopX(6, 7), 4, STREET.z]);
+      const [, top] = onScreen(home.position, home.target, [stopX(6, 7), 7.8, STREET.z]);
+      const [fx] = onScreen(home.position, home.target, CAMP.fire);
+      expect(Math.abs(sx - fx), `${w}×${h}`).toBeLessThan(0.02);
+      expect(Math.abs(sx), `${w}×${h}`).toBeLessThan(half * aspect * 0.1);
+      // Its roof is inside the view, below the top edge.
+      expect(top, `${w}×${h}`).toBeLessThan(half * 0.95);
     }
   });
 

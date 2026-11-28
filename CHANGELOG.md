@@ -38,6 +38,7 @@
 - The horse: hitched by the telegraph office, led along the street at the sixth stop and ridden at the seventh.
 - Mileposts for every milestone, lit at the current stop, and eight lanterns along the street at the last stop, one for each engineer on the team.
 - The stop panel: role, organisation, dates, what changed at that stop, highlights, milestones and skills, with Previous, Next and Close. A side panel on a wide window and a sheet above the dock on a phone; it takes focus when opened from the keyboard.
+- The street is shifted so the current role's building stands straight behind the campfire in the home view; earlier stops run off to the left. On a narrow window the career overview keeps the recent end of the street.
 - Career opens at the current role, and stepping onward goes back in time. The stops are counted and listed in that order (the current role is "Stop 1 of 7"); the street itself still runs oldest to newest, left to right. Close or Escape shows the whole street.
 - The career overview has a legend: all seven stops with their years, as links. It is one line shorter on a phone held sideways, so it does not cover the street.
 - A stop's view now starts at the ground in front of the building, clear of the dock, instead of centring on the building's middle.
@@ -75,7 +76,7 @@
 
 ### Performance
 
-- Measured (`npm run perf`, `docs/performance.md`): the resume paints in 0.1 s and the scene draws in 0.6 s on a fast connection; a frame costs under 4 ms at the 95th percentile in every view and move; the busiest moment is 133 draw calls.
+- Measured (`npm run perf`, `docs/performance.md`): the resume paints in 0.1 s and the scene draws in 0.6 s on a fast connection; a frame costs under 4 ms at the 95th percentile in every view and move; the busiest moment is 119 draw calls.
 - Fewer draw calls: the campfire's stones and logs are one shape, the wagons share one shadow mesh, and milepost lettering and lantern glows are drawn only on the street.
 
 ### Tests

@@ -73,12 +73,26 @@ export const STREET = {
   walkZ: -21,
   /** Distance between neighbouring stops. */
   spacing: 6,
+  /**
+   * X of the latest stop, the current role. It stands straight behind the fire in the home
+   * view, and the earlier stops run off to the left of it: what is shown by default is the
+   * most recent experience (docs/world.md, "Most recent first").
+   */
+  lastX: 0,
 } as const;
 
-/** X of stop `index` out of `count`: evenly spaced, centred on x = 0, oldest on the left. */
+/** X of stop `index` out of `count`: evenly spaced, oldest on the left, the latest at `lastX`. */
 export function stopX(index: number, count: number): number {
-  return (index - (count - 1) / 2) * STREET.spacing;
+  return STREET.lastX - (Math.max(count - 1, 0) - index) * STREET.spacing;
 }
+
+/** X of the middle of the street. */
+export function streetCentreX(count: number): number {
+  return STREET.lastX - (Math.max(count - 1, 0) * STREET.spacing) / 2;
+}
+
+/** The career overview: how far back it may stand, and the room it leaves beyond the end stops. */
+export const OVERVIEW = { farthest: 60, margin: 4 } as const;
 
 /**
  * The frame of a career stop's view. The camera stands at `eyeY`, far enough back for `height`
@@ -367,17 +381,23 @@ function frame(s: Subject, aspect: number): Station {
 export function stationFor(route: Route, ctx: StationContext): Station {
   if (route.space === 'career') {
     if (ctx.stopIndex < 0) {
-      // The whole street, from above the camp so the wagons do not hide it. A narrow screen
-      // cannot hold it all: the distance is capped and the middle of the street is shown.
+      // The whole street, from high on the camp side so the wagons do not hide it. A narrow
+      // screen cannot hold it all: the distance is capped, and the view then keeps to the
+      // recent end of the street, with the current role near its right edge.
+      const width = Math.max(ctx.stopCount - 1, 0) * STREET.spacing + OVERVIEW.margin * 2;
+      const a = Math.max(ctx.aspect, 0.1);
+      const seen = Math.min(width, 2 * HALF_FOV_TAN * OVERVIEW.farthest * a);
+      const centreX =
+        seen < width ? STREET.lastX + OVERVIEW.margin - seen / 2 : streetCentreX(ctx.stopCount);
       return frame(
         {
-          centre: [0, 3, STREET.z],
-          width: Math.max(ctx.stopCount - 1, 0) * STREET.spacing + 8,
+          centre: [centreX, 3, STREET.z],
+          width,
           height: 10,
           toward: [0, 1],
           rise: 0.18,
           min: 16,
-          max: 60,
+          max: OVERVIEW.farthest,
           inset: NO_INSET,
         },
         ctx.aspect,
