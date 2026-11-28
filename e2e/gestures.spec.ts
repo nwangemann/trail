@@ -1,15 +1,30 @@
 import { expect, test } from '@playwright/test';
 
+/**
+ * A trackpad flick and its inertia tail: 40 wheel events on the canvas, 16 ms apart, fading
+ * out. Sent from inside the page with a busy wait between events, so the gaps are 16 ms by the
+ * page's own clock even when a loaded machine draws slowly (`mouse.wheel` waits for a frame
+ * each time, which stretched the gaps past the cool-down). A string: e2e/ has no DOM types.
+ */
+const FLICK = `(() => {
+  const canvas = document.querySelector('canvas');
+  const r = canvas.getBoundingClientRect();
+  for (let i = 0; i < 40; i++) {
+    const until = performance.now() + 16;
+    while (performance.now() < until) {}
+    canvas.dispatchEvent(new WheelEvent('wheel', {
+      deltaY: Math.max(2, 90 * 0.9 ** i), clientX: r.x + r.width / 2, clientY: r.y + r.height / 3,
+      bubbles: true, cancelable: true,
+    }));
+  }
+})()`;
+
 test('one trackpad flick over the scene moves exactly one stop', async ({ page }) => {
   await page.goto('/#/career/origins');
   await expect(page.locator('canvas')).toBeVisible();
   const box = (await page.locator('canvas').boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
-  // A flick and its inertia tail: 40 events, 16 ms apart, fading out.
-  for (let i = 0; i < 40; i++) {
-    await page.mouse.wheel(0, Math.max(2, 90 * 0.9 ** i));
-    await page.waitForTimeout(16);
-  }
+  await page.evaluate(FLICK);
   await expect(page).toHaveURL(/#\/career\/promineo$/);
   await page.waitForTimeout(500);
   await expect(page).toHaveURL(/#\/career\/promineo$/);
