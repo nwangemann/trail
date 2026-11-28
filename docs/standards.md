@@ -6,13 +6,13 @@
 - One source of truth each: content in `src/content`, positions and camera stations in `src/core/layout.ts`, links in `src/core/route.ts`, colours in `src/core/palette.ts`.
 - Per-frame code mutates refs and reused objects; it allocates nothing and never sets React state.
 - Tone: all visible text is plain, professional and neutral. The theme is visual.
-- Accessibility: everything the scene offers is reachable by keyboard and by screen reader through the DOM (dock, panels, plain resume). Visible focus ring, WCAG AA text contrast (tested in `palette.test.ts`), and `prefers-reduced-motion` replaces camera travel with a cut.
+- Accessibility: everything the scene offers is reachable by keyboard and by screen reader through the DOM (dock, panels, plain resume). Visible focus ring, WCAG AA text contrast (tested in `palette.test.ts`, and against the scene's own pixels in the browser tests), and `prefers-reduced-motion` replaces camera travel with a cut.
 - Conventional Commits. `npm run check` must pass before every commit (pre-commit hook) and in CI.
 - Every data source is recorded in `docs/data-sources.md`; every dependency in `docs/dependencies.md` (`npm run docs:check` enforces this).
 
 ## Budgets
 
-`npm run size:check` (part of `npm run check`) builds the app and fails when the gzipped JavaScript passes a ceiling set just above today's size: 75 kB for what the page needs before the resume is interactive, 290 kB in all. Measured on 2026-11-28: 73 kB and 284 kB (three.js 132, React Three Fiber 51, React 67, the app 30). The resume itself needs no JavaScript to show: it is in the HTML (ADR 5).
+`npm run size:check` (part of `npm run check`) builds the app and fails when the gzipped JavaScript passes a ceiling set just above today's size: 75 kB for what the page needs before the resume is interactive, 290 kB in all. Measured on 2026-11-28: 73 kB and 287 kB (three.js 133, React Three Fiber 51, React 67, the app 33). The resume itself needs no JavaScript to show: it is in the HTML (ADR 5).
 
 | What                                                         | Budget                                         |
 | ------------------------------------------------------------ | ---------------------------------------------- |

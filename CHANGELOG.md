@@ -72,7 +72,7 @@
 
 ### Performance
 
-- Measured (`npm run perf`, `docs/performance.md`): the resume paints in 0.1 s and the scene draws in 0.6 s on a fast connection; a frame costs under 4 ms at the 95th percentile in every view and move; the busiest moment is 132 draw calls.
+- Measured (`npm run perf`, `docs/performance.md`): the resume paints in 0.1 s and the scene draws in 0.6 s on a fast connection; a frame costs under 4 ms at the 95th percentile in every view and move; the busiest moment is 135 draw calls.
 - Fewer draw calls: the campfire's stones and logs are one shape, the wagons share one shadow mesh, and milepost lettering and lantern glows are drawn only on the street.
 
 ### Tests
@@ -82,3 +82,7 @@
 ### Print
 
 - Printing gives the plain resume in black on white, with link addresses and no scene or controls, from the plain page or from the scene. "Print or save as PDF" on the plain resume is the downloadable resume.
+
+### Docs
+
+- README with screenshots; the world, architecture, performance and standards documents brought up to the finished scene.

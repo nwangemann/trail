@@ -12,6 +12,7 @@ import { createWalk, nearestStop, stepWalk, type WalkState } from '../core/walk.
 import { stopIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
+import { BlobShadow } from './BlobShadow.tsx';
 import { FIGURE_FRAME_PRIORITY, Figure } from './Figure.tsx';
 import { BodyKit, Boot, Lantern, type FigureLook } from './FigureKit.tsx';
 import { setOpacity, useFigureMaterials } from './figureMaterials.ts';
@@ -70,6 +71,7 @@ export function Walker() {
   const group = useRef<Group>(null);
   const rider = useRef<Group>(null);
   const mountGroup = useRef<Group>(null);
+  const shadow = useRef<Group>(null);
   const materials = useFigureMaterials();
   const state = useMemo(
     () => ({
@@ -118,6 +120,8 @@ export function Walker() {
     r.position.y = SEAT * mount.value;
     r.scale.setScalar(CONFIG.figure.scale * height.value);
     // The horse: behind him on the reins, then under him.
+    // On foot he has his own shadow; in the saddle the horse's is enough.
+    if (shadow.current) shadow.current.visible = mount.value < 0.5;
     h.visible = kit.horse;
     h.rotation.y = along;
     h.position.x = -side.value * LEAD_DISTANCE * (1 - mount.value);
@@ -135,6 +139,9 @@ export function Walker() {
     <group ref={group} visible={false}>
       <group ref={mountGroup} visible={false}>
         <Horse motion={state.horse} materials={materials} />
+      </group>
+      <group ref={shadow}>
+        <BlobShadow width={1} />
       </group>
       <group ref={rider} scale={CONFIG.figure.scale}>
         <Figure

@@ -18,21 +18,21 @@ Taken on 2026-11-28 on a Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×.
 
 | Connection      | Resume painted | Scene drawn | Budget        |
 | --------------- | -------------- | ----------- | ------------- |
-| Fast (20 Mbps)  | 0.11 s         | 0.58 s      | 1 s and 2 s   |
-| Slow (1.6 Mbps) | 0.36 s         | 2.13 s      | reported only |
+| Fast (20 Mbps)  | 0.12 s         | 0.58 s      | 1 s and 2 s   |
+| Slow (1.6 Mbps) | 0.38 s         | 2.16 s      | reported only |
 
-The first load of a fresh browser also starts its GPU process: that run drew the scene at 1.78 s, the two after it at 0.58 s. On the slow connection the scene's chunk (three.js) is what the two seconds are spent on; the resume is readable throughout.
+The first load of a fresh browser also starts its GPU process: that run drew the scene at about 1.8 s, the two after it at 0.58 s. On the slow connection the scene's chunk (three.js) is what the two seconds are spent on; the resume is readable throughout.
 
 ### Frames at rest
 
 | View                  | Frame work, median | Frame work, 95th percentile | Draw calls |
 | --------------------- | ------------------ | --------------------------- | ---------- |
-| Home                  | 0.5 ms             | 0.6 ms                      | 86         |
-| Career overview       | 0.5 ms             | 0.6 ms                      | 102        |
-| A career stop (seven) | 0.4 to 0.5 ms      | 0.5 to 0.6 ms               | 31 to 52   |
-| Projects overview     | 0.5 ms             | 0.6 ms                      | 120        |
-| A project (six)       | 0.3 to 1.3 ms      | 0.4 to 2.9 ms               | 12 to 45   |
-| Contact               | 0.8 ms             | 3.0 ms                      | 49         |
+| Home                  | 0.4 ms             | 0.6 ms                      | 89         |
+| Career overview       | 0.5 ms             | 0.6 ms                      | 105        |
+| A career stop (seven) | 0.3 to 0.4 ms      | 0.4 to 0.6 ms               | 34 to 54   |
+| Projects overview     | 0.4 ms             | 0.6 ms                      | 123        |
+| A project (six)       | 0.2 to 0.3 ms      | 0.4 to 0.7 ms               | 15 to 47   |
+| Contact               | 0.4 ms             | 0.5 ms                      | 51         |
 
 Budget: 8 ms at the 95th percentile and 150 draw calls, in any view.
 
@@ -40,23 +40,23 @@ Budget: 8 ms at the 95th percentile and 150 draw calls, in any view.
 
 | Move                                        | Frame work, 95th percentile | Slowest frame                                 | Most draw calls |
 | ------------------------------------------- | --------------------------- | --------------------------------------------- | --------------- |
-| Arrival at home (after the first 20 frames) | 3.6 ms                      | 44 ms (the first frame: shaders and geometry) | 122             |
-| Home to the last stop                       | 3.8 ms                      | 9.9 ms                                        | 132             |
-| Along the whole street                      | 2.8 ms                      | 8.0 ms                                        | 53              |
-| To the projects overview                    | 3.6 ms                      | 4.4 ms                                        | 122             |
-| Across the wagon circle                     | 2.7 ms                      | 3.4 ms                                        | 120             |
-| Back home                                   | 3.1 ms                      | 4.4 ms                                        | 87              |
+| Arrival at home (after the first 20 frames) | 3.3 ms                      | 46 ms (the first frame: shaders and geometry) | 126             |
+| Home to the last stop                       | 0.7 ms                      | 8.9 ms                                        | 135             |
+| Along the whole street                      | 0.5 ms                      | 4.4 ms                                        | 55              |
+| To the projects overview                    | 0.6 ms                      | 2.6 ms                                        | 125             |
+| Across the wagon circle                     | 0.5 ms                      | 0.6 ms                                        | 123             |
+| Back home                                   | 0.6 ms                      | 0.6 ms                                        | 90              |
 
-The adaptive resolution stayed at the device's full pixel ratio throughout.
+Run to run, the 95th percentile during a move has been between 0.5 and 3.8 ms on this machine. The adaptive resolution stayed at the device's full pixel ratio throughout.
 
 ### Size
 
 | What                                        | Gzipped | Ceiling | Budget |
 | ------------------------------------------- | ------- | ------- | ------ |
 | JavaScript before the resume is interactive | 73 kB   | 75 kB   | 80 kB  |
-| All JavaScript, with the scene              | 284 kB  | 290 kB  | 320 kB |
+| All JavaScript, with the scene              | 287 kB  | 290 kB  | 320 kB |
 
-three.js is 132 kB of it, React Three Fiber 51 kB, React 67 kB and the app 30 kB. `index.html` is 9 kB with the resume in it, and the stylesheet 9 kB. Nothing else is downloaded: no models, textures or fonts.
+three.js is 133 kB of it, React Three Fiber 51 kB, React 67 kB and the app 33 kB. `index.html` is 9 kB with the resume in it, and the stylesheet 11 kB. Nothing else is downloaded: no models, textures or fonts.
 
 ## What keeps it cheap
 

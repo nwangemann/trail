@@ -8,6 +8,7 @@ import { createGait, stepGait } from '../core/gait.ts';
 import { CAMP } from '../core/layout.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
+import { BlobShadow } from './BlobShadow.tsx';
 import { FIGURE_FRAME_PRIORITY, Figure } from './Figure.tsx';
 import { BodyKit, Boot, Lantern, type FigureLook } from './FigureKit.tsx';
 import { setOpacity, useFigureMaterials } from './figureMaterials.ts';
@@ -86,6 +87,7 @@ export function CampFigure() {
         }}
       />
       <Lantern look={TODAY} materials={materials} position={LANTERN_AT} />
+      <BlobShadow width={0.55} />
     </group>
   );
 }

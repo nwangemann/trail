@@ -166,12 +166,11 @@ A small office with a porch, a signboard reading "Contact", a telegraph pole wit
 - **Colour and tone:** the renderer writes sRGB and applies no tone mapping. A surface in plain light then shows the colour the palette gives it, and the unlit sky and mesas match the lit things beside them. The lights are kept low enough that little reaches full brightness. The tone curves three.js offers were tried and set aside: the default filmic curve darkens and reddens the whole scene, and the neutral curve, which leaves mid-tones alone, still darkens and shifts the dark colours a dusk scene is made of.
 - **Glow:** flames, embers, lanterns and windows use additive, unlit materials and soft sprite halos. There is no post-processing pass (ADR 2).
 - **Fog:** distance haze in `mesaFar`, from 40 m to 200 m from the camera (`FOG` in `layout.ts`). The camp and the street as seen from home are clear of it; the mesas and the edge of the ground fade into it. The sky ignores it.
-- **Shadows:** none from shadow maps. A soft dark disc under the figure, horse and wagons is enough at dusk.
+- **Shadows:** none from shadow maps. A soft dark oval under the figures, the horse, the wagons, the cactus and the signpost is enough at dusk.
 
 ## Quality
 
 - Resolution adapts to frame rate (`core/quality.ts`, copied from solar): the device pixel ratio steps down when frames run slow and back up when there is room.
-- Ember, star and street-lantern counts halve when the pixel ratio has been pushed to its floor.
 - If WebGL cannot start, or the graphics context is lost and does not come back, the plain resume is shown instead and nothing else breaks.
 - The frame loop stops while the tab is hidden, so a background tab uses no GPU.
 

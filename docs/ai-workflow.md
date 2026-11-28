@@ -11,4 +11,6 @@ trail is written by an AI coding agent (Claude Code), steered by a person.
 
 The work was split by difficulty. A more capable model made the decisions first: the design, the content model, and the pure modules for links, layout and camera stations, each with tests. Smaller models then build the scene step by step against those fixed points, which keeps each step short and checkable.
 
-The agent checks its own work with unit tests, the Playwright smoke test and its own browser preview. What only a person can judge, such as how the camera feels on a phone, is listed separately and done last.
+The agent checks its own work with unit tests, browser tests of the production build (navigation, panels, accessibility, a phone-sized screen, no WebGL, no JavaScript, print), measured performance, and screenshots of every view at desktop, portrait and landscape phone sizes, which it looks at before calling a scene change done. What only a person can judge, such as how the camera feels on a phone, is listed separately and done last.
+
+Part of the work ran unattended. For those stretches the agent was told to choose the default nearest the design whenever a question came up, to write each such choice down with its reason, its alternatives and how to reverse it, and to leave anything that leaves the machine, such as publishing, to the person. The person reviews that list afterwards.

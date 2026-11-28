@@ -1,22 +1,40 @@
 # trail
 
-An interactive 3D resume. A dusk campfire scene in the desert, where a career is a main street to walk, six pinned projects are wagons circled round the fire, and contact details hang at the telegraph office.
+An interactive 3D resume for the browser. A campfire at dusk in the desert: the career is a main street to walk, the six projects pinned on GitHub are wagons circled round the fire, and contact details are at the telegraph office. The same content is always there as a plain page, which is what loads first and what prints.
 
-> Status: early development. The world is a grey-box: plain boxes stand where the campfire, wagons, buildings and characters will be. It is fully navigable: the dock, the keys (`1`–`4`, arrows, `Esc`), a click on a box, the wheel or a swipe all move the camera between places, and every place has a link (try `#/career/hovrtek` or `#/projects/solar`). The look of the scene (sky, terrain, light and the campfire) is next, then the real objects and the panels. Add `?plain` for the plain HTML resume.
+![The camp at dusk: the campfire, the figure and the cactus guide, two wagons, and main street against the sunset](docs/images/home.png)
 
-## What it will be
+## What is in it
 
-- **Home:** the campfire, with a signpost to the three spaces.
-- **Career:** main street against the sunset. A figure walks from the first stop to the latest and gains something at each one; the buildings grow with the roles.
-- **Projects:** the six repositories pinned on GitHub, one per wagon, each the same distance from the fire.
+- **Home:** the campfire, with name, title and summary, a signpost to the three sections, and a cactus that waves when you arrive.
+- **Career:** seven stops along main street, oldest on the left. A figure walks from stop to stop and gains something at each: a book, a hat, a satchel, a vest, boots, a horse, a lantern. The buildings grow with the roles, and each stop has mileposts for its milestones and a panel with the details.
+- **Projects:** the six repositories pinned on GitHub, one per wagon, each with a small moving model and a panel with its links.
 - **Contact:** the telegraph office, with links to GitHub and LinkedIn.
 
-Every place has a link (`#/career/hovrtek`, `#/projects/solar`), a dock is always on screen, and the same content is available as a plain page for screen readers and for devices without WebGL.
+| A career stop                                                                                                                  | A project                                                                                                         | On a phone                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| ![The last stop: a three-storey building, the figure on horseback, lit mileposts and the stop's panel](docs/images/career.png) | ![A covered wagon carrying a small model of the solar system, with the project's panel](docs/images/projects.png) | ![A career stop on a phone: the building above, the panel as a sheet below](docs/images/phone.png) |
+
+## How to get about
+
+- The dock (Home, Career, Projects, Contact) is always on screen.
+- Keys: `1`–`4` for the sections, the arrows or `A` / `D` to step, `Esc` to go up a level, `H` for home, `?` for the list.
+- Scroll or swipe to step through stops and projects; click a building, a wagon, a signpost arm or the telegraph office to open it; drag to look around a little.
+- Every place has a link, such as `#/career/hovrtek` or `#/projects/solar`, and the browser's Back button works.
+- "Plain resume" (or `?plain`) shows the resume as an ordinary page, with a button to print it or save it as a PDF.
+
+## How it is made
+
+- **Everything in the scene is built in code** from boxes, cylinders and cones. No models, textures or fonts are downloaded, and the page makes no requests after it loads. There are no trackers.
+- **The resume is in the HTML.** It is rendered into the page at build time, so it shows before any script runs and the page is the whole resume with JavaScript off. The scene loads over it and they cross-fade.
+- **The address is the source of truth.** Controls change the route; the camera follows the route to a fixed station for each place, framed for any screen shape and kept clear of the panel and the dock.
+- **It degrades on purpose.** Without WebGL, or if the graphics context is lost, the plain resume stands in. With reduced motion the camera cuts and the scene holds still.
+- **It is measured.** On a recent laptop a frame costs under 4 ms and the busiest moment is 135 draw calls; the scene is on screen 0.6 s after a cold load on a fast connection; all the JavaScript is 287 kB gzipped. See [performance](docs/performance.md).
 
 ## Stack
 
-- three.js through React Three Fiber, with no helper libraries: geometry is built in code and nothing is downloaded at start-up
-- React 19 for the interface; plain TypeScript for content, layout and routing
+- three.js through React Three Fiber, with no helper libraries
+- React 19 for the interface; plain TypeScript for content, layout, routing and motion
 - Vite 8, TypeScript 7 (strict), oxlint, Prettier
 - Vitest for unit tests, Playwright for browser tests of the production build
 
@@ -34,8 +52,9 @@ Then open http://localhost:5173.
 ## Check it
 
 ```bash
-npm run check      # types, lint, formatting, unit tests, docs
-npm run test:e2e   # production build in headless Chromium
+npm run check      # types, lint, formatting, unit tests, docs, bundle size
+npm run test:e2e   # the production build in headless Chromium
+npm run perf       # load times, frame work and draw calls on the GPU
 ```
 
 ## Refresh the pinned projects
@@ -48,11 +67,13 @@ GITHUB_TOKEN=$(gh auth token) npm run pinned
 
 - [The world: map, spaces, controls and look](docs/world.md)
 - [Architecture](docs/architecture.md)
+- [Performance](docs/performance.md)
 - [Decisions (ADRs)](docs/adr/)
 - [Standards and budgets](docs/standards.md)
 - [Dependencies](docs/dependencies.md)
 - [Data sources](docs/data-sources.md)
 - [How it was built with an AI agent](docs/ai-workflow.md)
+- [Changelog](CHANGELOG.md)
 
 ## Licence
 
