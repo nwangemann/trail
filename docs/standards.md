@@ -12,15 +12,15 @@
 
 ## Budgets
 
-These are targets until a script enforces them. With the grey-box scene the page measures 73 kB to paint the resume and 260 kB in all.
+`npm run size:check` (part of `npm run check`) builds the app and fails when the gzipped JavaScript passes a ceiling set just above today's size: 75 kB for what the page needs before the resume is interactive, 290 kB in all. Measured on 2026-11-28: 73 kB and 284 kB (three.js 132, React Three Fiber 51, React 67, the app 30). The resume itself needs no JavaScript to show: it is in the HTML (ADR 5).
 
-| What                                                        | Budget                                         |
-| ----------------------------------------------------------- | ---------------------------------------------- |
-| JavaScript needed to paint the plain resume (gzipped)       | 80 kB                                          |
-| All JavaScript, including the lazily loaded scene (gzipped) | 320 kB                                         |
-| Models, textures and fonts downloaded at start-up           | none                                           |
-| Plain resume painted, fast connection                       | 1 s                                            |
-| Scene's first frame, fast connection                        | 2 s                                            |
-| Frame work, 95th percentile, any view, recent laptop        | 8 ms (60 fps needs 16.7 ms)                    |
-| Frame rate on a mid-range phone                             | 30 fps or better, by lowering resolution first |
-| Draw calls in any view                                      | 150 or fewer                                   |
+| What                                                         | Budget                                         |
+| ------------------------------------------------------------ | ---------------------------------------------- |
+| JavaScript needed before the resume is interactive (gzipped) | 80 kB                                          |
+| All JavaScript, including the lazily loaded scene (gzipped)  | 320 kB                                         |
+| Models, textures and fonts downloaded at start-up            | none                                           |
+| Plain resume painted, fast connection                        | 1 s                                            |
+| Scene's first frame, fast connection                         | 2 s                                            |
+| Frame work, 95th percentile, any view, recent laptop         | 8 ms (60 fps needs 16.7 ms)                    |
+| Frame rate on a mid-range phone                              | 30 fps or better, by lowering resolution first |
+| Draw calls in any view                                       | 150 or fewer                                   |

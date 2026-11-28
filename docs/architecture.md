@@ -125,6 +125,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 
 ## Testing
 
+- `npm run size:check` builds the app and holds the gzipped JavaScript under its ceilings (`scripts/size-check.mjs`, copied from solar); it also prints where the bytes go, by package.
 - Unit tests (`*.test.ts` next to the code) cover `src/core` and `src/content`. The content tests check the data itself: ids are link-safe and unique, stops are in date order, no stop steps backward.
 - `scripts/three-catalogue.test.ts` checks that every three.js class the scene uses is in the list the production build keeps.
 - Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in headless Chromium:

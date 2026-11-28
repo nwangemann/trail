@@ -63,4 +63,5 @@
 ### Loading
 
 - The plain resume is built into the HTML: it shows before any script runs, and the page is the whole resume with JavaScript off (ADR 5).
+- A size check in `npm run check` holds the gzipped JavaScript under 75 kB before the resume is interactive and 290 kB in all.
 - The scene loads over the resume and they cross-fade when the scene has drawn its first frames. No spinner.
