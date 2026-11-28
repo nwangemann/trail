@@ -45,7 +45,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `describe.ts`: `describeRoute`, the sentence the status line announces ("Career: Software Engineer at Extra Space Storage, stop 6 of 7"), and `SPACE_LABELS`, the dock's names for the spaces.
 - `mesa.ts`: the far mesas: a seeded outline of flat tops and stepped sides, and its triangles for the scene.
 - `sky.ts`: the dusk sky as data: the gradient's stops, the sun's glow, and a seeded field of stars (the same sky every time).
-- `palette.ts`: every colour, with `contrast` to test text against WCAG AA.
+- `palette.ts`: every colour, with `contrast` to test text against WCAG AA, and `SCRIM_ALPHA`, how opaque the dark backdrop behind text over the scene must be for that text to pass over the brightest thing behind it.
 - `pinned.ts`: the GraphQL query for pinned repositories and `parsePinned`, which validates the answer.
 - `damp.ts`: frame-rate independent smoothing and a critically damped spring.
 - `quality.ts`: the adaptive resolution governor. `frame-stats.ts`: rolling frame-time statistics for the performance overlay.
@@ -83,8 +83,9 @@ The objects are a grey-box for now: plain boxes stand where they will be, under 
 - `useKeys.ts`: the keyboard controls: `1`–`4`, the arrows or `A` / `D`, `Esc` and `H`.
 - `useGestures.ts`: wheel, trackpad and swipe stepping. It counts only input that lands on the 3D view.
 - `StatusLine.tsx`: a visually hidden line that announces each move to a screen reader.
+- `TitleBlock.tsx`: the page's heading. At home it shows the name, title, summary and headline facts over the scene, clear of the campfire; elsewhere only the heading remains, for screen readers.
 
-Panels, the contact card and the home title block come later.
+Panels and the contact card come later.
 
 ## Testing
 

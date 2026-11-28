@@ -1,9 +1,9 @@
 import { Suspense, lazy } from 'react';
-import { PROFILE } from './content/resume.ts';
 import { Dock } from './ui/Dock.tsx';
 import { Resume } from './ui/Resume.tsx';
 import { SceneBoundary } from './ui/SceneBoundary.tsx';
 import { StatusLine } from './ui/StatusLine.tsx';
+import { TitleBlock } from './ui/TitleBlock.tsx';
 import { useGestures } from './ui/useGestures.ts';
 import { useKeys } from './ui/useKeys.ts';
 
@@ -13,18 +13,16 @@ const Scene = lazy(() => import('./scene/Scene.tsx'));
 /** `?plain` shows the plain resume in place of the scene. */
 const PLAIN = new URLSearchParams(window.location.search).has('plain');
 
-/** The scene with the interface over it: dock, keys, wheel and swipe, and the status line. */
+/** The scene with the interface over it: title block, dock, keys, wheel and swipe, and the status line. */
 function World() {
   useKeys();
   useGestures();
   return (
     <>
-      <h1 className="visually-hidden">
-        {PROFILE.name}, {PROFILE.title}
-      </h1>
       <Suspense>
         <Scene />
       </Suspense>
+      <TitleBlock />
       <a className="plain-link" href="?plain">
         Plain resume
       </a>

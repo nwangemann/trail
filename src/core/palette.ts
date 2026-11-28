@@ -61,3 +61,22 @@ export function contrast(a: string, b: string): number {
   const lb = luminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
+
+/**
+ * How opaque the `panel` colour is behind text laid straight over the scene (the home title
+ * block). High enough that `text` passes WCAG AA over the brightest thing the scene can show.
+ * `index.css` repeats it as `--scrim`.
+ */
+export const SCRIM_ALPHA = 0.8;
+
+/** The `#rrggbb` colour seen when `top` at opacity `alpha` lies over `under` (sRGB blending, as CSS does). */
+export function over(top: string, alpha: number, under: string): string {
+  const t = Number.parseInt(top.slice(1), 16);
+  const u = Number.parseInt(under.slice(1), 16);
+  let out = 0;
+  for (const shift of [16, 8, 0]) {
+    const c = Math.round(((t >> shift) & 255) * alpha + ((u >> shift) & 255) * (1 - alpha));
+    out |= c << shift;
+  }
+  return `#${out.toString(16).padStart(6, '0')}`;
+}

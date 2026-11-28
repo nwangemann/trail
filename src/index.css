@@ -6,6 +6,8 @@
   --text: #f6ecdd;
   --text-muted: #c9b8a8;
   --accent: #ffb25e;
+  /* SCRIM_ALPHA in palette.ts: the panel colour behind text laid straight over the scene. */
+  --scrim: color-mix(in srgb, var(--panel) 80%, transparent);
   font-family: system-ui, sans-serif;
   line-height: 1.5;
   background: var(--panel);
@@ -208,6 +210,138 @@ a {
   font:
     12px ui-monospace,
     monospace;
+}
+
+/*
+ * The home title block. Wide windows: one block, top left, over the sky. Its backdrop is the
+ * scrim with a blurred edge, so it reads as a soft dark patch, not a card.
+ */
+.title-block {
+  position: fixed;
+  top: calc(1.25rem + env(safe-area-inset-top));
+  left: calc(1.25rem + env(safe-area-inset-left));
+  width: min(23rem, 100% - 2.5rem);
+}
+
+.title-block,
+.title-head,
+.title-facts {
+  border-radius: 0.75rem;
+}
+
+.title-block {
+  padding: 0.5rem 0.75rem;
+  background: var(--scrim);
+  box-shadow: 0 0 1.25rem 0.75rem var(--scrim);
+}
+
+.title-block h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+.title-block .title {
+  margin: 0.15rem 0 0;
+  color: var(--accent);
+}
+
+.title-block .summary {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.title-facts {
+  display: flex;
+  gap: 1rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.title-facts li {
+  flex: 1 1 0;
+}
+
+.title-facts strong {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--accent);
+}
+
+/* A short window (a phone on its side): the summary would reach the fire, so it is left out. */
+@media (max-height: 30rem) {
+  .title-block {
+    top: calc(0.75rem + env(safe-area-inset-top));
+    left: calc(0.75rem + env(safe-area-inset-left));
+    width: min(19rem, 100% - 10rem);
+    padding: 0.35rem 0.6rem;
+  }
+
+  .title-block h1 {
+    font-size: 1.25rem;
+  }
+
+  .title-block .title {
+    font-size: 0.8125rem;
+  }
+
+  .title-block .summary {
+    display: none;
+  }
+
+  .title-facts {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+  }
+
+  .title-facts strong {
+    display: inline;
+    font-size: inherit;
+  }
+}
+
+/*
+ * A portrait phone: the heading over the sky, under the plain resume link, and the facts over
+ * the empty ground between the fire and the dock.
+ */
+@media (max-width: 40rem) and (min-height: 30.01rem) {
+  .title-block {
+    display: contents;
+  }
+
+  .title-head,
+  .title-facts {
+    position: fixed;
+    left: calc(1rem + env(safe-area-inset-left));
+    right: calc(1rem + env(safe-area-inset-right));
+    padding: 0.4rem 0.6rem;
+    background: var(--scrim);
+    box-shadow: 0 0 1rem 0.5rem var(--scrim);
+  }
+
+  /* Under the plain resume link. */
+  .title-head {
+    top: calc(4rem + env(safe-area-inset-top));
+  }
+
+  .title-head h1 {
+    font-size: 1.375rem;
+  }
+
+  .title-head .summary {
+    font-size: 0.8125rem;
+  }
+
+  .title-facts {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    margin: 0;
+  }
 }
 
 @media (max-width: 26rem) {
