@@ -10,6 +10,8 @@ export const PALETTE = {
   skyMid: '#7d3f7a',
   skyHigh: '#1c1f4a',
   sun: '#ffd9a0',
+  /** The light the sky casts on the ground: a pale tint of the upper sky. */
+  skyLight: '#a99ad6',
   star: '#fff4e0',
 
   /** Ground and far scenery. Mesas are flat silhouettes, darker when nearer. */

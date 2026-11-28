@@ -4,6 +4,7 @@ import {
   FOG,
   FOV_DEG,
   GROUND_SIZE,
+  LIGHTS,
   MESA_BANDS,
   NO_INSET,
   PANEL,
@@ -416,5 +417,22 @@ describe('far scenery', () => {
     expect(FOG.near).toBeGreaterThan(WAGON_RING_RADIUS * 2);
     const home = stationFor({ space: 'home' }, ctx({ aspect: 16 / 9 }));
     expect(dist(home.position, [0, 0, STREET.z])).toBeLessThan(FOG.near);
+  });
+});
+
+describe('lights', () => {
+  it('lets the fire light the whole camp, and leaves the street to the dusk', () => {
+    expect(LIGHTS.fireReach).toBeGreaterThan(WAGON_RING_RADIUS + 3);
+    expect(LIGHTS.fireReach).toBeLessThan(Math.abs(STREET.z));
+    expect(LIGHTS.fireHeight).toBeGreaterThan(0);
+    expect(LIGHTS.fireHeight).toBeLessThan(2);
+  });
+
+  it('keeps the afterglow low in the sky and near the sunset', () => {
+    expect(LIGHTS.glowElevationDeg).toBeGreaterThan(0);
+    expect(LIGHTS.glowElevationDeg).toBeLessThan(30);
+    // Near enough to where the sun set to belong to it, far enough to light a side wall.
+    expect(Math.abs(LIGHTS.glowBearingDeg)).toBeGreaterThanOrEqual(15);
+    expect(Math.abs(LIGHTS.glowBearingDeg)).toBeLessThanOrEqual(45);
   });
 });

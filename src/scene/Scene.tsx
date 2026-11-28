@@ -1,14 +1,25 @@
 import { Canvas, useThree } from '@react-three/fiber';
+import { NoToneMapping, SRGBColorSpace } from 'three';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { FOV_DEG } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/visibility.ts';
 import { CameraRig } from './CameraRig.tsx';
 import { Greybox } from './Greybox.tsx';
+import { Lights } from './Lights.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
 import { Sky } from './Sky.tsx';
 import { Terrain } from './Terrain.tsx';
+
+/**
+ * Colour (docs/world.md, "Look"). Output is sRGB, with no tone mapping: a surface in plain light
+ * shows the colour the palette gives it, and the sky and mesas, which are unlit, match the lit
+ * things beside them. The lights are kept low enough that only the ground at the foot of the
+ * fire reaches full brightness. Every tone curve three.js offers was built for photographic
+ * scenes and darkens or shifts the dark colours this dusk scene is made of.
+ */
+const RENDERER = { toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace } as const;
 
 /** `?perf` shows draw calls and frame times over the scene. */
 const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
@@ -31,14 +42,12 @@ export default function Scene() {
         dpr={[1, 2]}
         frameloop={pageHidden || contextLost ? 'never' : 'always'}
         camera={{ fov: FOV_DEG, near: 0.1, far: 400 }}
+        gl={RENDERER}
         role="img"
         aria-label="A 3D view of a desert camp at dusk. The sections, panels and links on this page hold everything it shows."
       >
         <color attach="background" args={[PALETTE.skyMid]} />
-        <hemisphereLight args={[PALETTE.skyHorizon, PALETTE.sand, 1.6]} />
-        <directionalLight position={[-4, 6, -20]} color={PALETTE.sun} intensity={1.2} />
-        {/* Stands in for the firelight until the campfire is built. */}
-        <pointLight position={[0, 1.2, 0]} color={PALETTE.fire} intensity={120} distance={40} />
+        <Lights />
         <Terrain />
         <Greybox />
         <CameraRig />

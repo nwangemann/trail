@@ -36,9 +36,10 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 ## Core modules
 
 - `route.ts`: the `Route` type and the link scheme. `parseRoute` and `formatRoute` convert between a route and a `location.hash`; `spaceRoute`, `parentRoute` and `stepRoute` are what the dock, Escape and the arrow keys do.
-- `layout.ts`: where everything stands (`CAMP`, `wagonPlacement`, `stopPlacement`, `walkerPosition`, `TELEGRAPH`, and the far scenery: `MESA_BANDS`, `GROUND_SIZE`, `FOG`) and where the camera rests for each route (`stationFor`). A station frames a subject of a set width and height in the part of the window no panel covers (`panelInset`, `PANEL`), so the same things are in view on any screen shape. Its tests check every station at 16 window sizes, phone to ultrawide, so no camera stands in or looks through a camp prop.
+- `layout.ts`: where everything stands (`CAMP`, `wagonPlacement`, `stopPlacement`, `walkerPosition`, `TELEGRAPH`, and the far scenery: `MESA_BANDS`, `GROUND_SIZE`, `FOG`, `LIGHTS`) and where the camera rests for each route (`stationFor`). A station frames a subject of a set width and height in the part of the window no panel covers (`panelInset`, `PANEL`), so the same things are in view on any screen shape. Its tests check every station at 16 window sizes, phone to ultrawide, so no camera stands in or looks through a camp prop.
 - `rig.ts`: the camera's motion: springs that follow the current station, a cut on the first frame and under reduced motion, and an upward arc over long moves.
 - `look.ts`: look-around. A mouse drag turns where the camera looks by up to 12° sideways and 6° up or down, and a spring returns it on release. `lookTarget` applies the turn to the station's target, keeping its distance. A press that moves more than 6 px is a drag, not a click.
+- `flicker.ts`: the flicker of firelight, a brightness that wanders between 0.85 and 1.15 as a pure function of time.
 - `gesture.ts`: turns wheel deltas and swipe distances into at most one step per gesture. After a step it stays locked until the input has been quiet for 350 ms, so a trackpad flick's inertia cannot step twice.
 - `describe.ts`: `describeRoute`, the sentence the status line announces ("Career: Software Engineer at Extra Space Storage, stop 6 of 7"), and `SPACE_LABELS`, the dock's names for the spaces.
 - `mesa.ts`: the far mesas: a seeded outline of flat tops and stepped sides, and its triangles for the scene.
@@ -61,10 +62,11 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 
 The objects are a grey-box for now: plain boxes stand where they will be, under the real sky.
 
-- `Scene.tsx`: the canvas, the stand-in lights, and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost.
+- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost.
 - `CameraRig.tsx`: moves the camera to the current route's station each frame (`core/rig.ts`) and applies look-around (`core/look.ts`).
 - `Greybox.tsx`: one box per object, placed from `core/layout.ts`. A wagon, a building, the telegraph office or the fire opens its place when clicked, unless the press moved more than 6 px.
 - `Sky.tsx`: the sky sphere and the stars, each one draw call with a small shader, centred on the camera every frame (`core/sky.ts`).
+- `Lights.tsx`: the three lights: the flickering fire, the afterglow of the sunset and the dim light of the sky.
 - `Terrain.tsx`: the ground plane, the mesa bands as one unlit mesh (`core/mesa.ts`), and the scene's haze.
 - `QualityGovernor.tsx`: lowers the pixel ratio when frames run slow (`?quality=off` pins it).
 - `PerfProbe.tsx`: feeds the `?perf` overlay: draw calls, triangles, mean and p95 frame time, pixel ratio, and a frame count in `data-frames`.

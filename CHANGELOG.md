@@ -23,3 +23,4 @@
 
 - The dusk sky: a gradient from a warm horizon to deep blue, the glow of the sun just set behind the town, and stars that come out higher up and twinkle slowly (still under reduced motion).
 - Mesas on the horizon: three bands of flat-topped silhouettes that pale with distance, with a gap behind the town for the sun's glow, and haze that fades the far ground into the dusk.
+- Lighting: a flickering fire that lights the camp, a low afterglow that gives the buildings form, and a dim violet light from the sky. No tone mapping, so lit colours match the palette.

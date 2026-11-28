@@ -132,6 +132,22 @@ export const GROUND_SIZE = 400;
 /** Distance haze: none nearer than `near`, complete from `far`, measured from the camera. */
 export const FOG = { near: 40, far: 200 } as const;
 
+/** Where the lights stand (the scene sets their colour and strength). */
+export const LIGHTS = {
+  /** The fire's light is this high above `CAMP.fire`… */
+  fireHeight: 0.9,
+  /** …and reaches this far: past the wagons, short of the street. */
+  fireReach: 22,
+  /** The afterglow of the sunset shines from this many degrees above the horizon… */
+  glowElevationDeg: 12,
+  /**
+   * …and from this many degrees left of −Z, where the sun set. Straight from behind it would
+   * light only the backs of the buildings; from a little to one side it catches a side wall of
+   * each, so they have form.
+   */
+  glowBearingDeg: 30,
+} as const;
+
 // ── Camera stations ─────────────────────────────────────────────────────────
 
 export interface Station {
