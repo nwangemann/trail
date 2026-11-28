@@ -224,11 +224,12 @@ a {
   gap: 0.25rem;
 }
 
+/* They lie straight over the sky, so they stand on the scrim, as the title block does. */
 .plain-link,
 .about-button {
   font-size: 0.875rem;
   color: var(--text-muted);
-  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  background: var(--scrim);
 }
 
 .about-button {

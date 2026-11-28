@@ -58,6 +58,7 @@
 
 ### Interface
 
+- The About and plain resume links stand on a darker backdrop, so they pass contrast over the brightest sky.
 - An About dialog for other engineers: the stack, how the scene is made, and that the page has no downloads after load and no trackers.
 
 ### Loading
@@ -70,3 +71,7 @@
 
 - Measured (`npm run perf`, `docs/performance.md`): the resume paints in 0.1 s and the scene draws in 0.6 s on a fast connection; a frame costs under 4 ms at the 95th percentile in every view and move; the busiest moment is 132 draw calls.
 - Fewer draw calls: the campfire's stones and logs are one shape, the wagons share one shadow mesh, and milepost lettering and lantern glows are drawn only on the street.
+
+### Tests
+
+- Browser tests for accessibility (keyboard-only tour, focus order and rings, reduced motion, text contrast over the scene), for a phone-sized touch screen, and for a browser without WebGL.

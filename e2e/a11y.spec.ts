@@ -1,0 +1,197 @@
+/// <reference lib="dom" />
+// `focused` reads the page's active element, so this file needs the DOM types.
+import { expect, test, type Page } from '@playwright/test';
+import { PROJECTS } from '../src/content/projects.ts';
+import { CAREER } from '../src/content/resume.ts';
+import { contrastFailures } from './contrast.ts';
+
+// Accessibility: every route by keyboard alone with a visible focus ring, reduced motion,
+// and text over the scene held to WCAG AA contrast.
+
+async function ready(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.getByRole('status')).not.toHaveText('');
+}
+
+/** What has focus, in words, and whether a focus ring shows on it. */
+function focused(page: Page) {
+  return page.evaluate(() => {
+    const a = document.activeElement as HTMLElement | null;
+    if (!a || a === document.body) return { name: 'body', ring: true };
+    const s = getComputedStyle(a);
+    const ring = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
+    return {
+      name: (a.getAttribute('aria-label') ?? a.textContent ?? '').trim().slice(0, 40),
+      ring,
+    };
+  });
+}
+
+test('every route is reachable with the keys alone', async ({ page }) => {
+  await ready(page, '/');
+  const status = page.getByRole('status');
+  const press = async (key: string, address: RegExp) => {
+    await page.keyboard.press(key);
+    await expect(page).toHaveURL(address);
+  };
+
+  await press('2', /#\/career$/);
+  for (const [i, stop] of CAREER.entries()) {
+    await press('ArrowRight', new RegExp(`#/career/${stop.id}$`));
+    await expect(status).toHaveText(new RegExp(`stop ${i + 1} of ${CAREER.length}$`));
+  }
+  // The street ends: another step stays on the last stop.
+  await press('ArrowRight', new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
+  await press('ArrowLeft', new RegExp(`#/career/${CAREER.at(-2)!.id}$`));
+  await press('Escape', /#\/career$/);
+
+  await press('3', /#\/projects$/);
+  for (const project of PROJECTS) {
+    await press('d', new RegExp(`#/projects/${project.name}$`));
+    await expect(page.getByRole('complementary', { name: 'Project' })).toContainText(project.title);
+  }
+  // The circle closes: one more step is the first wagon again.
+  await press('d', new RegExp(`#/projects/${PROJECTS[0]!.name}$`));
+  await press('a', new RegExp(`#/projects/${PROJECTS.at(-1)!.name}$`));
+  await press('Escape', /#\/projects$/);
+
+  await press('4', /#\/contact$/);
+  await expect(page.getByRole('complementary', { name: 'Contact' })).toBeVisible();
+  await press('h', /#\/$/);
+  await press('1', /#\/$/);
+});
+
+test('Tab reaches every control, in a sensible order, and each shows its focus', async ({
+  page,
+}) => {
+  for (const [path, expected] of [
+    ['/', ['About', 'Plain resume', 'Home', 'Career', 'Projects', 'Contact']],
+    [
+      '/#/career/hovrtek',
+      [
+        'About',
+        'Plain resume',
+        'Home',
+        'Career',
+        'Projects',
+        'Contact',
+        'Previous',
+        'Next',
+        'Close',
+      ],
+    ],
+    [
+      '/#/projects',
+      ['About', 'Plain resume', 'Home', 'Career', 'Projects', 'Contact', PROJECTS[0]!.title],
+    ],
+  ] as const) {
+    // A fresh page each time: a change of address alone would keep the last focus.
+    await page.goto('about:blank');
+    await ready(page, path);
+    const stops: { name: string; ring: boolean }[] = [];
+    for (let i = 0; i < expected.length; i++) {
+      await page.keyboard.press('Tab');
+      stops.push(await focused(page));
+    }
+    expect(
+      stops.map((s) => s.name),
+      path,
+    ).toEqual([...expected]);
+    expect(
+      stops.filter((s) => !s.ring).map((s) => s.name),
+      path,
+    ).toEqual([]);
+  }
+});
+
+test('Enter on a focused link moves the scene: the whole tour needs no pointer', async ({
+  page,
+}) => {
+  await ready(page, '/');
+  const dock = page.getByRole('navigation', { name: 'Sections' });
+  await dock.getByRole('link', { name: 'Career' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#\/career$/);
+  await page.getByRole('navigation', { name: 'Career stops' }).getByRole('link').nth(3).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER[3]!.id}$`));
+  const panel = page.getByRole('complementary', { name: 'Career stop' });
+  await expect(panel.getByRole('heading', { level: 2 })).toBeFocused();
+  await panel.getByRole('link', { name: 'Close' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#\/career$/);
+});
+
+test('under reduced motion the camera cuts and the scene holds still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // The resolution is pinned: on a slow test machine the governor would lower it mid-test.
+  await ready(page, '/?quality=off');
+  const canvas = page.locator('canvas');
+  await page.keyboard.press('2');
+  await page.keyboard.press('ArrowRight');
+  await expect(page).toHaveURL(/#\/career\/origins$/);
+  // A travelling camera would still be on its way at the first of these.
+  await page.waitForTimeout(250);
+  const early = await canvas.screenshot();
+  await page.waitForTimeout(1500);
+  const late = await canvas.screenshot();
+  expect(early.equals(late)).toBe(true);
+});
+
+test('without reduced motion the camera travels', async ({ page }) => {
+  await ready(page, '/');
+  const canvas = page.locator('canvas');
+  await page.waitForTimeout(2500);
+  await page.keyboard.press('2');
+  await page.waitForTimeout(250);
+  const early = await canvas.screenshot();
+  await page.waitForTimeout(2500);
+  const late = await canvas.screenshot();
+  expect(early.equals(late)).toBe(false);
+});
+
+test('text over the scene meets AA contrast in every kind of view', async ({ page }) => {
+  for (const path of [
+    '/',
+    '/#/career',
+    `/#/career/${CAREER.at(-1)!.id}`,
+    '/#/projects',
+    `/#/projects/${PROJECTS[0]!.name}`,
+    '/#/contact',
+  ]) {
+    await ready(page, path);
+    // Let the arrival and the cross-fade finish: a half-faded layer is not what is read.
+    await page.waitForTimeout(2500);
+    expect(await contrastFailures(page), path).toEqual([]);
+  }
+});
+
+test('the About dialog meets AA contrast and holds focus', async ({ page }) => {
+  await ready(page, '/');
+  await page.waitForTimeout(1000);
+  await page.getByRole('button', { name: 'About' }).click();
+  const dialog = page.getByRole('dialog', { name: 'About this site' });
+  await expect(dialog).toBeVisible();
+  expect(await contrastFailures(page)).toEqual([]);
+  // Tab never reaches the page behind the dialog.
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Tab');
+    const where = await dialog.evaluate((d) =>
+      d.contains(document.activeElement) || document.activeElement === document.body
+        ? 'dialog'
+        : (document.activeElement?.textContent ?? 'elsewhere'),
+    );
+    expect(where).toBe('dialog');
+  }
+});
+
+test('the page has one main heading, named landmarks and a labelled scene', async ({ page }) => {
+  await ready(page, '/#/career/hovrtek');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Career stop' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /3D view of a desert camp/ })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText(/^Career: /);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});

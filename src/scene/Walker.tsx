@@ -124,7 +124,8 @@ export function Walker() {
 
     // The gaits work in the figure's own units. Riding, his own legs are still.
     const speed = (Math.abs(walk.velocity) * STREET.spacing) / (CONFIG.figure.scale * height.value);
-    stepGait(gait, speed * (1 - mount.value), dt, CONFIG.character);
+    // Under reduced motion he does not breathe either: the scene holds still.
+    stepGait(gait, speed * (1 - mount.value), reduced ? 0 : dt, CONFIG.character);
     updateMotion(motion, gait, CONFIG.character, 0);
     stepGait(horseGait, speed, dt, CONFIG.character);
     carry(horse, horseGait, reduced ? 0 : dt, kit.horse && mount.value < 0.5);
