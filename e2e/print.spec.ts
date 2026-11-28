@@ -32,7 +32,7 @@ test('the plain resume prints in black on white, with link addresses and no navi
   );
   expect(after).toContain(PROJECTS[0]!.url);
   // The contact links already read as addresses.
-  await expect(page.getByRole('link', { name: PROFILE.links[0]!.text })).toBeVisible();
+  await expect(page.getByRole('link', { name: PROFILE.links[0]!.text, exact: true })).toBeVisible();
 });
 
 test('the button asks the browser to print', async ({ page }) => {
