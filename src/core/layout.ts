@@ -17,6 +17,11 @@ export const CAMP = {
   signpost: [3.2, 0, 3.4],
   /** The cactus guide, by the visitor's left hand in the home view. */
   cactus: [-4.2, 0, 3],
+  /**
+   * Where the figure stands by the fire, as he is today, in every space but career. In the
+   * career space a second figure walks the street (docs/world.md, "The figure").
+   */
+  figure: [-1.7, 0, 0.9],
   /** The horse, hitched outside the telegraph office. */
   horse: [10, 0, -4],
 } as const satisfies Record<string, Vec3>;

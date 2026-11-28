@@ -130,7 +130,9 @@ Seven stops, 6 m apart, oldest on the left. Each has a structure, a name board, 
 | `extra-space-engineer` | Headquarters, two storeys     | Leads the horse by the reins                                                                                                    |
 | `extra-space-lead`     | Headquarters, three storeys   | Rides the horse and carries a lit lantern; eight small lantern lights line the street behind, one for each engineer on the team |
 
-- **The figure:** the small figure from solar and elemental, with accessories added per stage (`CareerStop.stage`, 0 to 6). Accessories only ever accumulate, and its height grows from 0.85 to 1.0 of full size across the stages. Moving between stops, it walks along the street at `STREET.walkZ` while the camera travels with it.
+- **The figure:** the small figure from solar and elemental, with accessories added per stage (`CareerStop.stage`, 0 to 6). Accessories only ever accumulate, and its height grows from 0.85 to 1.0 of full size across the stages. There are two of him:
+  - **By the fire** (`CAMP.figure`): as he is today, in the full kit of the last stage, standing and warming his hands. He is there in the home, projects and contact spaces and fades out in the career space.
+  - **On the street:** the journey. He fades in when the career space opens, at the stage of the current stop, and walks along `STREET.walkZ` between stops while the camera travels with him. At the career overview he stands at the latest stop.
 - **Mileposts:** short posts in front of each structure, one per entry in `CareerStop.milestones`, with the label on a small board. They light up when their stop is current.
 - **Windows:** lit windows on a structure show that its stop has been reached; structures to the right of the current stop are dark. At the overview, all are lit.
 
@@ -152,7 +154,12 @@ A small office with a porch, a signboard reading "Contact", a telegraph pole wit
 
 - Resolution adapts to frame rate (`core/quality.ts`, copied from solar): the device pixel ratio steps down when frames run slow and back up when there is room.
 - Ember, star and street-lantern counts halve when the pixel ratio has been pushed to its floor.
-- If WebGL cannot start, the plain resume is shown instead and nothing else breaks.
+- If WebGL cannot start, or the graphics context is lost and does not come back, the plain resume is shown instead and nothing else breaks.
+- The frame loop stops while the tab is hidden, so a background tab uses no GPU.
+
+## About this site
+
+A small "About this site" link in the dock opens a panel for other engineers: the stack, the measured bundle size and frame cost, that there are no start-up downloads and no trackers, and links to the source and to these documents.
 
 ## Tone
 

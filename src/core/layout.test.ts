@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CAMP,
   FOV_DEG,
   STREET,
   TELEGRAPH,
@@ -26,6 +27,15 @@ const ctx = (over: Partial<StationContext> = {}): StationContext => ({
   ...over,
 });
 const wagons = Array.from({ length: WAGON_COUNT }, (_, i) => i);
+
+describe('camp', () => {
+  it('stands the figure by the fire, inside the wagon circle and clear of the flames', () => {
+    const [x, , z] = CAMP.figure;
+    const fromFire = Math.hypot(x, z);
+    expect(fromFire).toBeGreaterThan(1.5);
+    expect(fromFire).toBeLessThan(WAGON_RING_RADIUS - 3);
+  });
+});
 
 describe('wagon circle', () => {
   it('puts all six the same distance from the fire, 60° apart', () => {

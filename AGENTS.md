@@ -8,7 +8,7 @@ three.js and React Three Fiber change quickly. Do not code from memory: read the
 
 - Use npm. Node 24+.
 - `src/content` is the only place resume text lives. The scene and the plain resume both read it; never type resume text into a component.
-- `src/core` is pure TypeScript: no React, three or DOM imports. Positions, camera stations, links, colours and maths go there and are unit-tested. A number that places something in the world belongs in `src/core/layout.ts`, not in a component.
+- `src/core` is pure TypeScript: no React, three or DOM imports. Positions, camera stations, links, colours and maths go there and are unit-tested. A number that places something in the world belongs in `src/core/layout.ts`, not in a component. The sizes of an object's own parts are in `dev/specs.md`.
 - The address is the source of truth for navigation (`src/core/route.ts`). Controls change the route; the camera follows the route. Nothing moves the camera directly.
 - Per-frame code lives in `useFrame`, mutates refs and reused objects, and never calls `setState`.
 - No new runtime dependency without an ADR. No drei, no post-processing library, no model or texture downloads at start-up (ADR 2).

@@ -2,7 +2,7 @@
 
 ## Layers
 
-Each layer imports only from the layers above it in this list.
+Each layer imports only from the layers above it in this list. The one exception is types: `src/core` may import a type from `src/content` (`import type`), since that adds no code.
 
 - `src/content`: the resume as typed data, and the pinned projects. No logic beyond formatting dates and joining the pinned list with display details.
 - `src/core`: pure TypeScript. Links, world layout, camera stations, colours, damping, adaptive resolution. No React, three or DOM, so everything here runs and is unit-tested in Node.

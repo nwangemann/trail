@@ -19,6 +19,8 @@ These are targets until the scene exists; from then on a script enforces the siz
 | JavaScript needed to paint the plain resume (gzipped)       | 70 kB                                          |
 | All JavaScript, including the lazily loaded scene (gzipped) | 320 kB                                         |
 | Models, textures and fonts downloaded at start-up           | none                                           |
-| Frame rate on a recent laptop                               | 60 fps                                         |
+| Plain resume painted, fast connection                       | 1 s                                            |
+| Scene's first frame, fast connection                        | 2 s                                            |
+| Frame work, 95th percentile, any view, recent laptop        | 8 ms (60 fps needs 16.7 ms)                    |
 | Frame rate on a mid-range phone                             | 30 fps or better, by lowering resolution first |
 | Draw calls in any view                                      | 150 or fewer                                   |
