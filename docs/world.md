@@ -94,7 +94,7 @@ DOM elements, so they are sharp, selectable and readable by a screen reader:
 - **Projects list (projects overview only):** one link per wagon, in the order of the circle, in a strip above the dock.
 - **Contact card (contact only):** name, title and the links from `PROFILE.links`.
 - **About:** a button at the top right that opens a dialog about the site itself.
-- **Plain resume link:** always available; shows the plain HTML resume in place of the scene (`?plain`).
+- **Plain resume link:** always available; shows the plain HTML resume in place of the scene (`?plain`). The plain resume has a "Print or save as PDF" button; printing, from there or from the scene, gives the resume in black on white with each link's address.
 - **Status line:** a visually hidden `aria-live="polite"` line that says where the visitor is after each move.
 
 ## The objects

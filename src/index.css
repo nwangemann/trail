@@ -142,6 +142,17 @@ a {
   margin-left: auto;
 }
 
+.print-button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /*
  * The resume is the page until the scene has drawn; then it fades out and the scene and its
  * interface fade in over it.
@@ -720,5 +731,84 @@ a {
 @media (max-width: 26rem) {
   .dock a {
     padding: 0 0.6rem;
+  }
+}
+
+/*
+ * Print: the plain resume in black on white, with nothing of the scene or the controls, and
+ * each link followed by its address. This is the downloadable resume ("save as PDF").
+ */
+@media print {
+  :root {
+    color-scheme: light;
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  .world,
+  .resume-nav {
+    display: none !important;
+  }
+
+  .resume-layer {
+    opacity: 1 !important;
+  }
+
+  .resume {
+    max-width: none;
+    padding: 0;
+  }
+
+  .resume h1 {
+    font-size: 20pt;
+  }
+
+  .resume h2 {
+    margin-top: 1.25rem;
+    border-bottom-color: #000;
+    color: #000;
+    break-after: avoid;
+  }
+
+  .resume h3 {
+    break-after: avoid;
+  }
+
+  .resume .title,
+  .resume .meta,
+  .resume .skills dd {
+    color: #333;
+  }
+
+  .resume .facts strong {
+    color: #000;
+  }
+
+  .resume .stops > li,
+  .resume .projects > li,
+  .resume .skills div {
+    break-inside: avoid;
+  }
+
+  .resume a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  /* The address after each link, unless the link's own text is already the address. */
+  .resume .links a::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.9em;
+    color: #333;
+  }
+
+  .resume .links a {
+    display: block;
+    margin: 0;
+  }
+
+  @page {
+    margin: 16mm;
   }
 }

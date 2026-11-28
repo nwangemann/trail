@@ -75,3 +75,7 @@
 ### Tests
 
 - Browser tests for accessibility (keyboard-only tour, focus order and rings, reduced motion, text contrast over the scene), for a phone-sized touch screen, and for a browser without WebGL.
+
+### Print
+
+- Printing gives the plain resume in black on white, with link addresses and no scene or controls, from the plain page or from the scene. "Print or save as PDF" on the plain resume is the downloadable resume.

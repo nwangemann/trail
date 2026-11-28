@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import { prefersReducedMotion } from './state/motion.ts';
 import { sceneVisibility, subscribeVisibility } from './state/visibility.ts';
 import { Resume } from './ui/Resume.tsx';
@@ -46,11 +47,32 @@ function useResumeGone(drawn: boolean): boolean {
 }
 
 /**
+ * True while the browser is printing. The resume is put back on the page for it, before the
+ * browser takes its picture, so printing from the scene gives the resume too.
+ */
+function usePrinting(): boolean {
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    // Rendered at once: the browser lays the page out for print as soon as this returns.
+    const before = () => flushSync(() => setPrinting(true));
+    const after = () => setPrinting(false);
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, []);
+  return printing;
+}
+
+/**
  * The page. Its first render is the plain resume and nothing else: that is what is built into
  * `index.html` (ADR 5), so the resume shows before any script runs and without scripts. Then
  * the scene loads over it, and when the scene has drawn its first frame the resume fades out
  * and leaves the page. It comes back whenever the scene cannot draw: no WebGL, a failed load,
- * or a lost graphics context. With `?plain` the scene never loads.
+ * or a lost graphics context, and while the page is being printed. With `?plain` the scene
+ * never loads.
  */
 export function App() {
   const started = useStarted();
@@ -61,14 +83,19 @@ export function App() {
     () => NOT_YET,
   );
   const gone = useResumeGone(drawn);
+  const printing = usePrinting();
   const scene = started && !PLAIN && !failed;
-  const resume = !scene || contextLost || !gone;
+  const resume = !scene || contextLost || !gone || printing;
   return (
     <>
       {resume && (
-        <div className={scene && drawn && !contextLost ? 'resume-layer leaving' : 'resume-layer'}>
+        <div
+          className={
+            scene && drawn && !contextLost && !printing ? 'resume-layer leaving' : 'resume-layer'
+          }
+        >
           {/* The way back to the scene is offered only where there is a scene to go back to. */}
-          <Resume sceneLink={started && PLAIN} />
+          <Resume sceneLink={started && PLAIN} printButton={started} />
         </div>
       )}
       {scene && (

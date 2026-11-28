@@ -106,7 +106,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 
 ## Interface modules
 
-- `Resume.tsx`: the plain resume, at `?plain` and wherever the scene cannot draw.
+- `Resume.tsx`: the plain resume: the page's first render, the page itself at `?plain` and wherever the scene cannot draw, and what prints. Its "Print or save as PDF" button is the downloadable resume.
 - `SceneBoundary.tsx`: catches a scene that cannot start and tells the page (see "When the scene cannot draw").
 - `World.tsx`: the scene and everything over it, as one lazily loaded chunk.
 - `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.
@@ -139,4 +139,5 @@ Every object is built in code from simple shapes; nothing is downloaded.
   - `e2e/a11y.spec.ts`: every route by the keys alone; Tab order and a visible focus ring on every control; reduced motion (the camera cuts and nothing moves); text over the scene at WCAG AA in every kind of view (`e2e/contrast.ts` measures it against the scene's own pixels); headings and landmarks.
   - `e2e/phone.spec.ts`: at 375 × 812 with touch: nothing overlaps, targets are at least 44 px, panels are sheets above the dock, legends scroll inside themselves, and a swipe steps along the street.
   - `e2e/fallback.spec.ts`: without WebGL the plain resume stays, with no dock, panel or link back to the scene.
+  - `e2e/print.spec.ts`: print gives the resume in black on white with link addresses and no controls, from the plain page and from the scene; the print button asks the browser to print.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.
