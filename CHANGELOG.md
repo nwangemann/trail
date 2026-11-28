@@ -18,3 +18,7 @@
 - The scene stops drawing while its tab is hidden. If the browser takes the WebGL context away, the plain resume stands in until the context comes back.
 - Adaptive resolution (`?quality=off` pins it) and a `?perf` overlay with draw calls and frame times.
 - Browser tests for the keys, gestures, lifecycle, and a tour of every route. The tour found project views where the camera stood inside a camp prop, so the cactus, signpost and figure moved to places no camera reaches, guarded by a unit test across window sizes.
+
+### The look
+
+- The dusk sky: a gradient from a warm horizon to deep blue, the glow of the sun just set behind the town, and stars that come out higher up and twinkle slowly (still under reduced motion).

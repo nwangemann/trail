@@ -41,6 +41,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `look.ts`: look-around. A mouse drag turns where the camera looks by up to 12° sideways and 6° up or down, and a spring returns it on release. `lookTarget` applies the turn to the station's target, keeping its distance. A press that moves more than 6 px is a drag, not a click.
 - `gesture.ts`: turns wheel deltas and swipe distances into at most one step per gesture. After a step it stays locked until the input has been quiet for 350 ms, so a trackpad flick's inertia cannot step twice.
 - `describe.ts`: `describeRoute`, the sentence the status line announces ("Career: Software Engineer at Extra Space Storage, stop 6 of 7"), and `SPACE_LABELS`, the dock's names for the spaces.
+- `sky.ts`: the dusk sky as data: the gradient's stops, the sun's glow, and a seeded field of stars (the same sky every time).
 - `palette.ts`: every colour, with `contrast` to test text against WCAG AA.
 - `pinned.ts`: the GraphQL query for pinned repositories and `parsePinned`, which validates the answer.
 - `damp.ts`: frame-rate independent smoothing and a critically damped spring.
@@ -57,11 +58,12 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 
 ## Scene modules
 
-The world is a grey-box for now: plain boxes stand where the objects will be.
+The objects are a grey-box for now: plain boxes stand where they will be, under the real sky.
 
 - `Scene.tsx`: the canvas, the stand-in lights and ground, and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost.
 - `CameraRig.tsx`: moves the camera to the current route's station each frame (`core/rig.ts`) and applies look-around (`core/look.ts`).
 - `Greybox.tsx`: one box per object, placed from `core/layout.ts`. A wagon, a building, the telegraph office or the fire opens its place when clicked, unless the press moved more than 6 px.
+- `Sky.tsx`: the sky sphere and the stars, each one draw call with a small shader, centred on the camera every frame (`core/sky.ts`).
 - `QualityGovernor.tsx`: lowers the pixel ratio when frames run slow (`?quality=off` pins it).
 - `PerfProbe.tsx`: feeds the `?perf` overlay: draw calls, triangles, mean and p95 frame time, pixel ratio, and a frame count in `data-frames`.
 - `threeCatalogue.ts`: the three.js classes the scene uses, registered with React Three Fiber one by one so the rest of three.js is left out of the build.

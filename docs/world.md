@@ -144,7 +144,7 @@ A small office with a porch, a signboard reading "Contact", a telegraph pole wit
 
 ## Look
 
-- **Sky:** a large inward-facing sphere or a full-screen quad with a vertical gradient: `skyHorizon` → `skyLow` → `skyMid` → `skyHigh` (see `palette.ts`), with a soft sun glow low at −Z and a few hundred stars that fade in toward the top.
+- **Sky:** a large inward-facing sphere that moves with the camera, with a vertical gradient: `skyHorizon` → `skyLow` → `skyMid` → `skyHigh` (see `palette.ts`), a soft sun glow lying along the horizon at −Z, and 300 stars that fade in above the warm band and twinkle slowly. The gradient is steep: the warm colours fill the first 12° above the horizon and deep blue is reached at about 27°, so the level home view runs from orange through purple toward blue, with the first stars at the top. The stops, the glow and the stars are data in `core/sky.ts`. The sky ignores fog and tone mapping, so it shows the palette's colours exactly.
 - **Mesas:** two or three layers of flat silhouettes far behind the street, lighter and hazier with distance (`mesaFar`, `mesaNear`).
 - **Ground:** one large plane in `sand`, brightened to `sandLit` near the fire by the fire's light.
 - **Light:** one flickering point light at the fire (warm), one weak directional light from the sunset (orange, low), one dim ambient or hemisphere light (cool, from above). Lanterns and windows are unlit emissive colours, not lights.

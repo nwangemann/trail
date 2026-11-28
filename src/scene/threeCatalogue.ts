@@ -40,4 +40,6 @@ export {
   MeshLambertMaterial,
   PlaneGeometry,
   PointLight,
+  Points,
+  SphereGeometry,
 } from 'three';

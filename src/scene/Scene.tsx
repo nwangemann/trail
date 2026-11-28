@@ -7,6 +7,7 @@ import { CameraRig } from './CameraRig.tsx';
 import { Greybox } from './Greybox.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
+import { Sky } from './Sky.tsx';
 
 /** `?perf` shows draw calls and frame times over the scene. */
 const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
@@ -43,6 +44,8 @@ export default function Scene() {
         </mesh>
         <Greybox />
         <CameraRig />
+        {/* After the rig, so the sky is centred on where the camera is this frame. */}
+        <Sky />
         <ContextWatch />
         <QualityGovernor />
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
