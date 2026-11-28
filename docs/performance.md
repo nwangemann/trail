@@ -56,7 +56,7 @@ The adaptive resolution stayed at the device's full pixel ratio throughout.
 | What                                        | Gzipped | Ceiling | Budget |
 | ------------------------------------------- | ------- | ------- | ------ |
 | JavaScript before the resume is interactive | 74 kB   | 75 kB   | 80 kB  |
-| All JavaScript, with the scene              | 291 kB  | 296 kB  | 320 kB |
+| All JavaScript, with the scene              | 291 kB  | 293 kB  | 320 kB |
 
 three.js is 133 kB of it, React Three Fiber 51 kB, React 67 kB and the app 37 kB (each gzipped alone). `index.html` is 10 kB with the resume in it. The page's stylesheet, which the first paint waits for, is 4 kB (1.5 kB gzipped); the scene interface's 10 kB comes with its chunk.
 
