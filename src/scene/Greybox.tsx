@@ -42,7 +42,6 @@ const WAGONS = Array.from({ length: WAGON_COUNT }, (_, i) => wagonPlacement(i));
 export function Greybox() {
   return (
     <group>
-      <Block at={CAMP.figure} size={[0.5, 1.7, 0.4]} color={PALETTE.canvas} />
       <Block at={CAMP.signpost} size={[0.3, 2.6, 0.3]} color={PALETTE.woodLit} />
       <Block at={CAMP.cactus} size={[0.6, 2.2, 0.6]} color={PALETTE.cactus} />
       <Block at={CAMP.horse} size={[0.6, 1.7, 1.9]} color={PALETTE.wood} />

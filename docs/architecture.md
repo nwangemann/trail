@@ -75,6 +75,7 @@ Objects not yet built are plain boxes standing where they will be.
 - `Figure.tsx`: the figure, copied from solar. Here its materials come from its parent (`figureMaterials.ts`), so the figure and what it wears fade as one, and it has places to hang a kit.
 - `FigureKit.tsx`: what the figure wears: book, hat, satchel, vest, rope, boots and lantern, as one merged shape per stage that is swapped as he passes a stop (`core/stages.ts`). `Halo.tsx` is the glow round a lantern.
 - `Walker.tsx`: the figure on the street. He is shown only in the career space, stands at the current stop and walks to the next (`core/walk.ts`), wearing the kit of the stop he is nearest.
+- `CampFigure.tsx`: the figure by the fire, in the kit of the last stage, warming his hands, his lantern on the ground. He fades out in the career space.
 - `Greybox.tsx`: one box per object not yet built, placed from `core/layout.ts`. A wagon or the telegraph office opens its place when clicked.
 - `clickable.ts`: `opens(route)`, the props that make an object open a place: the click (unless the press moved more than 6 px) and the pointer cursor.
 - `signTexture.ts` and `SignText.tsx`: lettering for boards. The text is drawn once to a canvas, fitted by `core/signs.ts`, and shared as a texture by every board with the same text; the texture is disposed when the last board using it goes.

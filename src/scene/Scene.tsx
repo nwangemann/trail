@@ -5,6 +5,7 @@ import { FOV_DEG } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/visibility.ts';
 import { CameraRig } from './CameraRig.tsx';
+import { CampFigure } from './CampFigure.tsx';
 import { Campfire } from './Campfire.tsx';
 import { Greybox } from './Greybox.tsx';
 import { Lights } from './Lights.tsx';
@@ -55,6 +56,7 @@ export default function Scene() {
         <Campfire />
         <Street />
         <Walker />
+        <CampFigure />
         <Greybox />
         <CameraRig />
         {/* After the rig, so the sky is centred on where the camera is this frame. */}
