@@ -11,9 +11,19 @@ async function ready(page: Page, path: string) {
   await expect(page.locator('p[role="status"]')).not.toHaveText('');
 }
 
-/** The draw calls of the last frame, from the `?perf` overlay. */
-const drawCalls = async (page: Page) =>
-  Number(await page.locator('output.perf').getAttribute('data-calls'));
+/**
+ * The draw calls of the view at rest, from the `?perf` overlay: the least of several readings
+ * over two seconds, so that a shooting star crossing (one more call, for under a second) is
+ * not counted.
+ */
+async function drawCalls(page: Page): Promise<number> {
+  let least = Infinity;
+  for (let i = 0; i < 5; i++) {
+    least = Math.min(least, Number(await page.locator('output.perf').getAttribute('data-calls')));
+    await page.waitForTimeout(450);
+  }
+  return least;
+}
 
 test('the address, the panel and the status change at once, before he arrives', async ({
   page,
@@ -66,7 +76,7 @@ test('only one figure is ever drawn: the rider gives way to the street figure an
   page,
 }) => {
   // Several rides, each given time to finish.
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   // Draw calls stand in for what is on screen: a second figure and horse would add about twenty.
   await ready(page, '/?perf&quality=off#/career/extra-space-lead');
   await page.waitForTimeout(3000);
