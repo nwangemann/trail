@@ -37,7 +37,7 @@
 - The horse: hitched by the telegraph office, led along the street at the sixth stop and ridden at the seventh.
 - Mileposts for every milestone, lit at the current stop, and eight lanterns along the street at the last stop, one for each engineer on the team.
 - The stop panel: role, organisation, dates, what changed at that stop, highlights, milestones and skills, with Previous, Next and Close. A side panel on a wide window and a sheet above the dock on a phone; it takes focus when opened from the keyboard.
-- The career overview has a legend: all seven stops with their years, as links.
+- The career overview has a legend: all seven stops with their years, as links. It is one line shorter on a phone held sideways, so it does not cover the street.
 - A stop's view now starts at the ground in front of the building, clear of the dock, instead of centring on the building's middle.
 
 ### Projects

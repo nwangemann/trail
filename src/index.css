@@ -812,6 +812,23 @@ kbd {
   color: var(--text-muted);
 }
 
+/* A short window (a phone on its side): one line of role per stop, so the street shows above. */
+@media (max-height: 30rem) {
+  .timeline a {
+    width: 8rem;
+  }
+
+  .timeline-role {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .timeline-org {
+    display: none;
+  }
+}
+
 @media (max-width: 26rem) {
   .dock a {
     padding: 0 0.6rem;
