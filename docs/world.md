@@ -174,6 +174,14 @@ A small office with a porch, a signboard reading "Contact", a telegraph pole wit
 - If WebGL cannot start, or the graphics context is lost and does not come back, the plain resume is shown instead and nothing else breaks.
 - The frame loop stops while the tab is hidden, so a background tab uses no GPU.
 
+## Known limits
+
+- On a phone held sideways (about 812 × 375), the camera at two career stops stands over the wagons nearest the street, and the edge of a wagon's cover shows at the lower left of the view.
+- On a portrait phone with a stop's panel open, the three-storey building is shown up to its top windows; its cornice and flag are cut.
+- The mesa bands stand only toward the sunset, so the views that face sideways (a project on the east or west of the circle, and contact) see where they end.
+- Looking around is for a mouse; on a touch screen a drag is a swipe between items.
+- The site has been tested in Chromium. Other browsers, real phones and screen readers have not been checked yet.
+
 ## About this site
 
 A small "About" button at the top right, beside the plain resume link, opens a dialog for other engineers: the stack, how the scene is made, and that there are no start-up downloads and no trackers. The measured bundle size and frame cost, and links to the source and to these documents, are added to it as they become available.
