@@ -27,35 +27,37 @@ One unit is one metre. +Y is up. The sun sets toward −Z. Seen from above:
       ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·     the figure walks here, z = −21
 
 
-                                              ▣ telegraph office (13, −7)
-                                           ♞ horse (10, −4)
-                 W2 ╱‾‾‾‾‾‾‾‾╲ W3
-                   ╱          ╲              wagons W0–W5: radius 6.5 from the fire,
-              W1  │    🔥      │  W4          at bearings 30°, 90°, … 330°
-                   ╲   (0,0)  ╱               (bearing 0° is +Z; gaps at 0° and 180°)
-                 W0 ╲________╱ W5
-              🌵 cactus (−4.2, 3)   ⚑ signpost (3.2, 3.4)
+                                                  ▣ telegraph office (13, −7)
+                  W3 ╱‾‾‾‾‾‾‾‾‾‾╲ W2            ♞ horse (10.2, −4.9)
+                    ╱ 🌵      ⚑   ╲
+               W4  │      🔥      │  W1       wagons W0–W5: 8.5 m from the fire,
+                    ╲  ☺ (0,0)    ╱            at bearings 30°, 90°, … 330°
+                  W5 ╲__________╱ W0           (bearing 0° is +Z; gaps at 0° and 180°)
 
-                     ◉ home camera (0, 2.4, 11+)
+                      ◉ home camera, in the gap between W5 and W0
                           (+Z)
 ```
 
-Wagon numbering follows `wagonBearing(i)`: W0 is at bearing 30° (front right of the home view), then round through +X, the back, and −X to W5 at 330° (front left). The picture above is schematic; trust `wagonPlacement(i)`.
+Inside the circle: the cactus at (−3.4, −1.2), the signpost at (3, −1.6) and the figure at (−1.7, 0.9), so all three are in the home view with the fire. Wagon numbering follows `wagonBearing(i)`: W0 is at bearing 30° (front right), then round through +X, the back, and −X to W5 at 330° (front left). The picture is schematic; trust `core/layout.ts`.
 
 ## Camera
 
-The camera is guided, not free. It rests at a **station** for the current route and eases to the next station when the route changes (`stationFor(route, ctx)` in `layout.ts`). Each station frames a fixed width of the world, so a portrait phone stands further back and sees the same things as a wide monitor.
+The camera is guided, not free. It rests at a **station** for the current route and eases to the next station when the route changes (`stationFor(route, ctx)` in `layout.ts`).
 
-| Route             | Stands                                        | Looks at                |
-| ----------------- | --------------------------------------------- | ----------------------- |
-| Home              | In front of the camp, at eye height           | Across the fire to town |
-| Career overview   | Above the camp                                | The whole street        |
-| A career stop     | On the camp side of the street, level with it | That stop's building    |
-| Projects overview | Above and in front of the wagon circle        | The fire                |
-| A project         | On the line from the fire to that wagon       | That wagon              |
-| Contact           | In front of the telegraph office              | The office              |
+Each station names a subject, a box of a given width and height, and the side to see it from. The camera stands as far back as it takes for the subject to fill the free part of the window, so a portrait phone stands further back and sees the same things as a wide monitor.
 
-- **Travel:** position and target each move on a critically damped spring (`stepSpring` in `core/damp.ts`, omega about 3.5, so a move settles in roughly a second). No fixed-duration tweens: a new route during a move simply changes the target.
+| Route             | Stands                                                     | Subject                                                             |
+| ----------------- | ---------------------------------------------------------- | ------------------------------------------------------------------- |
+| Home              | At the fireside, in the gap between the two nearest wagons | The fire, the figure, the cactus and signpost, with the town beyond |
+| Career overview   | Above the camp, high enough to see over the wagons         | The whole street                                                    |
+| A career stop     | On the camp side of the street, level with it              | That stop's building, to the top of three storeys                   |
+| Projects overview | Above and in front of the wagon circle                     | All six wagons                                                      |
+| A project         | Between the fire and that wagon, the same for every wagon  | That wagon                                                          |
+| Contact           | In front of the telegraph office, outside the wagon circle | The office, horse and hitching post                                 |
+
+- **Room for the panel:** when one stop, one project or the contact card is open, a panel covers part of the window: the right side of a wide window, the bottom of a narrow one (`panelInset` and `PANEL` in `layout.ts`; the interface lays the panel out from the same numbers). The station moves the camera sideways, or aims it lower, so the subject sits in the middle of the part that stays free.
+- **Narrow screens:** where a narrow window pushes the project camera back past the fire, it rises to look over the flames. The home view narrows to the fire and the figure so it can stay close. The career overview cannot hold all seven stops on a portrait phone and shows the middle of the street.
+- **Travel:** position and target each move on a critically damped spring (`core/rig.ts`, omega 3.5, so a move settles in a little over a second). No fixed-duration tweens: a new route during a move simply changes the target. A long move also arcs upward in the middle, like a crane shot, which carries the camera over the wagons instead of through them.
 - **Look-around:** dragging turns the view by at most 12° left or right and 6° up or down; it springs back on release. It never changes the route.
 - **Reduced motion:** with `prefers-reduced-motion`, the camera cuts to the station instead of travelling, and idle motion (flicker, sway, embers) is stilled or slowed.
 
@@ -98,7 +100,7 @@ Everything is built in code from simple shapes (boxes, cylinders, cones, planes,
 - **Campfire:** a ring of about eight stones, three crossed logs, a flame made of two or three additive cones that flicker, and about forty ember particles that rise and fade. One warm point light, flickering, is the main light on everything near the camp.
 - **Signpost:** a post with three arms: "Career" pointing toward the street, "Projects" toward the wagons, "Contact" toward the telegraph office. The lettering is drawn to a canvas texture. Each arm is clickable.
 - **Cactus (the guide):** a saguaro with two arms, a simple face (two eyes, a small mouth) and a neckerchief. It idles with a slow sway, waves one arm when the visitor arrives home, and turns to face the space the pointer is over in the dock. It never speaks in text.
-- **Horse:** a low-poly horse at the hitching post by the telegraph office. It idles (tail flick, head dip). In the career space, from the stop where the figure gains it, it is on the street with the figure instead.
+- **Horse:** a low-poly horse at the hitching post beside the telegraph office. It idles (tail flick, head dip). In the career space, from the stop where the figure gains it, it is on the street with the figure instead.
 
 ### Projects: the wagon circle
 

@@ -2,7 +2,7 @@
 
 An interactive 3D resume. A dusk campfire scene in the desert, where a career is a main street to walk, six pinned projects are wagons circled round the fire, and contact details hang at the telegraph office.
 
-> Status: early development. The resume content, the world's layout, the camera stations and the link scheme are written and tested, and the page shows the resume as plain HTML. The 3D scene is next.
+> Status: early development. The world is a grey-box: plain boxes stand where the campfire, wagons, buildings and characters will be, and the camera already travels between every place by its link (try `#/career/hovrtek` or `#/projects/solar`). The dock, panels and the real objects are next. Add `?plain` for the plain HTML resume.
 
 ## What it will be
 

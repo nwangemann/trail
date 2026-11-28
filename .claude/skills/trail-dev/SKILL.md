@@ -35,6 +35,8 @@ The workspace `.claude/launch.json` defines `trail-web` on port 5177. Start it w
 - oxlint's React `immutability` rule rejects assigning a field of a `useMemo` object inside `useFrame`. Mutate through a function call instead (`vec.set(…)`, `update(state, …)`).
 - solar registers only the three.js classes it uses with React Three Fiber (`src/scene/threeCatalogue.ts` and `scripts/three-catalogue.test.ts`), which keeps three.js tree-shaken. Step 1.1 copies that; after it, a new lowercase JSX element (`<ringGeometry>`) needs its class added there or the production build breaks.
 - The embedded preview pane renders at about 30 Hz, and a hidden pane at a few frames a second with blank screenshots. The adaptive resolution governor cannot tell that from a slow GPU: add `?quality=off` when judging sharpness or timing.
+- Camera framing lives in `stationFor` (`src/core/layout.ts`). To judge a station, look at it at three sizes: desktop, the `mobile` preset, and 812 × 375. Wait about three seconds after changing the address for the camera to settle before a screenshot.
+- A station changes by reference: `CameraRig` memoises it per route and window size. Returning a new station object every frame would restart the move's arc each frame.
 - After deleting or renaming a scene module, Vite's hot reload can keep a stale page: reload in full.
 - The Playwright preview server uses port 4177 (elemental 4173, soundscape 4175, solar 4176 and 4178). `npm run test:e2e` refuses to start while another `vite preview` of this folder is running.
 - Prettier realigns markdown tables. Find a table row by its first cell when editing it with a script, then run Prettier. `docs:check` fails when a package is installed but not in `docs/dependencies.md`, or the reverse.

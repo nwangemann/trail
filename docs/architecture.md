@@ -6,8 +6,8 @@ Each layer imports only from the layers above it in this list. The one exception
 
 - `src/content`: the resume as typed data, and the pinned projects. No logic beyond formatting dates and joining the pinned list with display details.
 - `src/core`: pure TypeScript. Links, world layout, camera stations, colours, damping, adaptive resolution. No React, three or DOM, so everything here runs and is unit-tested in Node.
-- `src/state` (with the scene): small external stores read with `useSyncExternalStore`. The current route, read from and written to the address.
-- `src/scene` (with the scene): React Three Fiber components. They read positions from `core/layout.ts` and content from `src/content`; they hold no resume text and no layout numbers of their own.
+- `src/state`: small external stores read with `useSyncExternalStore`. `route.ts` mirrors the address; `known.ts` lists the stops and projects that exist; `motion.ts` reads the reduced-motion setting.
+- `src/scene`: React Three Fiber components, loaded as their own chunk. They read positions from `core/layout.ts` and content from `src/content`; they hold no resume text and no layout numbers of their own. Today: `Scene.tsx` (the canvas), `CameraRig.tsx`, and `Greybox.tsx`, which stands a plain box where each object will be.
 - `src/ui`: DOM interface. The plain resume now; the dock, panels and contact card with the scene.
 - `scripts`: Node scripts run by hand or in CI, such as the pinned-projects refresh.
 
@@ -29,7 +29,8 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 ## Core modules
 
 - `route.ts`: the `Route` type and the link scheme. `parseRoute` and `formatRoute` convert between a route and a `location.hash`; `spaceRoute`, `parentRoute` and `stepRoute` are what the dock, Escape and the arrow keys do.
-- `layout.ts`: where everything stands (`CAMP`, `wagonPlacement`, `stopPlacement`, `walkerPosition`, `TELEGRAPH`) and where the camera rests for each route (`stationFor`), with `fitDistance` to frame the same width on any screen shape.
+- `layout.ts`: where everything stands (`CAMP`, `wagonPlacement`, `stopPlacement`, `walkerPosition`, `TELEGRAPH`) and where the camera rests for each route (`stationFor`). A station frames a subject of a set width and height in the part of the window no panel covers (`panelInset`, `PANEL`), so the same things are in view on any screen shape.
+- `rig.ts`: the camera's motion: springs that follow the current station, a cut on the first frame and under reduced motion, and an upward arc over long moves.
 - `palette.ts`: every colour, with `contrast` to test text against WCAG AA.
 - `pinned.ts`: the GraphQL query for pinned repositories and `parsePinned`, which validates the answer.
 - `damp.ts`: frame-rate independent smoothing and a critically damped spring, for the camera and the figure.
@@ -40,4 +41,5 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 ## Testing
 
 - Unit tests (`*.test.ts` next to the code) cover `src/core` and `src/content`. The content tests check the data itself: ids are link-safe and unique, stops are in date order, no stop steps backward.
-- `e2e/smoke.spec.ts` builds the app, serves it with `vite preview` and checks in Chromium that the resume and its sections load.
+- `e2e/smoke.spec.ts` builds the app, serves it with `vite preview` and checks in Chromium that the plain resume and its sections load, that the scene starts without errors, and that links are rewritten to their canonical form.
+- `scripts/three-catalogue.test.ts` checks that every three.js class the scene uses is in the list the production build keeps (`src/scene/threeCatalogue.ts`).

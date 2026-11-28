@@ -120,3 +120,16 @@ a {
   margin: 0 0 0.75rem;
   color: var(--text-muted);
 }
+
+.noscript {
+  max-width: 34rem;
+  margin: 6rem auto 0;
+  padding: 0 1rem;
+}
+
+/* The 3D scene fills the window; the interface sits over it. */
+.scene {
+  position: fixed !important;
+  inset: 0;
+  touch-action: none;
+}

@@ -14,23 +14,26 @@ export const FOV_DEG = 45;
 export const CAMP = {
   fire: [0, 0, 0],
   /** The signpost whose arms point to the three spaces. */
-  signpost: [3.2, 0, 3.4],
-  /** The cactus guide, by the visitor's left hand in the home view. */
-  cactus: [-4.2, 0, 3],
+  signpost: [3, 0, -1.6],
+  /** The cactus guide, left of the fire in the home view. */
+  cactus: [-3.4, 0, -1.2],
   /**
    * Where the figure stands by the fire, as he is today, in every space but career. In the
    * career space a second figure walks the street (docs/world.md, "The figure").
    */
   figure: [-1.7, 0, 0.9],
-  /** The horse, hitched outside the telegraph office. */
-  horse: [10, 0, -4],
+  /** The horse, hitched beside the telegraph office, to the left of it as the camera sees it. */
+  horse: [10.2, 0, -4.9],
 } as const satisfies Record<string, Vec3>;
 
 // ── Projects: six wagons in a circle round the fire ─────────────────────────
 
 export const WAGON_COUNT = 6;
-/** Distance from the fire to the centre of each wagon. */
-export const WAGON_RING_RADIUS = 6.5;
+/**
+ * Distance from the fire to the centre of each wagon. Wide enough that the camera looking at
+ * one wagon stands between it and the fire, with the fire behind it, on a landscape screen.
+ */
+export const WAGON_RING_RADIUS = 8.5;
 
 /**
  * The bearing of wagon `index`, in radians from +Z toward +X. The wagons sit at 30°, 90°, …,
@@ -89,7 +92,9 @@ export function walkerPosition(t: number, count: number): Vec3 {
 // ── Contact: the telegraph office ───────────────────────────────────────────
 
 /** Unit vector from the office toward the camera that looks at it. */
-const OFFICE_VIEW: Vec3 = [-0.6, 0, 0.8];
+// It points away from the camp, so that on any screen the contact camera stands outside the
+// wagon circle.
+const OFFICE_VIEW: Vec3 = [0.196, 0, 0.981];
 
 export const TELEGRAPH: Placement = {
   position: [13, 0, -7],
@@ -101,6 +106,8 @@ export const TELEGRAPH: Placement = {
 export interface Station {
   position: Vec3;
   target: Vec3;
+  /** What the station is about: the middle of the thing being shown. */
+  focus: Vec3;
 }
 
 /**
@@ -114,6 +121,39 @@ export function fitDistance(width: number, fovDeg: number, aspect: number): numb
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
+/**
+ * The part of the window a panel covers while one stop, one project or the contact card is
+ * open, as fractions of the window. The interface lays its panel out from the same numbers
+ * (`PANEL`), so the camera can keep its subject in the part that stays free.
+ */
+export interface Inset {
+  /** Covered on the right: a side panel on a wide window. */
+  right: number;
+  /** Covered at the bottom: a sheet on a narrow window. */
+  bottom: number;
+}
+
+export const PANEL = {
+  /** A side panel is this wide at most, in CSS pixels… */
+  sideWidthPx: 420,
+  /** …and never more than this share of the window. */
+  sideMaxFraction: 0.4,
+  /** Windows narrower than this, or taller than wide, get a bottom sheet instead. */
+  sideMinWindowPx: 720,
+  /** The share of the window's height the bottom sheet may take. */
+  sheetFraction: 0.45,
+} as const;
+
+export const NO_INSET: Inset = { right: 0, bottom: 0 };
+
+/** Where the panel goes for a window of `width` × `height` CSS pixels. */
+export function panelInset(width: number, height: number): Inset {
+  if (width >= PANEL.sideMinWindowPx && width >= height) {
+    return { right: Math.min(PANEL.sideMaxFraction, PANEL.sideWidthPx / width), bottom: 0 };
+  }
+  return { right: 0, bottom: PANEL.sheetFraction };
+}
+
 export interface StationContext {
   /** Viewport width ÷ height. */
   aspect: number;
@@ -122,57 +162,173 @@ export interface StationContext {
   stopCount: number;
   /** Index of the route's project (0–5), or −1 for none. */
   projectIndex: number;
+  /** What a panel covers when one is open (`panelInset`). Overviews and home ignore it. */
+  inset: Inset;
+}
+
+/** A thing to frame: a box `width` × `height` round `centre`, seen from the `toward` side. */
+interface Subject {
+  centre: Vec3;
+  width: number;
+  height: number;
+  /** Horizontal unit vector from the subject toward the camera, as [x, z]. */
+  toward: readonly [number, number];
+  /** Camera height above the subject's centre, per metre of horizontal distance. */
+  rise: number;
+  /** Limits on the straight-line distance from camera to subject. */
+  min: number;
+  max: number;
+  inset: Inset;
+}
+
+const HALF_FOV_TAN = Math.tan((FOV_DEG * Math.PI) / 360);
+
+/**
+ * Stands the camera so the subject fills the free part of the window (the part no panel
+ * covers), then shifts the view so the subject sits in the middle of that part: sideways by
+ * moving camera and target together, and upward by tilting down.
+ */
+function frame(s: Subject, aspect: number): Station {
+  const a = Math.max(aspect, 0.1);
+  const freeW = 1 - s.inset.right;
+  const freeH = 1 - s.inset.bottom;
+  const forWidth = s.width / (2 * HALF_FOV_TAN * a * freeW);
+  const forHeight = s.height / (2 * HALF_FOV_TAN * freeH);
+  const d = clamp(Math.max(forWidth, forHeight), s.min, s.max);
+  const horizontal = d / Math.hypot(1, s.rise);
+  const [tx, tz] = s.toward;
+
+  const visibleW = 2 * HALF_FOV_TAN * d * a;
+  const visibleH = 2 * HALF_FOV_TAN * d;
+  // The camera's right-hand direction when it looks back along `toward`.
+  const side = (s.inset.right / 2) * visibleW;
+  const sx = tz * side;
+  const sz = -tx * side;
+  const drop = (s.inset.bottom / 2) * visibleH;
+
+  return {
+    position: [
+      s.centre[0] + tx * horizontal + sx,
+      s.centre[1] + s.rise * horizontal,
+      s.centre[2] + tz * horizontal + sz,
+    ],
+    target: [s.centre[0] + sx, s.centre[1] - drop, s.centre[2] + sz],
+    focus: s.centre,
+  };
 }
 
 /**
- * Where the camera rests for a route. Every station frames a fixed width of the world, so a
+ * Where the camera rests for a route. Every station frames a fixed size of the world, so a
  * portrait phone stands further back and sees the same things as a wide monitor. The camera
  * rig eases between stations (ADR 3); this function is the only place they are defined.
  */
 export function stationFor(route: Route, ctx: StationContext): Station {
-  const fit = (width: number) => fitDistance(width, FOV_DEG, ctx.aspect);
-
   if (route.space === 'career') {
     if (ctx.stopIndex < 0) {
-      // The whole street. A narrow screen cannot hold it, so the distance is capped and the
-      // overview shows the middle of the street; the stops are still one step away.
-      const width = Math.max(ctx.stopCount - 1, 0) * STREET.spacing + 8;
-      const d = clamp(fit(width), 14, 60);
-      return { position: [0, 5, STREET.z + d], target: [0, 3, STREET.z] };
+      // The whole street, from above the camp so the wagons do not hide it. A narrow screen
+      // cannot hold it all: the distance is capped and the middle of the street is shown.
+      return frame(
+        {
+          centre: [0, 3, STREET.z],
+          width: Math.max(ctx.stopCount - 1, 0) * STREET.spacing + 8,
+          height: 10,
+          toward: [0, 1],
+          rise: 0.18,
+          min: 16,
+          max: 60,
+          inset: NO_INSET,
+        },
+        ctx.aspect,
+      );
     }
-    // One stop, with its neighbours at the edges on a wide screen.
-    const x = stopX(ctx.stopIndex, ctx.stopCount);
-    const d = clamp(fit(7), 8, 17);
-    return { position: [x, 2.6, STREET.z + d], target: [x, 2.4, STREET.z] };
+    // One stop, tall enough for the three-storey building, from the camp side of the street.
+    return frame(
+      {
+        centre: [stopX(ctx.stopIndex, ctx.stopCount), 4.2, STREET.z],
+        width: 9,
+        height: 9.4,
+        toward: [0, 1],
+        rise: -0.03,
+        min: 11,
+        max: 20,
+        inset: ctx.inset,
+      },
+      ctx.aspect,
+    );
   }
 
   if (route.space === 'projects') {
     if (ctx.projectIndex < 0) {
       // Above and in front of the circle, so all six wagons are in view at once.
-      const d = clamp(fit(16), 15, 34);
-      return { position: [0, 0.8 + 0.64 * d, 0.77 * d], target: [0, 0.8, 0] };
+      return frame(
+        {
+          centre: [0, 0.8, 0],
+          width: 21,
+          height: 13,
+          toward: [0, 1],
+          rise: 0.83,
+          min: 18,
+          max: 56,
+          inset: NO_INSET,
+        },
+        ctx.aspect,
+      );
     }
-    // On the line from the fire to the wagon, the same distance from every wagon.
+    // On the line from the wagon through the fire, the same for every wagon. When a narrow
+    // screen pushes the camera back past the fire, it rises to look over the flames.
     const bearing = wagonBearing(ctx.projectIndex);
-    const d = clamp(fit(4), 4, 9.5);
-    const radius = WAGON_RING_RADIUS - d;
     const [wx, , wz] = wagonPlacement(ctx.projectIndex).position;
-    return {
-      position: [radius * Math.sin(bearing), 1.7, radius * Math.cos(bearing)],
-      target: [wx, 1.5, wz],
+    const subject: Subject = {
+      centre: [wx, 1.45, wz],
+      width: 4.4,
+      height: 4.6,
+      toward: [-Math.sin(bearing), -Math.cos(bearing)],
+      rise: 0.04,
+      min: 5.5,
+      max: 10.5,
+      inset: ctx.inset,
     };
+    const flat = frame(subject, ctx.aspect);
+    const reach = Math.hypot(flat.position[0] - flat.target[0], flat.position[2] - flat.target[2]);
+    const pastFire = clamp((reach - (WAGON_RING_RADIUS - 2)) / 3, 0, 1);
+    return pastFire > 0 ? frame({ ...subject, rise: 0.04 + 0.24 * pastFire }, ctx.aspect) : flat;
   }
 
   if (route.space === 'contact') {
+    // The office, with the horse and hitching post to its left on a wide window.
     const [ox, , oz] = TELEGRAPH.position;
-    const d = clamp(fit(6), 6, 14);
-    return {
-      position: [ox + OFFICE_VIEW[0] * d, 2, oz + OFFICE_VIEW[2] * d],
-      target: [ox, 2, oz],
-    };
+    const wide = clamp((ctx.aspect - 0.6) / 0.6, 0, 1);
+    // Camera-left of the office is (−view.z, +view.x); a wide view centres 1.2 m that way.
+    return frame(
+      {
+        centre: [ox - OFFICE_VIEW[2] * 1.2 * wide, 2.4, oz + OFFICE_VIEW[0] * 1.2 * wide],
+        width: 5 + 4 * wide,
+        height: 6.5,
+        toward: [OFFICE_VIEW[0], OFFICE_VIEW[2]],
+        rise: 0,
+        min: 7,
+        max: 16,
+        inset: ctx.inset,
+      },
+      ctx.aspect,
+    );
   }
 
-  // Home: across the fire to the town and the sunset.
-  const d = clamp(fit(14), 11, 26);
-  return { position: [0, 2.4, d], target: [0, 1.6, -6] };
+  // Home: at the fireside, in the gap between the two nearest wagons, looking across the fire
+  // and down the trail to the town and the sunset.
+  return frame(
+    {
+      centre: [0, 2, -2],
+      // A wide window takes in the cactus and the signpost; a narrow one keeps to the fire
+      // and the figure, so the camera stays close instead of backing out past the wagons.
+      width: clamp(8 * ctx.aspect + 1.5, 5.5, 11),
+      height: 6.5,
+      toward: [0, 1],
+      rise: 0.03,
+      min: 7.5,
+      max: 24,
+      inset: NO_INSET,
+    },
+    ctx.aspect,
+  );
 }
