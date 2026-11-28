@@ -65,3 +65,8 @@
 - The plain resume is built into the HTML: it shows before any script runs, and the page is the whole resume with JavaScript off (ADR 5).
 - A size check in `npm run check` holds the gzipped JavaScript under 75 kB before the resume is interactive and 290 kB in all.
 - The scene loads over the resume and they cross-fade when the scene has drawn its first frames. No spinner.
+
+### Performance
+
+- Measured (`npm run perf`, `docs/performance.md`): the resume paints in 0.1 s and the scene draws in 0.6 s on a fast connection; a frame costs under 4 ms at the 95th percentile in every view and move; the busiest moment is 132 draw calls.
+- Fewer draw calls: the campfire's stones and logs are one shape, the wagons share one shadow mesh, and milepost lettering and lantern glows are drawn only on the street.

@@ -12,7 +12,8 @@ Node 24+ must be on PATH. If `node` is not found, add your Node install's `bin` 
 ## Commands
 
 - `npm run dev`: dev server at http://localhost:5173.
-- `npm run check`: types, lint, formatting, unit tests and docs. Required before finishing.
+- `npm run check`: types, lint, formatting, unit tests, docs and the size check (which builds). Required before finishing.
+- `npm run perf`: load, frame-work and draw-call measurements on the GPU (about two minutes). Run it after scene changes; the numbers go in `docs/performance.md` and the About dialog (`src/ui/about.ts`).
 - `npm run test:e2e`: builds, serves on port 4177 and runs the Playwright smoke test.
 - `npx prettier --write <files>`: fixes formatting failures.
 - `GITHUB_TOKEN=$(gh auth token) npm run pinned`: refreshes `src/content/pinned.json`. Only when asked.
@@ -61,4 +62,9 @@ The workspace `.claude/launch.json` defines `trail-web` on port 5177. Start it w
 - In a browser test, wait for the status line (`getByRole('status')`) before pressing a key: a key pressed before the app has mounted is lost. After `setViewportSize`, wait with an assertion (`toHaveCSS`) before reading a bounding box.
 - In development React's strict mode unmounts and remounts once: a clean-up that moves focus must check that its element has really gone (`isConnected`), as `Panel.tsx` does.
 - The stop camera is anchored at the ground (`STOP_VIEW` in `layout.ts`); the panel is laid out from `panelInset`, and the dock's strip is `--dock-clear` in CSS and `DOCK.clearPx` in the layout. Change them together.
+- After a change to `vite.config.ts` the running dev server can serve "Outdated Optimize Dep" (504) and the scene never appears: restart it with `--force`.
+- The page's first render is the plain resume, built into `index.html` (ADR 5). Whatever `App.tsx` and `Resume.tsx` import must not touch `window` or `document` at module scope, or the build's prerender fails.
+- The scene and its interface (`.world`) are hidden until the scene has drawn (`.world.ready`). A script that needs the scene waits for `.world.ready` or a visible `canvas`.
+- Draw calls: milepost lettering and lantern halos are drawn only in the career space; things that never move share one shadow mesh (`scene/shadows.ts`). `dev/sheet.mjs` lays several shots on one sheet (use it for shots of the same shape).
+- A script that edits a markdown table row must find it by its first cell: Prettier pads the cells, so the exact row text changes.
 
