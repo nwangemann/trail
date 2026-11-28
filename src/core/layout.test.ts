@@ -161,7 +161,6 @@ describe('camera stations', () => {
     // Panel on the right: the camera and its aim move right, so the stop sits left of centre.
     expect(open.position[0]).toBeGreaterThan(open.focus[0]);
     expect(open.target[0]).toBeCloseTo(open.position[0]);
-    expect(open.target[1]).toBe(open.focus[1]);
   });
 
   it('keep the subject clear of a bottom sheet by aiming lower', () => {
@@ -169,7 +168,11 @@ describe('camera stations', () => {
       { space: 'career', stop: 'x' },
       ctx({ stopIndex: 2, aspect: 0.46, inset: sheet }),
     );
-    expect(open.target[1]).toBeLessThan(open.focus[1]);
+    const shut = stationFor(
+      { space: 'career', stop: 'x' },
+      ctx({ stopIndex: 2, aspect: 0.46, inset: NO_INSET }),
+    );
+    expect(open.target[1]).toBeLessThan(shut.target[1]);
     expect(open.position[0]).toBe(open.focus[0]);
   });
 
@@ -374,6 +377,32 @@ describe('camp props and the cameras', () => {
       // The flames and the first embers stay in view above it.
       const [, top] = onScreen(home.position, home.target, [0, 2.2, 0]);
       expect(top, `above the fire at ${w}×${h}`).toBeLessThan(half * 0.92);
+    }
+  });
+
+  it('shows a stop from the ground in front of it to its roof, clear of the dock and the panel', () => {
+    const half = Math.tan((FOV_DEG * Math.PI) / 360);
+    for (const [w, h] of SIZES) {
+      const inset = panelInset(w, h);
+      const dock = dockInset(h);
+      const freeBottom = 1 - Math.max(inset.bottom, dock);
+      for (const stopIndex of [0, 3, 6]) {
+        const s = stationFor(
+          { space: 'career', stop: 'x' },
+          ctx({ aspect: w / h, stopIndex, inset, dock }),
+        );
+        const x = stopX(stopIndex, 7);
+        /** Where a point lands down the window: 0 is the top edge, 1 the bottom. */
+        const down = (p: Vec3) => (1 - onScreen(s.position, s.target, p)[1] / half) / 2;
+        const where = `stop ${stopIndex} at ${w}×${h}`;
+        // The figure's feet on the walk line, and the foot of a milepost in front of it.
+        expect(down([x, 0, STREET.walkZ]), where).toBeLessThan(freeBottom);
+        expect(down([x, 0, STREET.walkZ + 1.2]), where).toBeLessThan(freeBottom);
+        // The top windows of the three-storey building (7 m) on any screen; its cornice and
+        // flag (9.3 m) wherever a side panel leaves the full height free.
+        expect(down([x, 7, STREET.z + 1.6]), where).toBeGreaterThan(0);
+        if (inset.bottom === 0) expect(down([x, 9.3, STREET.z]), where).toBeGreaterThan(0);
+      }
     }
   });
 

@@ -80,6 +80,13 @@ export function stopX(index: number, count: number): number {
   return (index - (count - 1) / 2) * STREET.spacing;
 }
 
+/**
+ * The frame of a career stop's view. The camera stands at `eyeY`, far enough back for `height`
+ * metres, and tilts so the ground at (`groundY`, `groundZ`), just in front of the mileposts,
+ * lies on the lower edge of the free part of the window.
+ */
+export const STOP_VIEW = { eyeY: 3.2, height: 11.2, groundY: -0.15, groundZ: -19.5 } as const;
+
 /** Where the building of stop `index` stands. Buildings face +Z, toward the camp. */
 export function stopPlacement(index: number, count: number): Placement {
   return { position: [stopX(index, count), 0, STREET.z], rotationY: 0 };
@@ -306,20 +313,31 @@ export function stationFor(route: Route, ctx: StationContext): Station {
         ctx.aspect,
       );
     }
-    // One stop, tall enough for the three-storey building, from the camp side of the street.
-    return frame(
+    // One stop, from the camp side of the street, at eye level above the wagons. The view is
+    // anchored at the bottom: the ground in front of the mileposts sits on the lower edge of
+    // the free part of the window (above the dock or the sheet), and the building rises from
+    // there. Every stop gets the same frame, so the buildings can be compared.
+    const bottom = Math.max(ctx.inset.bottom, ctx.dock);
+    const s = frame(
       {
-        centre: [stopX(ctx.stopIndex, ctx.stopCount), 4.2, STREET.z],
+        centre: [stopX(ctx.stopIndex, ctx.stopCount), STOP_VIEW.eyeY, STREET.z],
         width: 9,
-        height: 9.4,
+        height: STOP_VIEW.height,
         toward: [0, 1],
-        rise: -0.03,
+        rise: 0,
         min: 11,
         max: 20,
-        inset: ctx.inset,
+        inset: { right: ctx.inset.right, bottom },
       },
       ctx.aspect,
     );
+    const toGround = Math.atan2(
+      STOP_VIEW.groundY - s.position[1],
+      s.position[2] - STOP_VIEW.groundZ,
+    );
+    const pitch = toGround + Math.atan(HALF_FOV_TAN * (1 - 2 * bottom));
+    const targetY = s.position[1] + Math.tan(pitch) * (s.position[2] - STREET.z);
+    return { position: s.position, target: [s.target[0], targetY, s.target[2]], focus: s.focus };
   }
 
   if (route.space === 'projects') {

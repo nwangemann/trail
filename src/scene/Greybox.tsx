@@ -1,13 +1,5 @@
 import { PROJECTS } from '../content/projects.ts';
-import { CAREER } from '../content/resume.ts';
-import {
-  CAMP,
-  TELEGRAPH,
-  WAGON_COUNT,
-  stopPlacement,
-  wagonPlacement,
-  type Vec3,
-} from '../core/layout.ts';
+import { CAMP, TELEGRAPH, WAGON_COUNT, wagonPlacement, type Vec3 } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import type { Route } from '../core/route.ts';
 import { opens } from './clickable.ts';
@@ -45,7 +37,7 @@ const WAGONS = Array.from({ length: WAGON_COUNT }, (_, i) => wagonPlacement(i));
  * Stand-ins for everything in the world: one box per object, placed only by `core/layout.ts`.
  * They exist to prove the layout and the camera stations before the real objects are built,
  * and each is removed when its object arrives. A box that stands for a place opens it when
- * clicked: a wagon its project, a building its stop, the telegraph office contact.
+ * clicked: a wagon its project, the telegraph office contact.
  */
 export function Greybox() {
   return (
@@ -64,19 +56,6 @@ export function Greybox() {
             color={project ? PALETTE.canvas : PALETTE.wood}
             rotationY={w.rotationY}
             to={project ? { space: 'projects', project: project.name } : undefined}
-          />
-        );
-      })}
-      {CAREER.map((stop, i) => {
-        const p = stopPlacement(i, CAREER.length);
-        return (
-          <Block
-            key={stop.id}
-            at={p.position}
-            size={[4, 2.6 * stop.floors, 3]}
-            color={PALETTE.woodLit}
-            rotationY={p.rotationY}
-            to={{ space: 'career', stop: stop.id }}
           />
         );
       })}

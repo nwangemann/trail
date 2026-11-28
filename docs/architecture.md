@@ -62,12 +62,14 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 
 ## Scene modules
 
-The objects are a grey-box for now: plain boxes stand where they will be, under the real sky.
+Objects not yet built are plain boxes standing where they will be.
 
 - `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost.
 - `CameraRig.tsx`: moves the camera to the current route's station each frame (`core/rig.ts`) and applies look-around (`core/look.ts`).
 - `Campfire.tsx`: the stones, logs, flames, halo and embers at the centre of the camp (`core/embers.ts`, `core/flicker.ts`). Clicking it goes home.
-- `Greybox.tsx`: one box per object not yet built, placed from `core/layout.ts`. A wagon, a building or the telegraph office opens its place when clicked.
+- `build.ts`: how objects are made. An object is a list of parts (boxes, cylinders, cones, prisms, each with a place and a palette colour); `merge` bakes the list into one geometry with a colour per vertex, so a whole building is one draw call. It also holds the three shared materials: lit, glowing and dark.
+- `Street.tsx`: main street. One building per career stop, from `structures/` (`schoolhouse.ts`, `tent.ts`, `shack.ts`, `storefront.ts`, `headquarters.ts`, with the shared door, window, boardwalk and name board in `parts.ts`). `structures/Structure.tsx` draws one: body, glass (glowing when its stop has been reached), the name on its board, and an unseen box that opens the stop when clicked.
+- `Greybox.tsx`: one box per object not yet built, placed from `core/layout.ts`. A wagon or the telegraph office opens its place when clicked.
 - `clickable.ts`: `opens(route)`, the props that make an object open a place: the click (unless the press moved more than 6 px) and the pointer cursor.
 - `signTexture.ts` and `SignText.tsx`: lettering for boards. The text is drawn once to a canvas, fitted by `core/signs.ts`, and shared as a texture by every board with the same text; the texture is disposed when the last board using it goes.
 - `Sky.tsx`: the sky sphere and the stars, each one draw call with a small shader, centred on the camera every frame (`core/sky.ts`).

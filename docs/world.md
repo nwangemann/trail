@@ -46,16 +46,17 @@ The camera is guided, not free. It rests at a **station** for the current route 
 
 Each station names a subject, a box of a given width and height, and the side to see it from. The camera stands as far back as it takes for the subject to fill the free part of the window, so a portrait phone stands further back and sees the same things as a wide monitor.
 
-| Route             | Stands                                                     | Subject                                                             |
-| ----------------- | ---------------------------------------------------------- | ------------------------------------------------------------------- |
-| Home              | At the fireside, in the gap between the two nearest wagons | The fire, the figure, the cactus and signpost, with the town beyond |
-| Career overview   | Above the camp, high enough to see over the wagons         | The whole street                                                    |
-| A career stop     | On the camp side of the street, level with it              | That stop's building, to the top of three storeys                   |
-| Projects overview | Above and in front of the wagon circle                     | All six wagons                                                      |
-| A project         | Between the fire and that wagon, the same for every wagon  | That wagon                                                          |
-| Contact           | In front of the telegraph office, outside the wagon circle | The office, horse and hitching post                                 |
+| Route             | Stands                                                        | Subject                                                                                                |
+| ----------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Home              | At the fireside, in the gap between the two nearest wagons    | The fire, the figure, the cactus and signpost, with the town beyond                                    |
+| Career overview   | Above the camp, high enough to see over the wagons            | The whole street                                                                                       |
+| A career stop     | On the camp side of the street, at eye level above the wagons | The ground where the figure walks, the mileposts, and that stop's building to the top of three storeys |
+| Projects overview | Above and in front of the wagon circle                        | All six wagons                                                                                         |
+| A project         | Between the fire and that wagon, the same for every wagon     | That wagon                                                                                             |
+| Contact           | In front of the telegraph office, outside the wagon circle    | The office, horse and hitching post                                                                    |
 
 - **Room for the panel:** when one stop, one project or the contact card is open, a panel covers part of the window: the right side of a wide window, the bottom of a narrow one (`panelInset` and `PANEL` in `layout.ts`; the interface lays the panel out from the same numbers). The station moves the camera sideways, or aims it lower, so the subject sits in the middle of the part that stays free.
+- **A stop's view is anchored at the ground:** the camera tilts so the ground just in front of the mileposts lies on the lower edge of the free part of the window, above the dock or the bottom sheet, and the building rises from there (`STOP_VIEW` in `layout.ts`). Every stop gets the same frame, so the buildings can be compared. A portrait phone with the sheet open shows a three-storey building up to its top windows; the cornice and flag are cut.
 - **Room for the dock:** the home camera stands at eye level and treats the strip the dock covers at the foot of the window as taken (`dockInset` and `DOCK` in `layout.ts`), so the whole campfire, stones included, sits above the dock on any screen. A test checks this at window sizes from a phone to an ultrawide screen.
 - **Narrow screens:** where a narrow window pushes the project camera back past the fire, it rises to look over the flames. The home view narrows to the fire and the figure so it can stay close. The career overview cannot hold all seven stops on a portrait phone and shows the middle of the street.
 - **Travel:** position and target each move on a critically damped spring (`core/rig.ts`, omega 3.5, so a move settles in a little over a second). No fixed-duration tweens: a new route during a move simply changes the target. A long move also arcs upward in the middle, like a crane shot, which carries the camera over the wagons instead of through them.
@@ -137,7 +138,8 @@ Seven stops, 6 m apart, oldest on the left. Each has a structure, a name board, 
   - **By the fire** (`CAMP.figure`): as he is today, in the full kit of the last stage, standing and warming his hands. He is there in the home, projects and contact spaces and fades out in the career space.
   - **On the street:** the journey. He fades in when the career space opens, at the stage of the current stop, and walks along `STREET.walkZ` between stops while the camera travels with him. At the career overview he stands at the latest stop.
 - **Mileposts:** short posts in front of each structure, one per entry in `CareerStop.milestones`, with the label on a small board. They light up when their stop is current.
-- **Windows:** lit windows on a structure show that its stop has been reached; structures to the right of the current stop are dark. At the overview, all are lit.
+- **Windows:** lit windows on a structure show that its stop has been reached; structures to the right of the current stop are dark. At the overview, and from anywhere outside the career space, all are lit.
+- **Name boards:** each building carries its organisation's name on a board over the door (the tent has a sign on two stakes beside the way in).
 
 ### Contact: the telegraph office
 

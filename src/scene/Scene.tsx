@@ -11,6 +11,7 @@ import { Lights } from './Lights.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
 import { Sky } from './Sky.tsx';
+import { Street } from './Street.tsx';
 import { Terrain } from './Terrain.tsx';
 
 /**
@@ -51,6 +52,7 @@ export default function Scene() {
         <Lights />
         <Terrain />
         <Campfire />
+        <Street />
         <Greybox />
         <CameraRig />
         {/* After the rig, so the sky is centred on where the camera is this frame. */}

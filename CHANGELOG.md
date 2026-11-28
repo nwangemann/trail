@@ -27,3 +27,8 @@
 - The campfire: stones, crossed logs, three flames that move with the light, a halo and rising embers. Clicking it goes home.
 - The home view keeps the whole campfire above the dock on every screen size.
 - The home title block: name, title, summary and headline facts over the scene, placed clear of the fire on wide, portrait and short windows, on a backdrop tested for contrast.
+
+### Career
+
+- Main street: a schoolhouse with a bell, a canvas tent, a lean-to shack, a storefront with a false front, and a headquarters that gains a storey at each of its three stops. Each is one merged shape with a colour per vertex, carries its organisation's name on a board, and lights its windows once its stop has been reached.
+- A stop's view now starts at the ground in front of the building, clear of the dock, instead of centring on the building's middle.
