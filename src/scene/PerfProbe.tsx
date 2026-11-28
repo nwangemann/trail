@@ -5,6 +5,8 @@ import { FrameStats } from '../core/frame-stats.ts';
 const REPORT_EVERY = 0.5;
 
 export interface PerfReport {
+  /** Frames drawn since the probe started: it stops counting while the frame loop is paused. */
+  frames: number;
   calls: number;
   triangles: number;
   /** Milliseconds between frames, capped by the display's refresh rate. */
@@ -21,14 +23,25 @@ export interface PerfReport {
 export function PerfProbe({ onReport }: { onReport: (report: Readonly<PerfReport>) => void }) {
   const stats = useRef(new FrameStats());
   const sinceReport = useRef(0);
-  const report = useRef<PerfReport>({ calls: 0, triangles: 0, meanMs: 0, p95Ms: 0, dpr: 1 });
+  const report = useRef<PerfReport>({
+    frames: 0,
+    calls: 0,
+    triangles: 0,
+    meanMs: 0,
+    p95Ms: 0,
+    dpr: 1,
+  });
+
+  const frames = useRef(0);
 
   useFrame(({ gl }, delta) => {
+    frames.current += 1;
     stats.current.push(delta * 1000);
     sinceReport.current += delta;
     if (sinceReport.current < REPORT_EVERY) return;
     sinceReport.current = 0;
     const r = report.current;
+    r.frames = frames.current;
     // Read before this frame renders, so these describe the previous frame.
     r.calls = gl.info.render.calls;
     r.triangles = gl.info.render.triangles;

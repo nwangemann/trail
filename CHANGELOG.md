@@ -9,6 +9,7 @@
 - The dock (Home, Career, Projects, Contact), keyboard controls (`1`–`4`, arrows or `A` / `D`, `Esc`, `H`) and a status line for screen readers. The plain resume links back to the 3D view and to its own sections.
 - Dragging with the mouse looks around a little and eases back on release.
 - Clicking a wagon, building or the telegraph office opens it; the wheel, a trackpad flick or a swipe steps through stops and projects, one step per gesture.
+- The scene stops drawing while its tab is hidden. If the browser takes the WebGL context away, the plain resume stands in until the context comes back.
 - Adaptive resolution (`?quality=off` pins it) and a `?perf` overlay with draw calls and frame times.
 - `?plain` shows the plain resume; a device without WebGL gets it automatically.
 - Core modules: links (`route.ts`), world layout and camera stations (`layout.ts`), colours (`palette.ts`), damping, adaptive resolution and frame statistics.
