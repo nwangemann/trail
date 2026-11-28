@@ -2,7 +2,7 @@
 
 An interactive 3D resume. A dusk campfire scene in the desert, where a career is a main street to walk, six pinned projects are wagons circled round the fire, and contact details hang at the telegraph office.
 
-> Status: early development. The world is a grey-box: plain boxes stand where the campfire, wagons, buildings and characters will be, and the camera already travels between every place by its link (try `#/career/hovrtek` or `#/projects/solar`). The dock, panels and the real objects are next. Add `?plain` for the plain HTML resume.
+> Status: early development. The world is a grey-box: plain boxes stand where the campfire, wagons, buildings and characters will be. It is fully navigable: the dock, the keys (`1`–`4`, arrows, `Esc`), a click on a box, the wheel or a swipe all move the camera between places, and every place has a link (try `#/career/hovrtek` or `#/projects/solar`). The look of the scene (sky, terrain, light and the campfire) is next, then the real objects and the panels. Add `?plain` for the plain HTML resume.
 
 ## What it will be
 
@@ -18,7 +18,7 @@ Every place has a link (`#/career/hovrtek`, `#/projects/solar`), a dock is alway
 - three.js through React Three Fiber, with no helper libraries: geometry is built in code and nothing is downloaded at start-up
 - React 19 for the interface; plain TypeScript for content, layout and routing
 - Vite 8, TypeScript 7 (strict), oxlint, Prettier
-- Vitest for unit tests, Playwright for a browser smoke test
+- Vitest for unit tests, Playwright for browser tests of the production build
 
 ## Run it
 

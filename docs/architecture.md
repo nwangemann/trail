@@ -5,25 +5,26 @@
 Each layer imports only from the layers above it in this list. The one exception is types: `src/core` may import a type from `src/content` (`import type`), since that adds no code.
 
 - `src/content`: the resume as typed data, and the pinned projects. No logic beyond formatting dates and joining the pinned list with display details.
-- `src/core`: pure TypeScript. Links, world layout, camera stations, colours, damping, adaptive resolution. No React, three or DOM, so everything here runs and is unit-tested in Node.
-- `src/state`: small external stores read with `useSyncExternalStore`. `route.ts` mirrors the address; `known.ts` lists the stops and projects that exist; `motion.ts` reads the reduced-motion setting; `visibility.ts` says whether the page is hidden and whether the WebGL context is lost.
-- `src/scene`: React Three Fiber components, loaded as their own chunk. They read positions from `core/layout.ts` and content from `src/content`; they hold no resume text and no layout numbers of their own. Today: `Scene.tsx` (the canvas), `CameraRig.tsx`, `Greybox.tsx`, which stands a plain box where each object will be (a box that stands for a place opens it when clicked, unless the press moved more than 6 px), `QualityGovernor.tsx`, which lowers the pixel ratio when frames run slow (`?quality=off` pins it), and `PerfProbe.tsx`, which feeds the `?perf` overlay (draw calls, triangles, mean and p95 frame time, pixel ratio, and a frame count in `data-frames`). The frame loop stops while the page is hidden or the context is lost.
-- `src/ui`: DOM interface. The plain resume (`Resume.tsx`); over the scene, the dock (`Dock.tsx`, four links to the spaces), the keyboard controls (`useKeys.ts`), wheel, trackpad and swipe stepping (`useGestures.ts`, which only counts input that lands on the 3D view) and a visually hidden status line (`StatusLine.tsx`) that announces each move. Panels and the contact card come later.
-- `scripts`: Node scripts run by hand or in CI, such as the pinned-projects refresh.
+- `src/core`: pure TypeScript. Links, world layout, camera stations and motion, gestures, colours, damping, adaptive resolution. No React, three or DOM, so everything here runs and is unit-tested in Node.
+- `src/state`: small external stores read with `useSyncExternalStore` (ADR 3).
+- `src/scene`: React Three Fiber components, loaded as their own chunk. They read positions from `core/layout.ts` and content from `src/content`; they hold no resume text and no layout numbers of their own.
+- `src/ui`: the DOM interface: the plain resume, and the controls over the scene.
+- `src/App.tsx`: chooses between the plain resume (`?plain`) and the scene with its interface.
+- `scripts`: Node scripts run by hand, by the build or in CI, such as the pinned-projects refresh.
+
+## How a move works
+
+1. A control (dock link, key, wheel or swipe, click in the scene, browser Back) changes the address, for example to `#/career/hovrtek`.
+2. The route store parses it with `parseRoute`, rewrites it to its canonical spelling if needed, and notifies its subscribers.
+3. The camera rig asks `stationFor(route, …)` for the new station and springs toward it. The dock marks the current space and the status line announces the place.
+
+Nothing else moves the camera, so a link, a key press and a click always end in the same place. Looking around with a mouse drag turns only where the camera looks, and eases back on release; it never changes the route.
 
 ## When the scene cannot draw
 
 - **No WebGL, or a failure at start-up:** `SceneBoundary` catches it and shows the plain resume instead, with no link back to the 3D view.
 - **The context is lost later** (a GPU reset, too many contexts): the scene stays mounted but hidden, its frame loop stops, and the plain resume shows. When the browser restores the context, the scene comes back where it was.
 - **The page is hidden** (another tab, a minimised window): the frame loop stops, and nothing is drawn until the page shows again.
-
-## How a move works
-
-1. A control (dock link, key, click in the scene, browser Back) changes the address, for example to `#/career/hovrtek`.
-2. The route store parses it with `parseRoute` and notifies its subscribers.
-3. The camera rig asks `stationFor(route, …)` for the new station and springs toward it. The panel shows the stop or project the route names. The status line announces it.
-
-Nothing else moves the camera, so a link, a key press and a click always end in the same place.
 
 ## Content modules
 
@@ -35,20 +36,54 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 ## Core modules
 
 - `route.ts`: the `Route` type and the link scheme. `parseRoute` and `formatRoute` convert between a route and a `location.hash`; `spaceRoute`, `parentRoute` and `stepRoute` are what the dock, Escape and the arrow keys do.
-- `layout.ts` (tested at 16 window sizes, phone to ultrawide, so no camera stands in or looks through a camp prop): where everything stands (`CAMP`, `wagonPlacement`, `stopPlacement`, `walkerPosition`, `TELEGRAPH`) and where the camera rests for each route (`stationFor`). A station frames a subject of a set width and height in the part of the window no panel covers (`panelInset`, `PANEL`), so the same things are in view on any screen shape.
-- `look.ts`: look-around. A mouse drag turns where the camera looks by up to 12° sideways and 6° up or down, and a spring returns it on release. `lookTarget` applies the turn to the station's target, keeping its distance. A press that moves more than 6 px is a drag, not a click.
+- `layout.ts`: where everything stands (`CAMP`, `wagonPlacement`, `stopPlacement`, `walkerPosition`, `TELEGRAPH`) and where the camera rests for each route (`stationFor`). A station frames a subject of a set width and height in the part of the window no panel covers (`panelInset`, `PANEL`), so the same things are in view on any screen shape. Its tests check every station at 16 window sizes, phone to ultrawide, so no camera stands in or looks through a camp prop.
 - `rig.ts`: the camera's motion: springs that follow the current station, a cut on the first frame and under reduced motion, and an upward arc over long moves.
-- `describe.ts`: `describeRoute`, the sentence the status line announces ("Career: Software Engineer at Extra Space Storage, stop 6 of 7"), and `SPACE_LABELS`, the dock's names for the spaces.
+- `look.ts`: look-around. A mouse drag turns where the camera looks by up to 12° sideways and 6° up or down, and a spring returns it on release. `lookTarget` applies the turn to the station's target, keeping its distance. A press that moves more than 6 px is a drag, not a click.
 - `gesture.ts`: turns wheel deltas and swipe distances into at most one step per gesture. After a step it stays locked until the input has been quiet for 350 ms, so a trackpad flick's inertia cannot step twice.
+- `describe.ts`: `describeRoute`, the sentence the status line announces ("Career: Software Engineer at Extra Space Storage, stop 6 of 7"), and `SPACE_LABELS`, the dock's names for the spaces.
 - `palette.ts`: every colour, with `contrast` to test text against WCAG AA.
 - `pinned.ts`: the GraphQL query for pinned repositories and `parsePinned`, which validates the answer.
-- `damp.ts`: frame-rate independent smoothing and a critically damped spring, for the camera and the figure.
+- `damp.ts`: frame-rate independent smoothing and a critically damped spring.
 - `quality.ts`: the adaptive resolution governor. `frame-stats.ts`: rolling frame-time statistics for the performance overlay.
 
 `damp.ts`, `quality.ts` and `frame-stats.ts` are shared with solar and elemental.
 
+## State modules
+
+- `route.ts`: mirrors the address. `currentRoute`, `subscribeRoute` and `go`, which sets the hash and so adds a history entry.
+- `known.ts`: the stops and projects that exist (`KNOWN`), with `stopIndex` and `projectIndex`.
+- `motion.ts`: the reduced-motion setting.
+- `visibility.ts`: whether the page is hidden, and whether the WebGL context is lost.
+
+## Scene modules
+
+The world is a grey-box for now: plain boxes stand where the objects will be.
+
+- `Scene.tsx`: the canvas, the stand-in lights and ground, and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost.
+- `CameraRig.tsx`: moves the camera to the current route's station each frame (`core/rig.ts`) and applies look-around (`core/look.ts`).
+- `Greybox.tsx`: one box per object, placed from `core/layout.ts`. A wagon, a building, the telegraph office or the fire opens its place when clicked, unless the press moved more than 6 px.
+- `QualityGovernor.tsx`: lowers the pixel ratio when frames run slow (`?quality=off` pins it).
+- `PerfProbe.tsx`: feeds the `?perf` overlay: draw calls, triangles, mean and p95 frame time, pixel ratio, and a frame count in `data-frames`.
+- `threeCatalogue.ts`: the three.js classes the scene uses, registered with React Three Fiber one by one so the rest of three.js is left out of the build.
+
+## Interface modules
+
+- `Resume.tsx`: the plain resume, at `?plain` and wherever the scene cannot draw.
+- `SceneBoundary.tsx`: swaps the scene for the plain resume (see "When the scene cannot draw").
+- `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.
+- `useKeys.ts`: the keyboard controls: `1`–`4`, the arrows or `A` / `D`, `Esc` and `H`.
+- `useGestures.ts`: wheel, trackpad and swipe stepping. It counts only input that lands on the 3D view.
+- `StatusLine.tsx`: a visually hidden line that announces each move to a screen reader.
+
+Panels, the contact card and the home title block come later.
+
 ## Testing
 
 - Unit tests (`*.test.ts` next to the code) cover `src/core` and `src/content`. The content tests check the data itself: ids are link-safe and unique, stops are in date order, no stop steps backward.
-- `e2e/smoke.spec.ts` builds the app, serves it with `vite preview` and checks in Chromium that the plain resume and its sections load, that the scene starts without errors, and that links are rewritten to their canonical form. `e2e/gestures.spec.ts` checks that a trackpad flick steps once, that the wheel does nothing over the dock or at home, and that a drag starting on a wagon turns the view without opening it. `e2e/tour.spec.ts` opens every route (home, both overviews, all seven stops, all six projects, contact), waits for the status line to name it, and fails on a console error, a failed request or a canvas of one flat colour. `e2e/lifecycle.spec.ts` loses and restores the WebGL context (the plain resume stands in meanwhile) and checks that a hidden page draws no frames. `e2e/keys.spec.ts` drives the keyboard controls and the dock, and follows the links between the scene and the plain resume.
-- `scripts/three-catalogue.test.ts` checks that every three.js class the scene uses is in the list the production build keeps (`src/scene/threeCatalogue.ts`).
+- `scripts/three-catalogue.test.ts` checks that every three.js class the scene uses is in the list the production build keeps.
+- Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in headless Chromium:
+  - `e2e/smoke.spec.ts`: the plain resume and its sections load, the scene starts without errors, and a link in another spelling is rewritten to its canonical form.
+  - `e2e/keys.spec.ts`: the keyboard controls, the dock, and the links between the scene and the plain resume.
+  - `e2e/gestures.spec.ts`: a trackpad flick steps once, the wheel does nothing over the dock or at home, and a drag starting on a wagon turns the view without opening it.
+  - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.
+  - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.
