@@ -55,3 +55,7 @@
 
 - An arrival: opening the page at home, the camera settles in from behind and above the camp.
 - The cactus guide: a saguaro with a face and a neckerchief that sways, waves when you arrive home, and turns toward whichever section you point at in the dock.
+
+### Interface
+
+- An About dialog for other engineers: the stack, how the scene is made, and that the page has no downloads after load and no trackers.

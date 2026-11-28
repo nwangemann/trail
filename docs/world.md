@@ -93,6 +93,7 @@ DOM elements, so they are sharp, selectable and readable by a screen reader:
 - **Career legend (career overview only):** the seven stops in street order, each a link with its years, role and organisation, in a strip above the dock.
 - **Projects list (projects overview only):** one link per wagon, in the order of the circle, in a strip above the dock.
 - **Contact card (contact only):** name, title and the links from `PROFILE.links`.
+- **About:** a button at the top right that opens a dialog about the site itself.
 - **Plain resume link:** always available; shows the plain HTML resume in place of the scene (`?plain`).
 - **Status line:** a visually hidden `aria-live="polite"` line that says where the visitor is after each move.
 
@@ -173,7 +174,7 @@ A small office with a porch, a signboard reading "Contact", a telegraph pole wit
 
 ## About this site
 
-A small "About this site" link in the dock opens a panel for other engineers: the stack, the measured bundle size and frame cost, that there are no start-up downloads and no trackers, and links to the source and to these documents.
+A small "About" button at the top right, beside the plain resume link, opens a dialog for other engineers: the stack, how the scene is made, and that there are no start-up downloads and no trackers. The measured bundle size and frame cost, and links to the source and to these documents, are added to it as they become available.
 
 ## Tone
 

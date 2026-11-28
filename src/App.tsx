@@ -1,4 +1,5 @@
 import { Suspense, lazy } from 'react';
+import { AboutPanel } from './ui/AboutPanel.tsx';
 import { ContactCard } from './ui/ContactCard.tsx';
 import { Dock } from './ui/Dock.tsx';
 import { ProjectList } from './ui/ProjectList.tsx';
@@ -28,9 +29,12 @@ function World() {
         <Scene />
       </Suspense>
       <TitleBlock />
-      <a className="plain-link" href="?plain">
-        Plain resume
-      </a>
+      <div className="corner-links">
+        <AboutPanel />
+        <a className="plain-link" href="?plain">
+          Plain resume
+        </a>
+      </div>
       <Dock />
       <StopPanel />
       <Timeline />

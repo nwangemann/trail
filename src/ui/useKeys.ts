@@ -50,6 +50,8 @@ function routeForKey(event: KeyboardEvent, route: Route): Route | null {
 function onKeyDown(event: KeyboardEvent) {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
   if (isTextField(event.target as Element | null)) return;
+  // A modal dialog (About, the key list) has the keyboard to itself.
+  if (document.querySelector('dialog[open]')) return;
   const next = routeForKey(event, currentRoute());
   if (!next) return;
   event.preventDefault();

@@ -107,6 +107,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `Panel.tsx`: the shell of a panel: a side panel on a wide window, a sheet above the dock on a narrow one, sized from `panelInset` in `core/layout.ts` so it covers what the camera left free. Previous, Next and Close are links to routes. Opened from the keyboard it takes focus on its heading (`state/input.ts` knows the last kind of input); closing hands focus to the dock. Only its body scrolls, so the arrow keys keep stepping.
 - `StopPanel.tsx`: the panel's content for a career stop.
 - `ProjectPanel.tsx`: the panel's content for a project: title, description, tags, and links to the repository and the live page.
+- `AboutPanel.tsx`: the About button, top right, and the dialog it opens for other engineers: the stack, how the scene is made, what the page does not do (`about.ts` holds the text). A native modal dialog: it holds focus and the keyboard, and Escape closes it.
 - `ContactCard.tsx`: the contact card at `#/contact`: name, title, and the GitHub and LinkedIn links, in the same panel shell with only Close.
 - `ProjectList.tsx`: the legend of the projects overview: one link per wagon.
 - `Timeline.tsx`: the legend of the career overview: the seven stops as links with their years, role and organisation, in a strip above the dock that scrolls sideways on a narrow window.
@@ -122,5 +123,5 @@ Every object is built in code from simple shapes; nothing is downloaded.
   - `e2e/keys.spec.ts`: the keyboard controls, the dock, and the links between the scene and the plain resume.
   - `e2e/gestures.spec.ts`: a trackpad flick steps once, the wheel does nothing over the dock or at home, and a drag starting on a wagon turns the view without opening it.
   - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.
-  - `e2e/panel.spec.ts`: a stop's panel: its content, Next, Previous and Close, the ends of the street, focus when opened from the keyboard, and its place on a phone and on a wide window; and the career overview's legend; every project's panel against the content, the circle of projects, the projects list, and the contact card.
+  - `e2e/panel.spec.ts`: a stop's panel: its content, Next, Previous and Close, the ends of the street, focus when opened from the keyboard, and its place on a phone and on a wide window; and the career overview's legend; every project's panel against the content, the circle of projects, the projects list, the contact card, and the About dialog.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.

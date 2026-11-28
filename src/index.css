@@ -170,7 +170,8 @@ a {
 }
 
 .dock a,
-.plain-link {
+.plain-link,
+.about-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -191,13 +192,105 @@ a {
   color: var(--accent);
 }
 
-.plain-link {
+/* Top right: About and the plain resume. */
+.corner-links {
   position: fixed;
   top: calc(0.5rem + env(safe-area-inset-top));
   right: calc(0.5rem + env(safe-area-inset-right));
+  display: flex;
+  gap: 0.25rem;
+}
+
+.plain-link,
+.about-button {
   font-size: 0.875rem;
   color: var(--text-muted);
   background: color-mix(in srgb, var(--panel) 70%, transparent);
+}
+
+.about-button {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.about {
+  width: min(34rem, 100% - 2rem);
+  max-height: calc(100% - 2rem);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.9375rem;
+}
+
+.about::backdrop {
+  background: color-mix(in srgb, var(--panel) 60%, transparent);
+}
+
+.about h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.about h3 {
+  margin: 1rem 0 0.35rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.about p {
+  margin: 0.5rem 0;
+}
+
+.about ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.about .panel-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.about-measured {
+  margin: 0;
+}
+
+.about-measured div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.about-measured dd {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.about form {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.about form button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
 }
 
 /* `?perf`: top left, clear of the dock and the plain resume link. */

@@ -147,3 +147,24 @@ test('the contact card shows the name and only the public profile links', async 
   await card.getByRole('link', { name: 'Close' }).click();
   await expect(page).toHaveURL(/#\/$/);
 });
+
+test('About opens a dialog that holds the keyboard, and Escape closes it without moving', async ({
+  page,
+}) => {
+  await page.goto('/#/career/hovrtek');
+  await expect(page.getByRole('status')).toHaveText(/stop 3 of 7$/);
+  const about = page.getByRole('button', { name: 'About' });
+  await about.click();
+  const dialog = page.getByRole('dialog', { name: 'About this site' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('three.js');
+  await expect(dialog).toContainText('no trackers');
+  // The scene's keys are off while the dialog is open.
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('2');
+  await expect(page).toHaveURL(/#\/career\/hovrtek$/);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/#\/career\/hovrtek$/);
+  await expect(about).toBeFocused();
+});
