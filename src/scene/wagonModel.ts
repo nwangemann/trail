@@ -62,7 +62,7 @@ export const WAGON_BODY = merge([
     0.07,
     0.07,
     BED.length,
-    [0, BED_TOP + COVER.radius * Math.cos(COVER.open), COVER.radius * Math.sin(COVER.open)],
+    [0, BED_TOP + COVER.radius * Math.sin(COVER.open), COVER.radius * Math.cos(COVER.open)],
     'canvas',
     ALONG_X,
     6,
