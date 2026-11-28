@@ -70,7 +70,7 @@ Every control changes the route; the camera and the panels follow the route.
 | Dock: Home, Career, Projects, Contact | Opens that space. Always on screen; real links, so they work without the scene                    |
 | `1` `2` `3` `4`                       | Home, Career, Projects, Contact                                                                   |
 | `→` / `←` (also `D` / `A`)            | Next / previous stop or project (`stepRoute`)                                                     |
-| Scroll wheel, trackpad, swipe         | The same as the arrows, one step per gesture                                                      |
+| Scroll wheel, trackpad, swipe         | The same as the arrows, one step per gesture; swipe left or up for the next                       |
 | `Esc`                                 | Up one level: item → its space → home (`parentRoute`)                                             |
 | `H`                                   | Home                                                                                              |
 | `?`                                   | Shows the key list                                                                                |

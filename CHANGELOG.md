@@ -7,6 +7,7 @@
 - Pinned repositories fetched by `npm run pinned` into `src/content/pinned.json`.
 - The 3D scene's shell: a grey-box world (one box per object) with a guided camera that follows the address. Stations frame each subject for any screen shape and keep it clear of the panel area; long moves arc over the camp.
 - The dock (Home, Career, Projects, Contact), keyboard controls (`1`–`4`, arrows or `A` / `D`, `Esc`, `H`) and a status line for screen readers. The plain resume links back to the 3D view and to its own sections.
+- Clicking a wagon, building or the telegraph office opens it; the wheel, a trackpad flick or a swipe steps through stops and projects, one step per gesture.
 - Adaptive resolution (`?quality=off` pins it) and a `?perf` overlay with draw calls and frame times.
 - `?plain` shows the plain resume; a device without WebGL gets it automatically.
 - Core modules: links (`route.ts`), world layout and camera stations (`layout.ts`), colours (`palette.ts`), damping, adaptive resolution and frame statistics.
