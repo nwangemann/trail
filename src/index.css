@@ -196,6 +196,20 @@ a {
   background: color-mix(in srgb, var(--panel) 70%, transparent);
 }
 
+/* `?perf`: top left, clear of the dock and the plain resume link. */
+.perf {
+  position: fixed;
+  top: calc(0.5rem + env(safe-area-inset-top));
+  left: calc(0.5rem + env(safe-area-inset-left));
+  max-width: calc(100% - 9rem);
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  font:
+    12px ui-monospace,
+    monospace;
+}
+
 @media (max-width: 26rem) {
   .dock a {
     padding: 0 0.6rem;
