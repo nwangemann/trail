@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import type { Camera } from 'three';
 import { CAREER } from '../content/resume.ts';
-import { NO_INSET, panelInset, stationFor } from '../core/layout.ts';
+import { NO_INSET, dockInset, panelInset, stationFor } from '../core/layout.ts';
 import {
   createLook,
   lookEnd,
@@ -61,6 +61,7 @@ export function CameraRig() {
         aspect: width / height,
         // A panel is open for one stop, one project or the contact card.
         inset: hasPanel(route) ? panelInset(width, height) : NO_INSET,
+        dock: dockInset(height),
         stopIndex: route.space === 'career' ? stopIndex(route.stop) : -1,
         stopCount: CAREER.length,
         projectIndex: route.space === 'projects' ? projectIndex(route.project) : -1,

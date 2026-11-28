@@ -201,6 +201,22 @@ export function panelInset(width: number, height: number): Inset {
   return { right: 0, bottom: PANEL.sheetFraction };
 }
 
+/**
+ * The dock at the foot of the window (`.dock` in `index.css`): links 44 px tall, in a bar with
+ * 4 px of padding and a 1 px border, 12 px above the edge. With a little air above it, the
+ * lowest `clearPx` of the window is not free for the scene's subject.
+ */
+export const DOCK = {
+  clearPx: 72,
+  /** On a very short window the dock is not given more than this share of the height. */
+  maxFraction: 0.3,
+} as const;
+
+/** The share of a window `height` CSS pixels tall that the dock covers, from the bottom. */
+export function dockInset(height: number): number {
+  return Math.min(DOCK.maxFraction, DOCK.clearPx / Math.max(height, 1));
+}
+
 export interface StationContext {
   /** Viewport width ÷ height. */
   aspect: number;
@@ -211,6 +227,8 @@ export interface StationContext {
   projectIndex: number;
   /** What a panel covers when one is open (`panelInset`). Overviews and home ignore it. */
   inset: Inset;
+  /** The share of the window's height the dock covers (`dockInset`). Only home uses it. */
+  dock: number;
 }
 
 /** A thing to frame: a box `width` × `height` round `centre`, seen from the `toward` side. */
@@ -362,10 +380,11 @@ export function stationFor(route: Route, ctx: StationContext): Station {
   }
 
   // Home: at the fireside, in the gap between the two nearest wagons, looking across the fire
-  // and down the trail to the town and the sunset.
+  // and down the trail to the town and the sunset. The camera stands at eye level and aims a
+  // little low, above the dock, so the whole fire, stones and all, sits clear of the dock.
   return frame(
     {
-      centre: [0, 2, -2],
+      centre: [0, 1.6, -2],
       // A wide window takes in the cactus and the signpost; a narrow one keeps to the fire
       // and the figure, so the camera stays close instead of backing out past the wagons.
       width: clamp(8 * ctx.aspect + 1.5, 5.5, 11),
@@ -374,7 +393,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
       rise: 0.03,
       min: 7.5,
       max: 24,
-      inset: NO_INSET,
+      inset: { right: 0, bottom: ctx.dock },
     },
     ctx.aspect,
   );

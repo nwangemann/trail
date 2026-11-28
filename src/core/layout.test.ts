@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CAMP,
+  DOCK,
   FOG,
   FOV_DEG,
   GROUND_SIZE,
@@ -12,6 +13,7 @@ import {
   TELEGRAPH,
   WAGON_COUNT,
   WAGON_RING_RADIUS,
+  dockInset,
   fitDistance,
   panelInset,
   stationFor,
@@ -32,6 +34,7 @@ const ctx = (over: Partial<StationContext> = {}): StationContext => ({
   stopCount: 7,
   projectIndex: -1,
   inset: NO_INSET,
+  dock: 0,
   ...over,
 });
 const wagons = Array.from({ length: WAGON_COUNT }, (_, i) => i);
@@ -287,6 +290,7 @@ describe('camp props and the cameras', () => {
         route,
         ctx({
           aspect: w / h,
+          dock: dockInset(h),
           inset: inset ? panelInset(w, h) : NO_INSET,
           stopIndex,
           projectIndex,
@@ -333,7 +337,7 @@ describe('camp props and the cameras', () => {
   it('shows the whole figure in the home view on every screen, and the cactus and signpost on a wide one', () => {
     for (const [w, h] of SIZES) {
       const aspect = w / h;
-      const home = stationFor({ space: 'home' }, ctx({ aspect }));
+      const home = stationFor({ space: 'home' }, ctx({ aspect, dock: dockInset(h) }));
       for (const prop of PROPS) {
         if (prop.wideOnly && aspect < 1.2) continue;
         const half = Math.tan((FOV_DEG * Math.PI) / 360);
@@ -345,6 +349,31 @@ describe('camp props and the cameras', () => {
           expect(Math.abs(sy), where).toBeLessThan(half * 0.92);
         }
       }
+    }
+  });
+
+  it('keeps the campfire and the foot of the figure clear of the dock in the home view', () => {
+    const half = Math.tan((FOV_DEG * Math.PI) / 360);
+    // The stone ring (0.75 m, with the stones' own size) and where the figure stands.
+    const onTheGround: Vec3[] = [
+      [0, 0, 0.95],
+      [-0.95, 0, 0],
+      [0.95, 0, 0],
+      [CAMP.figure[0], 0, CAMP.figure[2]],
+    ];
+    for (const [w, h] of SIZES) {
+      const dock = dockInset(h);
+      const home = stationFor({ space: 'home' }, ctx({ aspect: w / h, dock }));
+      // The top of the dock, as a tangent: −half is the bottom edge of the window.
+      const dockTop = -half * (1 - 2 * dock);
+      for (const p of onTheGround) {
+        const [, sy] = onScreen(home.position, home.target, p);
+        // At least a twentieth of the window's height above the dock.
+        expect(sy, `${p} at ${w}×${h}`).toBeGreaterThan(dockTop + half * 0.1);
+      }
+      // The flames and the first embers stay in view above it.
+      const [, top] = onScreen(home.position, home.target, [0, 2.2, 0]);
+      expect(top, `above the fire at ${w}×${h}`).toBeLessThan(half * 0.92);
     }
   });
 
@@ -434,5 +463,14 @@ describe('lights', () => {
     // Near enough to where the sun set to belong to it, far enough to light a side wall.
     expect(Math.abs(LIGHTS.glowBearingDeg)).toBeGreaterThanOrEqual(15);
     expect(Math.abs(LIGHTS.glowBearingDeg)).toBeLessThanOrEqual(45);
+  });
+});
+
+describe('dockInset', () => {
+  it("is the dock's height as a share of the window, within a limit", () => {
+    expect(dockInset(720)).toBeCloseTo(DOCK.clearPx / 720, 10);
+    expect(dockInset(1080)).toBeLessThan(dockInset(720));
+    expect(dockInset(100)).toBe(DOCK.maxFraction);
+    expect(dockInset(0)).toBe(DOCK.maxFraction);
   });
 });

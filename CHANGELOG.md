@@ -25,3 +25,4 @@
 - Mesas on the horizon: three bands of flat-topped silhouettes that pale with distance, with a gap behind the town for the sun's glow, and haze that fades the far ground into the dusk.
 - Lighting: a flickering fire that lights the camp, a low afterglow that gives the buildings form, and a dim violet light from the sky. No tone mapping, so lit colours match the palette.
 - The campfire: stones, crossed logs, three flames that move with the light, a halo and rising embers. Clicking it goes home.
+- The home view keeps the whole campfire above the dock on every screen size.
