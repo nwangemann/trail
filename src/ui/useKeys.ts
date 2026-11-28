@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { HOME, parentRoute, spaceRoute, stepRoute, type Route, type Space } from '../core/route.ts';
-import { KNOWN } from '../state/known.ts';
+import { HOME, parentRoute, stepRoute, type Route, type Space } from '../core/route.ts';
+import { KNOWN, entryRoute } from '../state/known.ts';
 import { currentRoute, go } from '../state/route.ts';
 
 const NUMBER_KEYS: Record<string, Space> = { 1: 'home', 2: 'career', 3: 'projects', 4: 'contact' };
@@ -28,7 +28,7 @@ function inScroller(el: Element | null): boolean {
 /** The route a key press asks for, or `null` when the key is not a control. */
 function routeForKey(event: KeyboardEvent, route: Route): Route | null {
   const space = NUMBER_KEYS[event.key];
-  if (space) return spaceRoute(space);
+  if (space) return entryRoute(space);
   const arrow = event.key === 'ArrowRight' || event.key === 'ArrowLeft';
   if (arrow && inScroller(event.target as Element | null)) return null;
   switch (event.key.toLowerCase()) {

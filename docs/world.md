@@ -6,12 +6,12 @@ This is the design of the scene: what is where, what each thing means, how a vis
 
 Dusk in the desert. A campfire burns at the centre; behind it the sun has just set over a small frontier town. The resume is laid out as places:
 
-| Space    | Place                             | What it holds                         | Link                                    |
-| -------- | --------------------------------- | ------------------------------------- | --------------------------------------- |
-| Home     | The campfire and the signpost     | Name, title, summary, headline facts  | `#/`                                    |
-| Career   | Main street, across the horizon   | Seven stops, oldest on the left       | `#/career`, `#/career/<stop id>`        |
-| Projects | Six wagons circled round the fire | The six repositories pinned on GitHub | `#/projects`, `#/projects/<repository>` |
-| Contact  | The telegraph office              | GitHub and LinkedIn links             | `#/contact`                             |
+| Space    | Place                             | What it holds                         | Link                                                |
+| -------- | --------------------------------- | ------------------------------------- | --------------------------------------------------- |
+| Home     | The campfire and the signpost     | Name, title, summary, headline facts  | `#/`                                                |
+| Career   | Main street, across the horizon   | Seven stops, the current role first   | `#/career/<stop id>`, `#/career` (the whole street) |
+| Projects | Six wagons circled round the fire | The six repositories pinned on GitHub | `#/projects`, `#/projects/<repository>`             |
+| Contact  | The telegraph office              | GitHub and LinkedIn links             | `#/contact`                                         |
 
 ## Map
 
@@ -73,9 +73,9 @@ Every control changes the route; the camera and the panels follow the route.
 
 | Input                                 | Effect                                                                                                             |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Dock: Home, Career, Projects, Contact | Opens that space. Always on screen; real links, so they work without the scene                                     |
-| `1` `2` `3` `4`                       | Home, Career, Projects, Contact                                                                                    |
-| `→` / `←` (also `D` / `A`)            | Next / previous stop or project (`stepRoute`)                                                                      |
+| Dock: Home, Career, Projects, Contact | Opens that space; Career opens at the current role. Always on screen; real links, so they work without the scene   |
+| `1` `2` `3` `4`                       | Home, Career (the current role), Projects, Contact                                                                 |
+| `→` / `←` (also `D` / `A`)            | Next / previous stop or project (`stepRoute`). In career, next is the role before this one                         |
 | Scroll wheel, trackpad, swipe         | The same as the arrows, one step per gesture; swipe left or up for the next                                        |
 | `Esc`                                 | Up one level: item → its space → home (`parentRoute`)                                                              |
 | `H`                                   | Home                                                                                                               |
@@ -84,7 +84,17 @@ Every control changes the route; the camera and the panels follow the route.
 | Drag                                  | Look around a little                                                                                               |
 | Browser Back                          | The previous place                                                                                                 |
 
-Career stops at both ends of the street. Projects wrap round the circle.
+Projects wrap round the circle. Career is a line with two ends.
+
+### The order of the career visit
+
+The street is built in the order things happened: the oldest stop on the left, the current role on the right, each building a little grander than the last. The visit runs the other way. Career opens at the current role, because that is the one a reader most wants to see, and every step onward (Next, `→`, a scroll, a swipe) goes to the role before it, back to the schoolhouse at the far left. The panel counts in the same order: the current role is "Stop 1 of 7".
+
+- The dock, the `2` key and the signpost's arm all open the current role (`entryRoute` in `state/known.ts`).
+- Close, or `Esc`, goes up one level to the whole street (`#/career`), with its legend, which lists the current role first. From there, stepping onward opens the current role again, and stepping back opens the oldest stop.
+- Going back in time, the camera travels left along the street and the figure walks back with it, losing what he had gained at the stops he passes; the windows of the buildings he has not yet reached, to his right, go dark. Going forward again, he gains it all back.
+- Previous is greyed at the current role and Next at the oldest stop.
+- Only the order of the visit is turned round (`VISIT_ORDER` in `state/known.ts`). The content (`CAREER`) and the layout still count the stops oldest first.
 
 ## Interface over the scene
 
@@ -93,7 +103,7 @@ DOM elements, so they are sharp, selectable and readable by a screen reader:
 - **Dock:** four links, bottom centre. The current space is marked with `aria-current="page"`.
 - **Title block (home only):** name, title, summary and the facts from `PROFILE`, on a soft dark backdrop opaque enough for the text to pass WCAG AA over anything in the scene. It keeps clear of the campfire: top left on a wide window; on a portrait phone the heading sits over the sky and the facts over the ground between the fire and the dock; on a short window (a phone on its side) the summary is left out.
 - **Panel:** an `<aside>` for the current stop or project. A stop shows role, organisation, dates, the growth sentence, highlights, milestones and skills. A project shows title, description, tags, and "Repository" and "Live page" links. It has Previous, Next and Close buttons.
-- **Career legend (career overview only):** the seven stops in street order, each a link with its years, role and organisation, in a strip above the dock. On a short window (a phone on its side) it keeps to the years and one line of the role, so the street shows above it.
+- **Career legend (career overview only):** the seven stops, the current role first, each a link with its years, role and organisation, in a strip above the dock. On a short window (a phone on its side) it keeps to the years and one line of the role, so the street shows above it.
 - **Projects list (projects overview only):** one link per wagon, in the order of the circle, in a strip above the dock.
 - **Contact card (contact only):** name, title and the links from `PROFILE.links`.
 - **Keys:** a button at the top right (not shown on a touch-only screen) and the `?` key open the list of keys.
@@ -132,7 +142,7 @@ A name board on each wagon carries the project title (canvas texture). The wagon
 
 ### Career: main street
 
-Seven stops, 6 m apart, oldest on the left. Each has a structure, a name board, and one or more mileposts for its milestones. The three Extra Space Storage stops are three buildings side by side that share one style and gain a storey each time, so the growth reads at a glance.
+Seven stops, 6 m apart, oldest on the left; they are visited from the right, the current role first (see "The order of the career visit"). Each has a structure, a name board, and one or more mileposts for its milestones. The three Extra Space Storage stops are three buildings side by side that share one style and gain a storey each time, so the growth reads at a glance.
 
 | Stop id                | Structure                     | The figure at this stop                                                                                                         |
 | ---------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -146,7 +156,7 @@ Seven stops, 6 m apart, oldest on the left. Each has a structure, a name board, 
 
 - **The figure:** the small figure from solar and elemental, with accessories added per stage (`CareerStop.stage`, 0 to 6). Accessories only ever accumulate, and its height grows from 0.85 to 1.0 of full size across the stages. There are two of him:
   - **By the fire** (`CAMP.figure`): as he is today, in the full kit of the last stage, standing and warming his hands. He is there in the home, projects and contact spaces and fades out in the career space.
-  - **On the street:** the journey. He fades in when the career space opens, at the stage of the current stop, and walks along `STREET.walkZ` between stops while the camera travels with him. At the career overview he stands at the latest stop.
+  - **On the street:** the journey. He fades in when the career space opens, at the stage of the current stop, and walks along `STREET.walkZ` between stops while the camera travels with him. At the career overview he stands at the latest stop, which is also where the career space opens.
 - **Mileposts:** short posts in front of each structure, one per entry in `CareerStop.milestones`, with the label on a small board. They stand to either side of where the figure stops, never in front of him, in the order of the milestones (`milepostPosition` in `layout.ts`). They light up when their stop is current: brighter boards, full lettering and a small lantern on each.
 - **Team lanterns:** eight small lanterns on thin posts behind the figure at the last stop, one for each engineer on the team, lit once the last stop has been reached.
 - **Windows:** lit windows on a structure show that its stop has been reached; structures to the right of the current stop are dark. At the overview, and from anywhere outside the career space, all are lit.

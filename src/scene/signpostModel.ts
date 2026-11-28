@@ -1,6 +1,7 @@
 import { SPACE_LABELS } from '../core/describe.ts';
 import { signpostYaw, type SignpostArm } from '../core/layout.ts';
-import { spaceRoute, type Route } from '../core/route.ts';
+import type { Route } from '../core/route.ts';
+import { entryRoute } from '../state/known.ts';
 import { box, merge, type Part } from './build.ts';
 
 // The signpost, in metres: a post with three arms, each pointing at its place.
@@ -31,7 +32,7 @@ export const ARMS: readonly Arm[] = (
   return {
     key,
     label: SPACE_LABELS[key],
-    to: spaceRoute(key),
+    to: entryRoute(key),
     y,
     yaw,
     centre: [Math.cos(yaw) * ARM.reach, y, -Math.sin(yaw) * ARM.reach],

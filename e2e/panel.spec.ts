@@ -10,12 +10,14 @@ test('a career stop opens its panel, and Next and Previous step along the street
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText(
     'React Native Associate Developer',
   );
-  await expect(panel).toContainText('Stop 3 of 7');
+  // Stops are counted from the current role: this is the fifth back.
+  await expect(panel).toContainText('Stop 5 of 7');
   await expect(panel).toContainText('Hovrtek');
 
+  // Next is the role before this one.
   await panel.getByRole('link', { name: 'Next' }).click();
-  await expect(page).toHaveURL(/#\/career\/busyhuman$/);
-  await expect(panel).toContainText('Stop 4 of 7');
+  await expect(page).toHaveURL(/#\/career\/promineo$/);
+  await expect(panel).toContainText('Stop 6 of 7');
   await panel.getByRole('link', { name: 'Previous' }).click();
   await expect(page).toHaveURL(/#\/career\/hovrtek$/);
 
@@ -28,13 +30,32 @@ test('a career stop opens its panel, and Next and Previous step along the street
   ).toBeFocused();
 });
 
-test('the street ends: no Previous at the first stop, no Next at the last', async ({ page }) => {
-  await page.goto('/#/career/origins');
+test('the visit ends: no Previous at the current role, no Next at the oldest stop', async ({
+  page,
+}) => {
+  await page.goto('/#/career/extra-space-lead');
   const panel = page.getByRole('complementary', { name: 'Career stop' });
+  await expect(panel).toContainText('Stop 1 of 7');
   await expect(panel.getByRole('link', { name: 'Previous' })).toHaveCount(0);
   await expect(panel.getByRole('link', { name: 'Next' })).toBeVisible();
-  await page.goto('/#/career/extra-space-lead');
+  await page.goto('/#/career/origins');
+  await expect(panel).toContainText('Stop 7 of 7');
   await expect(panel.getByRole('link', { name: 'Next' })).toHaveCount(0);
+});
+
+test('Career in the dock opens the current role, and Close shows the whole street', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const dock = page.getByRole('navigation', { name: 'Sections' });
+  await dock.getByRole('link', { name: 'Career' }).click();
+  await expect(page).toHaveURL(/#\/career\/extra-space-lead$/);
+  const panel = page.getByRole('complementary', { name: 'Career stop' });
+  await expect(panel.getByRole('heading', { level: 2 })).toContainText('Development Lead');
+  await expect(dock.getByRole('link', { name: 'Career' })).toHaveAttribute('aria-current', 'page');
+  await panel.getByRole('link', { name: 'Close' }).click();
+  await expect(page).toHaveURL(/#\/career$/);
+  await expect(page.getByRole('navigation', { name: 'Career stops' })).toBeVisible();
 });
 
 test('opened from the keyboard, the panel takes focus and the arrows still step', async ({
@@ -49,7 +70,7 @@ test('opened from the keyboard, the panel takes focus and the arrows still step'
     .getByRole('heading', { level: 2 });
   await expect(heading).toBeFocused();
   await page.keyboard.press('ArrowRight');
-  await expect(page).toHaveURL(/#\/career\/promineo$/);
+  await expect(page).toHaveURL(/#\/career\/extra-space-engineer$/);
   await expect(heading).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/#\/career$/);
@@ -87,7 +108,9 @@ test('the career overview lists every stop, and each entry opens its stop', asyn
   await page.goto('/#/career');
   const timeline = page.getByRole('navigation', { name: 'Career stops' });
   await expect(timeline.getByRole('link')).toHaveCount(7);
-  await expect(timeline.getByRole('link').first()).toContainText('Student');
+  // The current role first, the oldest last.
+  await expect(timeline.getByRole('link').first()).toContainText('Development Lead');
+  await expect(timeline.getByRole('link').last()).toContainText('Student');
   await timeline.getByRole('link', { name: /Web Developer/ }).click();
   await expect(page).toHaveURL(/#\/career\/busyhuman$/);
   // The legend belongs to the overview only.
@@ -152,7 +175,7 @@ test('About opens a dialog that holds the keyboard, and Escape closes it without
   page,
 }) => {
   await page.goto('/#/career/hovrtek');
-  await expect(page.getByRole('status')).toHaveText(/stop 3 of 7$/);
+  await expect(page.getByRole('status')).toHaveText(/stop 5 of 7$/);
   const about = page.getByRole('button', { name: 'About' });
   await about.click();
   const dialog = page.getByRole('dialog', { name: 'About this site' });
@@ -175,7 +198,7 @@ test('? opens the key list, and Escape closes it without moving', async ({ page 
   await page.keyboard.press('?');
   const keys = page.getByRole('dialog', { name: 'Keys' });
   await expect(keys).toBeVisible();
-  await expect(keys).toContainText('Next stop or project');
+  await expect(keys).toContainText('the role before this one');
   await page.keyboard.press('Escape');
   await expect(keys).toBeHidden();
   await expect(page).toHaveURL(/#\/projects$/);

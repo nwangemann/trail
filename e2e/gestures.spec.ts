@@ -20,18 +20,18 @@ const FLICK = `(() => {
 })()`;
 
 test('one trackpad flick over the scene moves exactly one stop', async ({ page }) => {
-  await page.goto('/#/career/origins');
+  await page.goto('/#/career/extra-space-lead');
   await expect(page.locator('canvas')).toBeVisible();
   const box = (await page.locator('canvas').boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
   await page.evaluate(FLICK);
-  await expect(page).toHaveURL(/#\/career\/promineo$/);
+  await expect(page).toHaveURL(/#\/career\/extra-space-engineer$/);
   await page.waitForTimeout(500);
-  await expect(page).toHaveURL(/#\/career\/promineo$/);
+  await expect(page).toHaveURL(/#\/career\/extra-space-engineer$/);
 
   // After a pause, a flick the other way steps back.
   await page.mouse.wheel(0, -120);
-  await expect(page).toHaveURL(/#\/career\/origins$/);
+  await expect(page).toHaveURL(/#\/career\/extra-space-lead$/);
 });
 
 test('the wheel does nothing over the dock, or at home', async ({ page }) => {

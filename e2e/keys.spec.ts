@@ -6,9 +6,10 @@ test('the keys move through the sections and back home', async ({ page }) => {
   await expect(status).toHaveText(/^Home/);
 
   const steps: [string, RegExp, RegExp][] = [
-    ['2', /#\/career$/, /^Career: all 7 stops/],
-    ['ArrowRight', /#\/career\/origins$/, /stop 1 of 7$/],
-    ['ArrowRight', /#\/career\/promineo$/, /stop 2 of 7$/],
+    // Career opens at the current role; onward from there is back in time.
+    ['2', /#\/career\/extra-space-lead$/, /stop 1 of 7$/],
+    ['ArrowRight', /#\/career\/extra-space-engineer$/, /stop 2 of 7$/],
+    ['ArrowLeft', /#\/career\/extra-space-lead$/, /stop 1 of 7$/],
     ['Escape', /#\/career$/, /^Career: all 7 stops/],
     ['Escape', /#\/$/, /^Home/],
   ];

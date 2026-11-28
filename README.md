@@ -7,7 +7,7 @@ An interactive 3D resume for the browser. A campfire at dusk in the desert: the 
 ## What is in it
 
 - **Home:** the campfire, with name, title and summary, a signpost to the three sections, and a cactus that waves when you arrive.
-- **Career:** seven stops along main street, oldest on the left. A figure walks from stop to stop and gains something at each: a book, a hat, a satchel, a vest, boots, a horse, a lantern. The buildings grow with the roles, and each stop has mileposts for its milestones and a panel with the details.
+- **Career:** seven stops along main street. It opens at the current role, and each step onward goes back in time. A figure walks from stop to stop; over the years he gains a book, a hat, a satchel, a vest, boots, a horse and a lantern, so walking back he sheds them. The buildings grow with the roles, and each stop has mileposts for its milestones and a panel with the details.
 - **Projects:** the six repositories pinned on GitHub, one per wagon, each with a small moving model and a panel with its links.
 - **Contact:** the telegraph office, with links to GitHub and LinkedIn.
 

@@ -36,14 +36,21 @@ test('every route is reachable with the keys alone', async ({ page }) => {
     await expect(page).toHaveURL(address);
   };
 
-  await press('2', /#\/career$/);
-  for (const [i, stop] of CAREER.entries()) {
+  // Career opens at the current role, and each step onward is the role before.
+  const visit = CAREER.toReversed();
+  await press('2', new RegExp(`#/career/${visit[0]!.id}$`));
+  await expect(status).toHaveText(new RegExp(`stop 1 of ${visit.length}$`));
+  for (const [i, stop] of visit.entries()) {
+    if (i === 0) continue;
     await press('ArrowRight', new RegExp(`#/career/${stop.id}$`));
-    await expect(status).toHaveText(new RegExp(`stop ${i + 1} of ${CAREER.length}$`));
+    await expect(status).toHaveText(new RegExp(`stop ${i + 1} of ${visit.length}$`));
   }
-  // The street ends: another step stays on the last stop.
-  await press('ArrowRight', new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
-  await press('ArrowLeft', new RegExp(`#/career/${CAREER.at(-2)!.id}$`));
+  // The visit ends at the oldest stop: another step stays there.
+  await press('ArrowRight', new RegExp(`#/career/${visit.at(-1)!.id}$`));
+  await press('ArrowLeft', new RegExp(`#/career/${visit.at(-2)!.id}$`));
+  await press('Escape', /#\/career$/);
+  // From the overview, onward opens the current role again.
+  await press('ArrowRight', new RegExp(`#/career/${visit[0]!.id}$`));
   await press('Escape', /#\/career$/);
 
   await press('3', /#\/projects$/);
@@ -122,6 +129,9 @@ test('Enter on a focused link moves the scene: the whole tour needs no pointer',
   const dock = page.getByRole('navigation', { name: 'Sections' });
   await dock.getByRole('link', { name: 'Career' }).focus();
   await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
+  // Up one level to the whole street, then into a stop from its legend.
+  await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/#\/career$/);
   await page.getByRole('navigation', { name: 'Career stops' }).getByRole('link').nth(3).focus();
   await page.keyboard.press('Enter');
@@ -140,7 +150,7 @@ test('under reduced motion the camera cuts and the scene holds still', async ({ 
   const canvas = page.locator('canvas');
   await page.keyboard.press('2');
   await page.keyboard.press('ArrowRight');
-  await expect(page).toHaveURL(/#\/career\/origins$/);
+  await expect(page).toHaveURL(/#\/career\/extra-space-engineer$/);
   // A travelling camera would still be on its way at the first of these.
   await page.waitForTimeout(250);
   const early = await canvas.screenshot();

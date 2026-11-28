@@ -1,8 +1,8 @@
 /** The keyboard controls, as the key list shows them (docs/world.md, "Controls"). */
 export const KEY_LIST: readonly { keys: readonly string[]; does: string }[] = [
-  { keys: ['1', '2', '3', '4'], does: 'Home, Career, Projects, Contact' },
-  { keys: ['→', 'D'], does: 'Next stop or project' },
-  { keys: ['←', 'A'], does: 'Previous stop or project' },
+  { keys: ['1', '2', '3', '4'], does: 'Home, Career (the current role), Projects, Contact' },
+  { keys: ['→', 'D'], does: 'Next: the role before this one, or the next project' },
+  { keys: ['←', 'A'], does: 'Previous: the role after this one, or the previous project' },
   { keys: ['Esc'], does: 'Up one level: an item, then its section, then home' },
   { keys: ['H'], does: 'Home' },
   { keys: ['Tab'], does: 'Move between the links and buttons' },

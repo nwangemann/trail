@@ -70,7 +70,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 ## State modules
 
 - `route.ts`: mirrors the address. `currentRoute`, `subscribeRoute` and `go`, which sets the hash and so adds a history entry.
-- `known.ts`: the stops and projects that exist (`KNOWN`), with `stopIndex` and `projectIndex`.
+- `known.ts`: the stops and projects that exist (`KNOWN`). Career stops are listed in the order of the visit, the current role first (`VISIT_ORDER`), which is what stepping, the status line, the panel's count and the legend follow; `stopIndex` still gives a stop's place on the street, oldest first, for the layout. `entryRoute` is where a section opens: Career at the current role.
 - `motion.ts`: the reduced-motion setting.
 - `hover.ts`: which dock item the pointer or keyboard focus is on, read by the cactus each frame.
 - `input.ts`: whether the last input was the keyboard, so a panel opened from it takes focus.

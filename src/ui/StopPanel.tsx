@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { CAREER, formatRange } from '../content/resume.ts';
 import { parentRoute, sameRoute, stepRoute } from '../core/route.ts';
-import { KNOWN, stopIndex } from '../state/known.ts';
+import { KNOWN, stopIndex, visitNumber } from '../state/known.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { Panel } from './Panel.tsx';
 
@@ -15,14 +15,15 @@ export function StopPanel() {
   const index = route.space === 'career' ? stopIndex(route.stop) : -1;
   const stop = CAREER[index];
   if (!stop) return null;
-  // Career is a line: at either end the step leads nowhere new.
+  // Career is a line, visited from the current role back in time: Next is the role before
+  // this one. At either end the step leads nowhere new.
   const previous = stepRoute(route, -1, KNOWN);
   const next = stepRoute(route, 1, KNOWN);
   return (
     <Panel
       label="Career stop"
       itemKey={stop.id}
-      count={`Stop ${index + 1} of ${CAREER.length}`}
+      count={`Stop ${visitNumber(stop.id)} of ${CAREER.length}`}
       title={stop.role}
       previous={sameRoute(previous, route) ? null : previous}
       next={sameRoute(next, route) ? null : next}
