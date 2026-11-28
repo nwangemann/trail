@@ -8,6 +8,8 @@
   --accent: #ffb25e;
   /* SCRIM_ALPHA in palette.ts: the panel colour behind text laid straight over the scene. */
   --scrim: color-mix(in srgb, var(--panel) 80%, transparent);
+  /* DOCK.clearPx in layout.ts: the strip at the foot of the window that belongs to the dock. */
+  --dock-clear: calc(72px + env(safe-area-inset-bottom));
   font-family: system-ui, sans-serif;
   line-height: 1.5;
   background: var(--panel);
@@ -342,6 +344,147 @@ a {
     bottom: calc(5.25rem + env(safe-area-inset-bottom));
     margin: 0;
   }
+}
+
+/*
+ * The panel for one stop or project. Its width (side) or height (sheet) is set inline from
+ * `panelInset` in layout.ts, so it covers exactly the part of the window the camera left free.
+ */
+.panel {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--panel-edge);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+}
+
+.panel-side {
+  top: calc(3.5rem + env(safe-area-inset-top));
+  right: 0;
+  bottom: var(--dock-clear);
+  border-right: 0;
+  border-radius: 0.75rem 0 0 0.75rem;
+}
+
+.panel-sheet {
+  left: 0;
+  right: 0;
+  bottom: var(--dock-clear);
+  border-width: 1px 0;
+  border-radius: 0.75rem 0.75rem 0 0;
+}
+
+.panel-head {
+  flex: none;
+  padding: 0.75rem 1rem 0.5rem;
+  border-bottom: 1px solid var(--panel-edge);
+}
+
+.panel-count {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.panel h2 {
+  margin: 0.1rem 0 0.4rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.panel h2:focus-visible {
+  outline-offset: 4px;
+}
+
+.panel-nav {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 -0.5rem;
+}
+
+.panel-nav a,
+.panel-nav-off {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+}
+
+.panel-nav a:hover {
+  background: color-mix(in srgb, var(--panel-edge) 60%, transparent);
+}
+
+.panel-nav a:last-child {
+  margin-left: auto;
+}
+
+.panel-nav-off {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 1rem 1rem;
+  font-size: 0.9375rem;
+}
+
+.panel-body h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.panel-body p {
+  margin: 0.5rem 0;
+}
+
+.panel-body ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.panel-meta {
+  color: var(--text-muted);
+}
+
+.panel-growth {
+  font-style: italic;
+}
+
+.panel-milestones {
+  margin: 0;
+}
+
+.panel-milestones dt {
+  font-weight: 600;
+}
+
+.panel-milestones dd {
+  margin: 0 0 0.5rem;
+  color: var(--text-muted);
+}
+
+.panel-body .panel-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.panel-tags li {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 1rem;
+  font-size: 0.8125rem;
 }
 
 @media (max-width: 26rem) {

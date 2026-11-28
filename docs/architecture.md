@@ -97,9 +97,12 @@ Objects not yet built are plain boxes standing where they will be.
 - `useKeys.ts`: the keyboard controls: `1`–`4`, the arrows or `A` / `D`, `Esc` and `H`.
 - `useGestures.ts`: wheel, trackpad and swipe stepping. It counts only input that lands on the 3D view.
 - `StatusLine.tsx`: a visually hidden line that announces each move to a screen reader.
+- `Panel.tsx`: the shell of a panel: a side panel on a wide window, a sheet above the dock on a narrow one, sized from `panelInset` in `core/layout.ts` so it covers what the camera left free. Previous, Next and Close are links to routes. Opened from the keyboard it takes focus on its heading (`state/input.ts` knows the last kind of input); closing hands focus to the dock. Only its body scrolls, so the arrow keys keep stepping.
+- `StopPanel.tsx`: the panel's content for a career stop.
+- `useWindowSize.ts`: the window's size, kept current.
 - `TitleBlock.tsx`: the page's heading. At home it shows the name, title, summary and headline facts over the scene, clear of the campfire; elsewhere only the heading remains, for screen readers.
 
-Panels and the contact card come later.
+The project panel and the contact card come later.
 
 ## Testing
 
@@ -110,4 +113,5 @@ Panels and the contact card come later.
   - `e2e/keys.spec.ts`: the keyboard controls, the dock, and the links between the scene and the plain resume.
   - `e2e/gestures.spec.ts`: a trackpad flick steps once, the wheel does nothing over the dock or at home, and a drag starting on a wagon turns the view without opening it.
   - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.
+  - `e2e/panel.spec.ts`: a stop's panel: its content, Next, Previous and Close, the ends of the street, focus when opened from the keyboard, and its place on a phone and on a wide window.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.
