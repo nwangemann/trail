@@ -187,6 +187,49 @@ A small office with a porch, a signboard reading "Contact", three telegraph pole
 - If WebGL cannot start, or the graphics context is lost and does not come back, the plain resume is shown instead and nothing else breaks.
 - The frame loop stops while the tab is hidden, so a background tab uses no GPU.
 
+## Planned: the rider's path
+
+Not built yet. This section is the design for it; everything above describes the site as it is.
+
+**The idea.** Today a change of section moves only the camera: the figure by the fire stays there, and another one appears on the street. In this design there is one figure, and he goes where the visitor goes. Choosing Career, Projects, Contact or Home sends him along a fixed path through the camp to that place, on foot inside the camp and on his horse beyond it, with the camera travelling beside him. The sections then read as places in one small world, joined by the trip between them.
+
+**The paths.** A small network of straight legs, fixed in `core` and tested like the rest of the layout:
+
+```text
+   main street (he walks or rides along z = −21, as now)
+   ───●────●────●────●────●────●────●───
+                     │ junction (0, −21)
+                     │ the trail to town
+                     ● north gate (0, −8.5): the gap between W2 and W3; the horse waits here
+               ╭─────┼─────╮
+            W3 │  ring path │ W2      a ring 6 m from the fire, in front of the wagons,
+            W4 │  ☺ fire    │ W1      with a spur to a mark beside each wagon's name board
+            W5 ╰─────┬──╲───╯ W0
+                     │   ╲ east gate (7.4, 4.3): the gap between W0 and W1
+                 south gap  ╲
+              (home camera)   ● the telegraph office's porch, and the hitching post
+```
+
+- **Marks:** each route has a place where he stands. Home: by the fire, warming his hands, as now. A project: beside that wagon's name board, clear of its model. The projects overview: by the fire. A career stop: on the walk line in front of it, as now. The career overview: at the current role. Contact: at the foot of the office's porch, the horse at the hitching post.
+- **Legs:** fire to ring, round the ring to a wagon or a gate, north gate to the junction, along the street, east gate to the office. A journey is the shortest way through the network from where he is to the new mark.
+- **On foot or riding:** on foot round the camp (the ring and the spurs). Riding on the trail to town, along the street to the current role, and out to the telegraph office. He mounts at the gate where the horse waits (a short beat, about 0.4 s) and gets down where the journey ends, unless it ends at the current role, where he stays in the saddle as he does now.
+
+**The camera.** The address is still the source of truth and the camera still ends at the station of the route; nothing about the stations changes. What changes is the way there: while he is travelling the camera looks at him instead of at the far station, and its move is paced to his, so the two leave together and arrive together. The panel, the dock and the status line do not wait: they change at once, as now.
+
+**How long a move takes.** By distance, within limits: the shortest (one wagon to the next, one stop to the next) about 1.2 s, the longest (the fire to the current role, about 40 m) about 3.4 s. He is never drawn moving faster than a canter (about 12 m/s riding, 6 m/s on foot). Where a trip would need more than that, the middle is left out: he sets off, fades, and is seen again arriving on the last few metres.
+
+**Interruptions and far jumps.** A new choice in the middle of a journey re-plans from where he is on the path; he turns and goes, and nothing is queued. A page opened on a link starts with him already at that place. A jump across the whole world in one step (the oldest stop to the telegraph office) uses the rule above: leave, fade, arrive.
+
+**Reduced motion.** No journeys: he is at the new mark at once and the camera cuts, as now.
+
+**Phones.** The same paths and timings. A portrait window cannot hold a long ride in view, so the camera keeps him in the free part of the window as he leaves and as he arrives, and looks ahead in between.
+
+**The career order.** Career opens at the current role, so the first journey most visitors see is the long one: up from the fire, into the saddle at the north gate, down the trail and along the street to the tallest building. He arrives there as he is today, which is how the street figure already stands at that stop. Stepping back in time is on foot from the sixth stop on, as now, and the horse waits where he left it.
+
+**One figure, not two.** This replaces the two figures described under "Career: main street". The one case that needs care is leaving the street from an early stop, where he is a younger man with no horse: there the younger figure fades at his stop and today's rider comes in from the junction. Whether to keep that cut, or to have him change on the way, is an open question.
+
+**Cost.** One figure fewer (about twelve draw calls), no new geometry. The budgets stay as they are and gain three checks: frame work during a journey, reduced motion cutting it, and navigation never waiting for it.
+
 ## Known limits
 
 - On a phone held sideways (about 812 × 375), the camera at two career stops stands over the wagons nearest the street, and the edge of a wagon's cover shows at the lower left of the view.
