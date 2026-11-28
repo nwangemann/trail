@@ -9,6 +9,7 @@ import {
   setSceneDrawn,
   subscribeVisibility,
 } from '../state/visibility.ts';
+import { Ambient } from './Ambient.tsx';
 import { Cactus } from './Cactus.tsx';
 import { CameraRig } from './CameraRig.tsx';
 import { CampFigure } from './CampFigure.tsx';
@@ -74,6 +75,7 @@ export default function Scene() {
         <Telegraph />
         <Signpost />
         <Cactus />
+        <Ambient />
         <Walker />
         <CampFigure />
         <HitchedHorse />

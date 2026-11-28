@@ -53,6 +53,7 @@
 
 ### Camp
 
+- Ambient life: dust motes in the firelight, a wisp of smoke over the fire and a rare shooting star, in three draw calls.
 - An arrival: opening the page at home, the camera settles in from behind and above the camp.
 - The cactus guide: a saguaro with a face and a neckerchief that sways, waves when you arrive home, and turns toward whichever section you point at in the dock.
 
