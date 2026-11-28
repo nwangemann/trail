@@ -39,7 +39,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `content/types.ts`: the shapes: `Profile`, `CareerStop`, `Milestone`, `SkillGroup`, `PinnedRepo`, `Project`.
 - `content/resume.ts`: `PROFILE`, `CAREER` (seven stops, oldest first) and `SKILLS`, plus `formatMonth` and `formatRange`.
 - `content/pinned.json`: the pinned repositories, written by `npm run pinned`.
-- `content/projects.ts`: `PROJECTS`: the pinned list joined with a display title, tags and which model each wagon carries. An unknown repository gets the generic model.
+- `content/projects.ts`: `PROJECTS`: the pinned list joined with a display title, tags, which model each wagon carries, and up to three screenshots from the project's README (path, size and description). An unknown repository gets the generic model.
 
 ## Core modules
 
@@ -117,7 +117,8 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `StatusLine.tsx`: a visually hidden line that announces each move to a screen reader.
 - `Panel.tsx`: the shell of a panel: a side panel on a wide window, a sheet above the dock on a narrow one, sized from `panelInset` in `core/layout.ts` so it covers what the camera left free. Previous, Next and Close are links to routes. Opened from the keyboard it takes focus on its heading (`state/input.ts` knows the last kind of input); closing hands focus to the dock. Only its body scrolls, so the arrow keys keep stepping.
 - `StopPanel.tsx`: the panel's content for a career stop.
-- `ProjectPanel.tsx`: the panel's content for a project: title, description, tags, and links to the repository and the live page.
+- `ProjectPanel.tsx`: the panel's content for a project: title, description, screenshots, tags, and links to the repository and the live page.
+- `Screenshots.tsx`: a project's screenshots as a strip that scrolls sideways; each is a link to the full picture. The files are in `public/screenshots/` and load only while a panel that shows them is open (ADR 6).
 - `AboutPanel.tsx`: the About button, top right, and the dialog it opens for other engineers: the stack, how the scene is made, what the page does not do (`about.ts` holds the text). A native modal dialog: it holds focus and the keyboard, and Escape closes it.
 - `KeyHelp.tsx`: the Keys button and the key list it opens, which `?` opens too (`keys.ts` holds the list). `Hint.tsx`: one line above the dock on a first visit at home, gone at the first move.
 - `ContactCard.tsx`: the contact card at `#/contact`: name, title, and the GitHub and LinkedIn links, in the same panel shell with only Close.
@@ -131,6 +132,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `npm run perf` measures load times, frame work and draw calls on the GPU (`e2e/perf/perf.spec.ts`, `playwright.perf.config.ts`); `docs/performance.md` has the results.
 - `npm run size:check` builds the app and holds the gzipped JavaScript under its ceilings (`scripts/size-check.mjs`, copied from solar); it also prints where the bytes go, by package.
 - Unit tests (`*.test.ts` next to the code) cover `src/core` and `src/content`. The content tests check the data itself: ids are link-safe and unique, stops are in date order, no stop steps backward.
+- `scripts/screenshots.test.ts` checks that every screenshot the content lists is on disk, at the size the content says, and under its weight limit.
 - `scripts/three-catalogue.test.ts` checks that every three.js class the scene uses is in the list the production build keeps.
 - Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in headless Chromium:
   - `e2e/smoke.spec.ts`: the plain resume and its sections load, the scene starts without errors, and a link in another spelling is rewritten to its canonical form.
@@ -143,4 +145,5 @@ Every object is built in code from simple shapes; nothing is downloaded.
   - `e2e/phone.spec.ts`: at 375 × 812 with touch: nothing overlaps, targets are at least 44 px, panels are sheets above the dock, legends scroll inside themselves, and a swipe steps along the street.
   - `e2e/fallback.spec.ts`: without WebGL the plain resume stays, with no dock, panel or link back to the scene.
   - `e2e/print.spec.ts`: print gives the resume in black on white with link addresses and no controls, from the plain page and from the scene; the print button asks the browser to print.
+  - `e2e/screenshots.spec.ts`: no screenshot is requested outside a project's panel; a panel shows its project's screenshots, loaded, sized and described; the strip works from the keyboard and on a phone.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.

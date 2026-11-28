@@ -53,10 +53,25 @@ The adaptive resolution stayed at the device's full pixel ratio throughout.
 
 | What                                        | Gzipped | Ceiling | Budget |
 | ------------------------------------------- | ------- | ------- | ------ |
-| JavaScript before the resume is interactive | 73 kB   | 75 kB   | 80 kB  |
-| All JavaScript, with the scene              | 287 kB  | 290 kB  | 320 kB |
+| JavaScript before the resume is interactive | 74 kB   | 75 kB   | 80 kB  |
+| All JavaScript, with the scene              | 289 kB  | 290 kB  | 320 kB |
 
-three.js is 133 kB of it, React Three Fiber 51 kB, React 67 kB and the app 33 kB. `index.html` is 9 kB with the resume in it, and the stylesheet 11 kB. Nothing else is downloaded: no models, textures or fonts.
+three.js is 133 kB of it, React Three Fiber 51 kB, React 67 kB and the app 35 kB. `index.html` is 9 kB with the resume in it, and the stylesheet 11 kB. Nothing else is downloaded: no models, textures or fonts.
+
+### Project screenshots
+
+Not part of the JavaScript, and not loaded until a project's panel is open (ADR 6). JPEG, at most 1280 px wide and 1000 px tall.
+
+| Project    | Pictures | Weight |
+| ---------- | -------- | ------ |
+| raindrop   | 3        | 408 kB |
+| solar      | 3        | 246 kB |
+| stellar    | 3        | 159 kB |
+| bubble-box | 3        | 168 kB |
+| fore       | 3        | 320 kB |
+| elemental  | none     | 0      |
+
+All together 1.3 MB; a visitor loads only the open project's, and each picture only when it is near the visible part of the strip. The largest single file is 185 kB.
 
 ## What keeps it cheap
 

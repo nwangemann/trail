@@ -12,12 +12,13 @@
 
 ## Budgets
 
-`npm run size:check` (part of `npm run check`) builds the app and fails when the gzipped JavaScript passes a ceiling set just above today's size: 75 kB for what the page needs before the resume is interactive, 290 kB in all. Measured on 2026-11-28: 73 kB and 287 kB (three.js 133, React Three Fiber 51, React 67, the app 33). The resume itself needs no JavaScript to show: it is in the HTML (ADR 5).
+`npm run size:check` (part of `npm run check`) builds the app and fails when the gzipped JavaScript passes a ceiling set just above today's size: 75 kB for what the page needs before the resume is interactive, 290 kB in all. Measured on 2026-11-28: 74 kB and 289 kB (three.js 133, React Three Fiber 51, React 67, the app 35). The resume itself needs no JavaScript to show: it is in the HTML (ADR 5).
 
 | What                                                         | Budget                                         |
 | ------------------------------------------------------------ | ---------------------------------------------- |
 | JavaScript needed before the resume is interactive (gzipped) | 80 kB                                          |
 | All JavaScript, including the lazily loaded scene (gzipped)  | 320 kB                                         |
+| Project screenshots loaded before a project's panel is open  | none                                           |
 | Models, textures and fonts downloaded at start-up            | none                                           |
 | Plain resume painted, fast connection                        | 1 s                                            |
 | Scene's first frame, fast connection                         | 2 s                                            |

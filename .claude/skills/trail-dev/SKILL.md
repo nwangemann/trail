@@ -17,6 +17,7 @@ Node 24+ must be on PATH. If `node` is not found, add your Node install's `bin` 
 - `npm run test:e2e`: builds, serves on port 4177 and runs the Playwright smoke test.
 - `npx prettier --write <files>`: fixes formatting failures.
 - `GITHUB_TOKEN=$(gh auth token) npm run pinned`: refreshes `src/content/pinned.json`. Only when asked.
+- `npm run screenshots`: copies the project screenshots from the sibling repositories into `public/screenshots/` (macOS `sips`; ADR 6). Only when asked; then copy the sizes it prints into `src/content/projects.ts`.
 
 ## Preview pane
 

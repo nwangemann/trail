@@ -9,14 +9,14 @@ export const ABOUT = {
   stack: ['Vite', 'React 19', 'TypeScript', 'three.js', 'React Three Fiber'],
   points: [
     'Everything in the scene is built in code from simple shapes: no model, texture or font is downloaded.',
-    'The page makes no requests after it loads, and has no trackers or analytics.',
+    "The page has no trackers or analytics and calls no other service. After it loads it asks only for a project's screenshots, from this site, when that project's panel is open.",
     'The address is the source of truth for navigation, so every place has a link and Back works.',
     'Without WebGL, and under reduced motion, the content and the controls stay the same.',
   ],
   /** Measured sizes and frame cost, as label and value; filled in from `docs/performance.md`. */
   measured: [
-    { label: 'JavaScript before the resume is interactive', value: '73 kB gzipped' },
-    { label: 'All JavaScript, with the scene', value: '287 kB gzipped' },
+    { label: 'JavaScript before the resume is interactive', value: '74 kB gzipped' },
+    { label: 'All JavaScript, with the scene', value: '289 kB gzipped' },
     { label: 'Draw calls, busiest moment', value: '119' },
     { label: 'Frame work, 95th percentile, on a recent laptop', value: 'under 4 ms' },
   ] as readonly { label: string; value: string }[],

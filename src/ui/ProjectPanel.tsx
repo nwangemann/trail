@@ -4,10 +4,11 @@ import { parentRoute, stepRoute } from '../core/route.ts';
 import { KNOWN, projectIndex } from '../state/known.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { Panel } from './Panel.tsx';
+import { Screenshots } from './Screenshots.tsx';
 
 /**
- * The panel for the current project: title, description, tags, and links to the repository
- * and, when there is one, the live page. All from `PROJECTS`. Projects are a circle, so
+ * The panel for the current project: title, description, screenshots where its README has
+ * them, tags, and links to the repository and, when there is one, the live page. All from `PROJECTS`. Projects are a circle, so
  * Previous and Next always lead somewhere.
  */
 export function ProjectPanel() {
@@ -26,6 +27,7 @@ export function ProjectPanel() {
       close={parentRoute(route)}
     >
       <p>{project.description}</p>
+      <Screenshots title={project.title} shots={project.screenshots} />
       <ul className="panel-tags">
         {project.tags.map((tag) => (
           <li key={tag}>{tag}</li>

@@ -90,3 +90,7 @@
 ### Docs
 
 - README with screenshots; the world, architecture, performance and standards documents brought up to the finished scene.
+
+### Project screenshots
+
+- A project's panel shows up to three screenshots from the project's own README, in a strip that scrolls sideways; each opens at full size. They are copied in from the projects' repositories (`npm run screenshots`), listed with their descriptions in the content, and loaded only while that panel is open (ADR 6). elemental has none yet.
