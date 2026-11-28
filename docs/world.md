@@ -252,7 +252,7 @@ Off the street he is today's rider, in the full kit of the last stage. On the st
 
 ## About this site
 
-A small "About" button at the top right, beside the plain resume link, opens a dialog for other engineers: the stack, how the scene is made, and that there are no start-up downloads and no trackers. The measured bundle size and frame cost, and links to the source and to these documents, are added to it as they become available.
+A small "About" button at the top right, beside the plain resume link, opens a dialog for other engineers: the stack, how the scene is made, and that there are no start-up downloads and no trackers. It lists the measured bundle size, busiest draw-call count and frame cost from `docs/performance.md`. Links to the source and to these documents are added once the repository is public.
 
 ## Tone
 

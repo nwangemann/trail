@@ -51,9 +51,7 @@
 
 ### Contact
 
-- The signpost by the fire: three arms pointing to Career, Projects and Contact, each clickable.
 - The contact card is reworked: a compact card with the two links as large buttons, both in view at once at every window size with nothing to scroll. Before, the LinkedIn link could sit below the fold of the sheet.
-- Closing a panel now hands focus to the dock's link for the section you land in (it could land on the one you left).
 - The telegraph office stands east of the camp, behind the cameras that look at the career stops: in its first place its roof hid a stop on a phone and its wires crossed the last stop. A layout test keeps it clear.
 - The telegraph office, with its poles and wires and the hitching post, and the contact card with the GitHub and LinkedIn links.
 
@@ -61,6 +59,7 @@
 
 - Ambient life: dust motes in the firelight, a wisp of smoke over the fire and a rare shooting star, in three draw calls.
 - An arrival: opening the page at home, the camera settles in from behind and above the camp.
+- The signpost by the fire: three arms pointing to Career, Projects and Contact, each clickable.
 - The cactus guide: a saguaro with a face and a neckerchief that sways, waves when you arrive home, and turns toward whichever section you point at in the dock.
 
 ### Interface
@@ -68,6 +67,7 @@
 - The About and plain resume links stand on a darker backdrop, so they pass contrast over the brightest sky.
 - A key list (`?` or the Keys button) and a one-line hint at home on a first visit.
 - While the resume fades out under the scene it can no longer take focus.
+- Closing a panel now hands focus to the dock's link for the section you land in (it could land on the one you left).
 - An About dialog for other engineers: the stack, how the scene is made, and that the page has no downloads after load and no trackers.
 
 ### Loading
@@ -79,8 +79,11 @@
 
 ### Performance
 
-- Measured (`npm run perf`, `docs/performance.md`): the resume paints in 0.1 s and the scene draws in 0.6 s on a fast connection; a frame costs under 4 ms at the 95th percentile in every view and move; the busiest moment is 119 draw calls.
+- Measured (`npm run perf`, `docs/performance.md`): the resume paints in 0.1 s and the scene draws in 0.4 s on a fast connection; a frame costs under 4 ms at the 95th percentile in every view and move; the busiest moment is 115 draw calls.
 - Fewer draw calls: the campfire's stones and logs are one shape, the wagons share one shadow mesh, and milepost lettering and lantern glows are drawn only on the street.
+- The page asks for the scene's chunks itself, one frame after the first paint, so they download beside the entry script instead of after it.
+- The stylesheet is split: the first paint waits only for the resume's and the loading mark's styles (4 kB); the scene interface's styles arrive with its chunk.
+- The total-JavaScript ceiling is 293 kB, just above today's 291 kB.
 
 ### Tests
 
