@@ -1,0 +1,61 @@
+/**
+ * Every colour in the world and the interface, in one place. The scene is dusk: a warm band at
+ * the horizon under a cooling sky, dark silhouettes, and firelight as the one bright accent.
+ * Hex strings, so both three.js (`new Color(hex)`) and CSS can use them.
+ */
+export const PALETTE = {
+  /** Sky gradient, from the horizon up. */
+  skyHorizon: '#ffb25e',
+  skyLow: '#f2674a',
+  skyMid: '#7d3f7a',
+  skyHigh: '#1c1f4a',
+  sun: '#ffd9a0',
+  star: '#fff4e0',
+
+  /** Ground and far scenery. Mesas are flat silhouettes, darker when nearer. */
+  sand: '#5a3b33',
+  sandLit: '#b8683f',
+  mesaFar: '#6b3a55',
+  mesaNear: '#3a2238',
+
+  /** Things: wood, canvas, plants, the figure. */
+  wood: '#4a3028',
+  woodLit: '#8a5a3c',
+  canvas: '#e8d9bf',
+  cactus: '#3f6b4f',
+  window: '#ffc977',
+
+  /** Fire and its light. */
+  fireCore: '#fff1c2',
+  fire: '#ff9a3c',
+  ember: '#ff5a1f',
+
+  /** Interface: panels and text over the scene. Text on panel passes WCAG AA. */
+  panel: '#1b1526',
+  panelEdge: '#4a3a52',
+  text: '#f6ecdd',
+  textMuted: '#c9b8a8',
+  accent: '#ffb25e',
+} as const;
+
+export type PaletteKey = keyof typeof PALETTE;
+
+const channel = (v: number) => {
+  const c = v / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+};
+
+/** Relative luminance of a `#rrggbb` colour (WCAG 2). */
+export function luminance(hex: string): number {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return (
+    0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
+  );
+}
+
+/** WCAG contrast ratio between two `#rrggbb` colours, from 1 to 21. */
+export function contrast(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}

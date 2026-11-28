@@ -1,0 +1,159 @@
+# The world
+
+This is the design of the scene: what is where, what each thing means, how a visitor moves, and how it looks. Positions and camera stations are defined in `src/core/layout.ts`; this page explains them. When the two disagree, the code is right and this page is out of date.
+
+## The idea
+
+Dusk in the desert. A campfire burns at the centre; behind it the sun has just set over a small frontier town. The resume is laid out as places:
+
+| Space    | Place                             | What it holds                          | Link                                    |
+| -------- | --------------------------------- | -------------------------------------- | --------------------------------------- |
+| Home     | The campfire and the signpost     | Name, title, summary, headline numbers | `#/`                                    |
+| Career   | Main street, across the horizon   | Seven stops, oldest on the left        | `#/career`, `#/career/<stop id>`        |
+| Projects | Six wagons circled round the fire | The six repositories pinned on GitHub  | `#/projects`, `#/projects/<repository>` |
+| Contact  | The telegraph office              | GitHub and LinkedIn links              | `#/contact`                             |
+
+## Map
+
+One unit is one metre. +Y is up. The sun sets toward −Z. Seen from above:
+
+```text
+                         sunset  (−Z)
+   ~~~~~~~~~~~~~~~ mesas, far silhouettes ~~~~~~~~~~~~~~~
+
+  x: -18    -12     -6      0      6      12     18
+      ▟▙     △      ▖      ▛▜     ▉      ▉▉     ▉▉▉      main street, z = −24
+   origins promineo hovrtek busy   ES 1   ES 2   ES 3    (buildings face the camp)
+      ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·     the figure walks here, z = −21
+
+
+                                              ▣ telegraph office (13, −7)
+                                           ♞ horse (10, −4)
+                 W2 ╱‾‾‾‾‾‾‾‾╲ W3
+                   ╱          ╲              wagons W0–W5: radius 6.5 from the fire,
+              W1  │    🔥      │  W4          at bearings 30°, 90°, … 330°
+                   ╲   (0,0)  ╱               (bearing 0° is +Z; gaps at 0° and 180°)
+                 W0 ╲________╱ W5
+              🌵 cactus (−4.2, 3)   ⚑ signpost (3.2, 3.4)
+
+                     ◉ home camera (0, 2.4, 11+)
+                          (+Z)
+```
+
+Wagon numbering follows `wagonBearing(i)`: W0 is at bearing 30° (front right of the home view), then round through +X, the back, and −X to W5 at 330° (front left). The picture above is schematic; trust `wagonPlacement(i)`.
+
+## Camera
+
+The camera is guided, not free. It rests at a **station** for the current route and eases to the next station when the route changes (`stationFor(route, ctx)` in `layout.ts`). Each station frames a fixed width of the world, so a portrait phone stands further back and sees the same things as a wide monitor.
+
+| Route             | Stands                                        | Looks at                |
+| ----------------- | --------------------------------------------- | ----------------------- |
+| Home              | In front of the camp, at eye height           | Across the fire to town |
+| Career overview   | Above the camp                                | The whole street        |
+| A career stop     | On the camp side of the street, level with it | That stop's building    |
+| Projects overview | Above and in front of the wagon circle        | The fire                |
+| A project         | On the line from the fire to that wagon       | That wagon              |
+| Contact           | In front of the telegraph office              | The office              |
+
+- **Travel:** position and target each move on a critically damped spring (`stepSpring` in `core/damp.ts`, omega about 3.5, so a move settles in roughly a second). No fixed-duration tweens: a new route during a move simply changes the target.
+- **Look-around:** dragging turns the view by at most 12° left or right and 6° up or down; it springs back on release. It never changes the route.
+- **Reduced motion:** with `prefers-reduced-motion`, the camera cuts to the station instead of travelling, and idle motion (flicker, sway, embers) is stilled or slowed.
+
+## Controls
+
+Every control changes the route; the camera and the panels follow the route.
+
+| Input                                 | Effect                                                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Dock: Home, Career, Projects, Contact | Opens that space. Always on screen; real links, so they work without the scene                    |
+| `1` `2` `3` `4`                       | Home, Career, Projects, Contact                                                                   |
+| `→` / `←` (also `D` / `A`)            | Next / previous stop or project (`stepRoute`)                                                     |
+| Scroll wheel, trackpad, swipe         | The same as the arrows, one step per gesture                                                      |
+| `Esc`                                 | Up one level: item → its space → home (`parentRoute`)                                             |
+| `H`                                   | Home                                                                                              |
+| `?`                                   | Shows the key list                                                                                |
+| Click or tap in the scene             | Signpost arm → that space. Wagon → that project. Building → that stop. Telegraph office → contact |
+| Drag                                  | Look around a little                                                                              |
+| Browser Back                          | The previous place                                                                                |
+
+Career stops at both ends of the street. Projects wrap round the circle.
+
+## Interface over the scene
+
+DOM elements, so they are sharp, selectable and readable by a screen reader:
+
+- **Dock:** four links, bottom centre. The current space is marked with `aria-current="page"`.
+- **Title block (home only):** name, title, summary and the facts from `PROFILE`.
+- **Panel:** an `<aside>` for the current stop or project. A stop shows role, organisation, dates, the growth sentence, highlights, milestones and skills. A project shows title, description, tags, and "Repository" and "Live page" links. It has Previous, Next and Close buttons.
+- **Contact card (contact only):** name, title and the links from `PROFILE.links`.
+- **Plain resume link:** always available; shows the plain HTML resume in place of the scene (`?plain`).
+- **Status line:** a visually hidden `aria-live="polite"` line that says where the visitor is after each move.
+
+## The objects
+
+Everything is built in code from simple shapes (boxes, cylinders, cones, planes, extruded outlines). No model files. Flat-shaded, few polygons, strong silhouettes: at dusk, outline matters more than detail.
+
+### Camp
+
+- **Campfire:** a ring of about eight stones, three crossed logs, a flame made of two or three additive cones that flicker, and about forty ember particles that rise and fade. One warm point light, flickering, is the main light on everything near the camp.
+- **Signpost:** a post with three arms: "Career" pointing toward the street, "Projects" toward the wagons, "Contact" toward the telegraph office. The lettering is drawn to a canvas texture. Each arm is clickable.
+- **Cactus (the guide):** a saguaro with two arms, a simple face (two eyes, a small mouth) and a neckerchief. It idles with a slow sway, waves one arm when the visitor arrives home, and turns to face the space the pointer is over in the dock. It never speaks in text.
+- **Horse:** a low-poly horse at the hitching post by the telegraph office. It idles (tail flick, head dip). In the career space, from the stop where the figure gains it, it is on the street with the figure instead.
+
+### Projects: the wagon circle
+
+Six identical covered wagons (bed, four wheels, canvas hood on hoops), each turned so its open side faces the fire. In the bed stands a small model for the project, about 1.2 m across, lit by a lantern on the wagon:
+
+| Project       | Model                                                             |
+| ------------- | ----------------------------------------------------------------- |
+| `raindrop`    | A globe with one bright river line running to the sea, and a drop |
+| `elemental`   | A few element tiles in a row, one raised and glowing              |
+| `solar`       | A sun with three planets on orbit rings, slowly turning           |
+| `stellar`     | A constellation: points joined by thin lines on a dark disc       |
+| `bubble-box`  | A glass box with a few bubbles drifting inside                    |
+| `fore`        | A small green with a flag, and a sun-and-cloud weather mark       |
+| anything else | A lantern-lit crate with the repository's initial on it           |
+
+A name board on each wagon carries the project title (canvas texture). The wagons, their lighting and their distance from the camera are identical, so no project is favoured.
+
+### Career: main street
+
+Seven stops, 6 m apart, oldest on the left. Each has a structure, a name board, and one or more mileposts for its milestones. The three Extra Space Storage stops are three buildings side by side that share one style and gain a storey each time, so the growth reads at a glance.
+
+| Stop id                | Structure                     | The figure at this stop                                                                                                         |
+| ---------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `origins`              | Schoolhouse with a small bell | Bare-headed, on foot, a book under one arm                                                                                      |
+| `promineo`             | Canvas tent                   | Gains a plain hat                                                                                                               |
+| `hovrtek`              | Lean-to shack                 | Gains a satchel of tools                                                                                                        |
+| `busyhuman`            | Storefront with a false front | Gains a vest and a coiled rope                                                                                                  |
+| `extra-space-junior`   | Headquarters, one storey      | Wider hat and boots; stands taller                                                                                              |
+| `extra-space-engineer` | Headquarters, two storeys     | Leads the horse by the reins                                                                                                    |
+| `extra-space-lead`     | Headquarters, three storeys   | Rides the horse and carries a lit lantern; eight small lantern lights line the street behind, one for each engineer on the team |
+
+- **The figure:** the small figure from solar and elemental, with accessories added per stage (`CareerStop.stage`, 0 to 6). Accessories only ever accumulate, and its height grows from 0.85 to 1.0 of full size across the stages. Moving between stops, it walks along the street at `STREET.walkZ` while the camera travels with it.
+- **Mileposts:** short posts in front of each structure, one per entry in `CareerStop.milestones`, with the label on a small board. They light up when their stop is current.
+- **Windows:** lit windows on a structure show that its stop has been reached; structures to the right of the current stop are dark. At the overview, all are lit.
+
+### Contact: the telegraph office
+
+A small office with a porch, a signboard reading "Contact", a telegraph pole with wires running off toward the horizon, and the hitching post where the horse stands.
+
+## Look
+
+- **Sky:** a large inward-facing sphere or a full-screen quad with a vertical gradient: `skyHorizon` → `skyLow` → `skyMid` → `skyHigh` (see `palette.ts`), with a soft sun glow low at −Z and a few hundred stars that fade in toward the top.
+- **Mesas:** two or three layers of flat silhouettes far behind the street, lighter and hazier with distance (`mesaFar`, `mesaNear`).
+- **Ground:** one large plane in `sand`, brightened to `sandLit` near the fire by the fire's light.
+- **Light:** one flickering point light at the fire (warm), one weak directional light from the sunset (orange, low), one dim ambient or hemisphere light (cool, from above). Lanterns and windows are unlit emissive colours, not lights.
+- **Glow:** flames, embers, lanterns and windows use additive, unlit materials and soft sprite halos. There is no post-processing pass (ADR 2).
+- **Fog:** distance fog in a dusk purple ties the far street into the sky.
+- **Shadows:** none from shadow maps. A soft dark disc under the figure, horse and wagons is enough at dusk.
+
+## Quality
+
+- Resolution adapts to frame rate (`core/quality.ts`, copied from solar): the device pixel ratio steps down when frames run slow and back up when there is room.
+- Ember, star and street-lantern counts halve when the pixel ratio has been pushed to its floor.
+- If WebGL cannot start, the plain resume is shown instead and nothing else breaks.
+
+## Tone
+
+The theme is in the visuals. All text is plain and professional: the labels are "Career", "Projects" and "Contact". No frontier slang, no jokes in copy, no weapons, no alcohol, and no caricatures of people.
