@@ -1,5 +1,4 @@
-import { PROJECTS } from '../content/projects.ts';
-import { CAMP, TELEGRAPH, WAGON_COUNT, wagonPlacement, type Vec3 } from '../core/layout.ts';
+import { CAMP, TELEGRAPH, type Vec3 } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import type { Route } from '../core/route.ts';
 import { opens } from './clickable.ts';
@@ -31,32 +30,17 @@ function Block({
   );
 }
 
-const WAGONS = Array.from({ length: WAGON_COUNT }, (_, i) => wagonPlacement(i));
-
 /**
  * Stand-ins for everything in the world: one box per object, placed only by `core/layout.ts`.
  * They exist to prove the layout and the camera stations before the real objects are built,
  * and each is removed when its object arrives. A box that stands for a place opens it when
- * clicked: a wagon its project, the telegraph office contact.
+ * clicked: the telegraph office opens contact.
  */
 export function Greybox() {
   return (
     <group>
       <Block at={CAMP.signpost} size={[0.3, 2.6, 0.3]} color={PALETTE.woodLit} />
       <Block at={CAMP.cactus} size={[0.6, 2.2, 0.6]} color={PALETTE.cactus} />
-      {WAGONS.map((w, i) => {
-        const project = PROJECTS[i];
-        return (
-          <Block
-            key={project?.name ?? i}
-            at={w.position}
-            size={[3, 2.5, 1.5]}
-            color={project ? PALETTE.canvas : PALETTE.wood}
-            rotationY={w.rotationY}
-            to={project ? { space: 'projects', project: project.name } : undefined}
-          />
-        );
-      })}
       <Block
         at={TELEGRAPH.position}
         size={[3.4, 2.6, 2.8]}

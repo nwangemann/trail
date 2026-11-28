@@ -15,6 +15,7 @@ import { QualityGovernor } from './QualityGovernor.tsx';
 import { Sky } from './Sky.tsx';
 import { Street } from './Street.tsx';
 import { Terrain } from './Terrain.tsx';
+import { WagonCircle } from './WagonCircle.tsx';
 import { Walker } from './Walker.tsx';
 
 /**
@@ -56,6 +57,7 @@ export default function Scene() {
         <Terrain />
         <Campfire />
         <Street />
+        <WagonCircle />
         <Walker />
         <CampFigure />
         <HitchedHorse />

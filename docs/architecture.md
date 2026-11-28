@@ -79,7 +79,8 @@ Objects not yet built are plain boxes standing where they will be.
 - `CampFigure.tsx`: the figure by the fire, in the kit of the last stage, warming his hands, his lantern on the ground. He fades out in the career space.
 - `Horse.tsx`: the horse, built from tapered cylinders and faceted balls in seven draw calls, and `HitchedHorse`, the one at the hitching post. From the stop where the figure gains it, `Walker` shows it on the street instead: led on the reins, then ridden. `BlobShadow.tsx` is the dark oval under it.
 - `Mileposts.tsx`: a short post and board for each milestone in front of its stop; those of the current stop light up. `Street.tsx` also stands the eight team lanterns by the last stop.
-- `Greybox.tsx`: one box per object not yet built, placed from `core/layout.ts`. A wagon or the telegraph office opens its place when clicked.
+- `WagonCircle.tsx` and `Wagon.tsx`: the six covered wagons round the fire, one per pinned project (`wagonModel.ts` holds the shape). A wagon with a project has a lit lantern, the project's title on its board, its model on the bed, and opens the project when clicked.
+- `Greybox.tsx`: one box per object not yet built, placed from `core/layout.ts`.
 - `clickable.ts`: `opens(route)`, the props that make an object open a place: the click (unless the press moved more than 6 px) and the pointer cursor.
 - `signTexture.ts` and `SignText.tsx`: lettering for boards. The text is drawn once to a canvas, fitted by `core/signs.ts`, and shared as a texture by every board with the same text; the texture is disposed when the last board using it goes.
 - `Sky.tsx`: the sky sphere and the stars, each one draw call with a small shader, centred on the camera every frame (`core/sky.ts`).
