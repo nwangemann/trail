@@ -89,6 +89,7 @@ DOM elements, so they are sharp, selectable and readable by a screen reader:
 - **Dock:** four links, bottom centre. The current space is marked with `aria-current="page"`.
 - **Title block (home only):** name, title, summary and the facts from `PROFILE`, on a soft dark backdrop opaque enough for the text to pass WCAG AA over anything in the scene. It keeps clear of the campfire: top left on a wide window; on a portrait phone the heading sits over the sky and the facts over the ground between the fire and the dock; on a short window (a phone on its side) the summary is left out.
 - **Panel:** an `<aside>` for the current stop or project. A stop shows role, organisation, dates, the growth sentence, highlights, milestones and skills. A project shows title, description, tags, and "Repository" and "Live page" links. It has Previous, Next and Close buttons.
+- **Career legend (career overview only):** the seven stops in street order, each a link with its years, role and organisation, in a strip above the dock.
 - **Contact card (contact only):** name, title and the links from `PROFILE.links`.
 - **Plain resume link:** always available; shows the plain HTML resume in place of the scene (`?plain`).
 - **Status line:** a visually hidden `aria-live="polite"` line that says where the visitor is after each move.

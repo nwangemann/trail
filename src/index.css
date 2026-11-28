@@ -487,6 +487,74 @@ a {
   font-size: 0.8125rem;
 }
 
+/*
+ * Legends of the overviews (the career timeline, the project list): a strip of links above the
+ * dock. It scrolls sideways when the window is too narrow for it.
+ */
+.timeline,
+.project-list {
+  position: fixed;
+  left: 50%;
+  bottom: var(--dock-clear);
+  transform: translateX(-50%);
+  max-width: calc(100% - 1rem);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+}
+
+.timeline ol,
+.project-list ul {
+  display: flex;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+}
+
+.timeline li,
+.project-list li {
+  flex: none;
+}
+
+.timeline a,
+.project-list a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+  line-height: 1.25;
+}
+
+.timeline a {
+  width: 9.5rem;
+}
+
+.timeline a:hover,
+.project-list a:hover {
+  background: color-mix(in srgb, var(--panel-edge) 60%, transparent);
+}
+
+.timeline-years {
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+
+.timeline-role {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.timeline-org {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
 @media (max-width: 26rem) {
   .dock a {
     padding: 0 0.6rem;

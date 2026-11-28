@@ -80,3 +80,14 @@ test('the panel is a sheet above the dock on a phone and a side panel on a wide 
   await page.mouse.wheel(0, 600);
   await expect(page).toHaveURL(/#\/career\/busyhuman$/);
 });
+
+test('the career overview lists every stop, and each entry opens its stop', async ({ page }) => {
+  await page.goto('/#/career');
+  const timeline = page.getByRole('navigation', { name: 'Career stops' });
+  await expect(timeline.getByRole('link')).toHaveCount(7);
+  await expect(timeline.getByRole('link').first()).toContainText('Student');
+  await timeline.getByRole('link', { name: /Web Developer/ }).click();
+  await expect(page).toHaveURL(/#\/career\/busyhuman$/);
+  // The legend belongs to the overview only.
+  await expect(timeline).toHaveCount(0);
+});

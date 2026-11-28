@@ -4,6 +4,7 @@ import { Resume } from './ui/Resume.tsx';
 import { SceneBoundary } from './ui/SceneBoundary.tsx';
 import { StatusLine } from './ui/StatusLine.tsx';
 import { StopPanel } from './ui/StopPanel.tsx';
+import { Timeline } from './ui/Timeline.tsx';
 import { TitleBlock } from './ui/TitleBlock.tsx';
 import { useGestures } from './ui/useGestures.ts';
 import { useKeys } from './ui/useKeys.ts';
@@ -29,6 +30,7 @@ function World() {
       </a>
       <Dock />
       <StopPanel />
+      <Timeline />
       <StatusLine />
     </>
   );
