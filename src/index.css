@@ -480,6 +480,18 @@ a {
   list-style: none;
 }
 
+.panel-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.panel-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .panel-tags li {
   padding: 0.1rem 0.5rem;
   border: 1px solid var(--panel-edge);
@@ -538,6 +550,12 @@ a {
 .timeline a:hover,
 .project-list a:hover {
   background: color-mix(in srgb, var(--panel-edge) 60%, transparent);
+}
+
+.project-list a {
+  justify-content: center;
+  padding: 0 0.9rem;
+  white-space: nowrap;
 }
 
 .timeline-years {

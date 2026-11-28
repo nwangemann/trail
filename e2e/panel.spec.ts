@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PROJECTS } from '../src/content/projects.ts';
 
 test('a career stop opens its panel, and Next and Previous step along the street', async ({
   page,
@@ -90,4 +91,43 @@ test('the career overview lists every stop, and each entry opens its stop', asyn
   await expect(page).toHaveURL(/#\/career\/busyhuman$/);
   // The legend belongs to the overview only.
   await expect(timeline).toHaveCount(0);
+});
+
+test('every project panel shows its title, description and the links from the content', async ({
+  page,
+}) => {
+  const panel = page.getByRole('complementary', { name: 'Project' });
+  for (const [i, project] of PROJECTS.entries()) {
+    await page.goto(`/#/projects/${project.name}`);
+    await expect(panel.getByRole('heading', { level: 2 })).toHaveText(project.title);
+    await expect(panel).toContainText(`Project ${i + 1} of ${PROJECTS.length}`);
+    await expect(panel).toContainText(project.description);
+    const repository = panel.getByRole('link', { name: 'Repository' });
+    await expect(repository).toHaveAttribute('href', project.url);
+    await expect(repository).toHaveAttribute('target', '_blank');
+    await expect(repository).toHaveAttribute('rel', 'noopener noreferrer');
+    const live = panel.getByRole('link', { name: 'Live page' });
+    if (project.homepage) await expect(live).toHaveAttribute('href', project.homepage);
+    else await expect(live).toHaveCount(0);
+  }
+});
+
+test('projects are a circle: Next from the last wagon opens the first', async ({ page }) => {
+  const last = PROJECTS[PROJECTS.length - 1]!;
+  await page.goto(`/#/projects/${last.name}`);
+  const panel = page.getByRole('complementary', { name: 'Project' });
+  await panel.getByRole('link', { name: 'Next' }).click();
+  await expect(page).toHaveURL(new RegExp(`#/projects/${PROJECTS[0]!.name}$`));
+  await expect(panel.getByRole('heading', { level: 2 })).toHaveText(PROJECTS[0]!.title);
+});
+
+test('the projects overview lists the six wagons, and each entry opens its project', async ({
+  page,
+}) => {
+  await page.goto('/#/projects');
+  const list = page.getByRole('navigation', { name: 'Projects list' });
+  await expect(list.getByRole('link')).toHaveCount(PROJECTS.length);
+  await list.getByRole('link', { name: PROJECTS[2]!.title }).click();
+  await expect(page).toHaveURL(new RegExp(`#/projects/${PROJECTS[2]!.name}$`));
+  await expect(list).toHaveCount(0);
 });

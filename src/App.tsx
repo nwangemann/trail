@@ -1,5 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { Dock } from './ui/Dock.tsx';
+import { ProjectList } from './ui/ProjectList.tsx';
+import { ProjectPanel } from './ui/ProjectPanel.tsx';
 import { Resume } from './ui/Resume.tsx';
 import { SceneBoundary } from './ui/SceneBoundary.tsx';
 import { StatusLine } from './ui/StatusLine.tsx';
@@ -31,6 +33,8 @@ function World() {
       <Dock />
       <StopPanel />
       <Timeline />
+      <ProjectPanel />
+      <ProjectList />
       <StatusLine />
     </>
   );
