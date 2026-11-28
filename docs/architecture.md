@@ -45,6 +45,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `describe.ts`: `describeRoute`, the sentence the status line announces ("Career: Software Engineer at Extra Space Storage, stop 6 of 7"), and `SPACE_LABELS`, the dock's names for the spaces.
 - `figure.ts`, `gait.ts`, `config.ts`: the figure shared with solar and elemental: its shape as numbers, its walk cycle and breathing, and its tuned values, copied unchanged and pinned by tests. `config.ts` adds this world's scale for it.
 - `stages.ts`: what the figure has gained by each of the seven stages (the kit only grows) and how tall he stands.
+- `guide.ts`: the cactus guide's manner: its sway, the wave on arriving home, and which way it faces for a hovered dock item.
 - `horse.ts`: the horse's small motions: an idle head dip, a swaying tail, legs stepping in diagonal pairs.
 - `walk.ts`: the street figure's walk: toward the current stop at a capped pace, facing the way he goes, stopping exactly on the mark.
 - `signs.ts`: fitting a label to a board: where to break it into two lines and how large the lettering can be, from an estimate of text width.
@@ -62,11 +63,13 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `route.ts`: mirrors the address. `currentRoute`, `subscribeRoute` and `go`, which sets the hash and so adds a history entry.
 - `known.ts`: the stops and projects that exist (`KNOWN`), with `stopIndex` and `projectIndex`.
 - `motion.ts`: the reduced-motion setting.
+- `hover.ts`: which dock item the pointer or keyboard focus is on, read by the cactus each frame.
+- `input.ts`: whether the last input was the keyboard, so a panel opened from it takes focus.
 - `visibility.ts`: whether the page is hidden, and whether the WebGL context is lost.
 
 ## Scene modules
 
-Objects not yet built are plain boxes standing where they will be.
+Every object is built in code from simple shapes; nothing is downloaded.
 
 - `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost.
 - `CameraRig.tsx`: moves the camera to the current route's station each frame (`core/rig.ts`) and applies look-around (`core/look.ts`).
@@ -83,7 +86,7 @@ Objects not yet built are plain boxes standing where they will be.
 - `dioramas/`: the model each wagon carries: `Solar`, `Elemental`, `BubbleBox`, `Raindrop`, `Stellar`, `Fore`, and `Generic` (a lettered crate) for any other repository; `Diorama.tsx` picks one by the project's `diorama`. Each is two to four draw calls, moves gently by the scene's clock (`time.ts`) and holds still under reduced motion.
 - `Telegraph.tsx`: the telegraph office (`telegraphModel.ts`): a gabled office with a porch and "Contact" on its board, three poles with sagging wires leading away, and the hitching post in front of the horse. Clicking the office opens contact.
 - `Signpost.tsx`: the signpost by the fire (`signpostModel.ts`): three arms that point at main street, the wagon circle and the telegraph office (`signpostYaw` in `core/layout.ts`), each opening its space when clicked.
-- `Greybox.tsx`: one box per object not yet built, placed from `core/layout.ts`.
+- `Cactus.tsx`: the cactus guide (`cactusModel.ts`): it sways, waves when the visitor arrives home, and turns toward the place whose dock item is hovered or focused (`core/guide.ts`, `state/hover.ts`).
 - `clickable.ts`: `opens(route)`, the props that make an object open a place: the click (unless the press moved more than 6 px) and the pointer cursor.
 - `signTexture.ts` and `SignText.tsx`: lettering for boards. The text is drawn once to a canvas, fitted by `core/signs.ts`, and shared as a texture by every board with the same text; the texture is disposed when the last board using it goes.
 - `Sky.tsx`: the sky sphere and the stars, each one draw call with a small shader, centred on the camera every frame (`core/sky.ts`).

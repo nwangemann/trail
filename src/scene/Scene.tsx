@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { FOV_DEG } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/visibility.ts';
+import { Cactus } from './Cactus.tsx';
 import { CameraRig } from './CameraRig.tsx';
 import { CampFigure } from './CampFigure.tsx';
 import { Campfire } from './Campfire.tsx';
-import { Greybox } from './Greybox.tsx';
 import { HitchedHorse } from './Horse.tsx';
 import { Lights } from './Lights.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
@@ -62,10 +62,10 @@ export default function Scene() {
         <WagonCircle />
         <Telegraph />
         <Signpost />
+        <Cactus />
         <Walker />
         <CampFigure />
         <HitchedHorse />
-        <Greybox />
         <CameraRig />
         {/* After the rig, so the sky is centred on where the camera is this frame. */}
         <Sky />

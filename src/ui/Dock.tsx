@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { SPACE_LABELS } from '../core/describe.ts';
 import { SPACES, formatRoute, spaceRoute } from '../core/route.ts';
+import { setHoveredSpace } from '../state/hover.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 
 /**
@@ -16,6 +17,10 @@ export function Dock() {
           key={space}
           href={formatRoute(spaceRoute(space))}
           aria-current={route.space === space ? 'page' : undefined}
+          onPointerEnter={() => setHoveredSpace(space)}
+          onPointerLeave={() => setHoveredSpace(null)}
+          onFocus={() => setHoveredSpace(space)}
+          onBlur={() => setHoveredSpace(null)}
         >
           {SPACE_LABELS[space]}
         </a>
