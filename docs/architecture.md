@@ -44,6 +44,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `gesture.ts`: turns wheel deltas and swipe distances into at most one step per gesture. After a step it stays locked until the input has been quiet for 350 ms, so a trackpad flick's inertia cannot step twice.
 - `describe.ts`: `describeRoute`, the sentence the status line announces ("Career: Software Engineer at Extra Space Storage, stop 6 of 7"), and `SPACE_LABELS`, the dock's names for the spaces.
 - `figure.ts`, `gait.ts`, `config.ts`: the figure shared with solar and elemental: its shape as numbers, its walk cycle and breathing, and its tuned values, copied unchanged and pinned by tests. `config.ts` adds this world's scale for it.
+- `stages.ts`: what the figure has gained by each of the seven stages (the kit only grows) and how tall he stands.
 - `walk.ts`: the street figure's walk: toward the current stop at a capped pace, facing the way he goes, stopping exactly on the mark.
 - `signs.ts`: fitting a label to a board: where to break it into two lines and how large the lettering can be, from an estimate of text width.
 - `mesa.ts`: the far mesas: a seeded outline of flat tops and stepped sides, and its triangles for the scene.
@@ -72,7 +73,8 @@ Objects not yet built are plain boxes standing where they will be.
 - `build.ts`: how objects are made. An object is a list of parts (boxes, cylinders, cones, prisms, each with a place and a palette colour); `merge` bakes the list into one geometry with a colour per vertex, so a whole building is one draw call. It also holds the three shared materials: lit, glowing and dark.
 - `Street.tsx`: main street. One building per career stop, from `structures/` (`schoolhouse.ts`, `tent.ts`, `shack.ts`, `storefront.ts`, `headquarters.ts`, with the shared door, window, boardwalk and name board in `parts.ts`). `structures/Structure.tsx` draws one: body, glass (glowing when its stop has been reached), the name on its board, and an unseen box that opens the stop when clicked.
 - `Figure.tsx`: the figure, copied from solar. Here its materials come from its parent (`figureMaterials.ts`), so the figure and what it wears fade as one, and it has places to hang a kit.
-- `Walker.tsx`: the figure on the street. He is shown only in the career space, stands at the current stop and walks to the next (`core/walk.ts`).
+- `FigureKit.tsx`: what the figure wears: book, hat, satchel, vest, rope, boots and lantern, as one merged shape per stage that is swapped as he passes a stop (`core/stages.ts`). `Halo.tsx` is the glow round a lantern.
+- `Walker.tsx`: the figure on the street. He is shown only in the career space, stands at the current stop and walks to the next (`core/walk.ts`), wearing the kit of the stop he is nearest.
 - `Greybox.tsx`: one box per object not yet built, placed from `core/layout.ts`. A wagon or the telegraph office opens its place when clicked.
 - `clickable.ts`: `opens(route)`, the props that make an object open a place: the click (unless the press moved more than 6 px) and the pointer cursor.
 - `signTexture.ts` and `SignText.tsx`: lettering for boards. The text is drawn once to a canvas, fitted by `core/signs.ts`, and shared as a texture by every board with the same text; the texture is disposed when the last board using it goes.

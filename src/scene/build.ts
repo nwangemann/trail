@@ -11,6 +11,7 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   Quaternion,
+  TorusGeometry,
   Vector3,
 } from 'three';
 import { PALETTE, type PaletteKey } from '../core/palette.ts';
@@ -60,6 +61,38 @@ export function cyl(
     matrix: place(at, rot),
     color,
   };
+}
+
+/** A ring (a torus) of `radius` with a round section of `tube`, lying flat before `rot`. */
+export function ring(radius: number, tube: number, at: V3, color: PaletteKey, rot?: V3): Part {
+  const geometry = new TorusGeometry(radius, tube, 5, 14).rotateX(Math.PI / 2);
+  return { geometry, matrix: place(at, rot), color };
+}
+
+/**
+ * An open shell round the Y axis: a cylinder wall with no ends and a gap `gap` radians wide
+ * facing +Z. A vest, a wagon's cover.
+ */
+export function shell(
+  radius: number,
+  height: number,
+  gap: number,
+  at: V3,
+  color: PaletteKey,
+  rot?: V3,
+  segments = 14,
+): Part {
+  const geometry = new CylinderGeometry(
+    radius,
+    radius,
+    height,
+    segments,
+    1,
+    true,
+    gap / 2,
+    2 * Math.PI - gap,
+  );
+  return { geometry, matrix: place(at, rot), color };
 }
 
 /** A cone or, with four sides, a pyramid: `width` across, base centre at `at`. */
