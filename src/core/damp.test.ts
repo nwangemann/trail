@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { damp, stepSpring } from './damp.ts';
+import { damp, dampValue, stepSpring } from './damp.ts';
 
 describe('damp', () => {
   it('does not move with no time passed', () => {
@@ -18,6 +18,20 @@ describe('damp', () => {
     let at120 = 0;
     for (let i = 0; i < 120; i++) at120 = damp(at120, 10, 4, 1 / 120);
     expect(at30).toBeCloseTo(at120, 10);
+  });
+});
+
+describe('dampValue', () => {
+  it('moves the held value as damp would', () => {
+    const v = { value: 0 };
+    dampValue(v, 10, 5, 0.1);
+    expect(v.value).toBe(damp(0, 10, 5, 0.1));
+  });
+
+  it('jumps to the target on a cut', () => {
+    const v = { value: 0 };
+    dampValue(v, 10, 5, 0.1, true);
+    expect(v.value).toBe(10);
   });
 });
 

@@ -3,7 +3,7 @@ import { useMemo, useRef, useSyncExternalStore } from 'react';
 import type { Group } from 'three';
 import { CAREER } from '../content/resume.ts';
 import { CONFIG } from '../core/config.ts';
-import { damp } from '../core/damp.ts';
+import { dampValue } from '../core/damp.ts';
 import { createMotion, updateMotion } from '../core/figure.ts';
 import { createGait, stepGait, type GaitState } from '../core/gait.ts';
 import { STREET, stopX } from '../core/layout.ts';
@@ -17,26 +17,12 @@ import { BlobShadow } from './BlobShadow.tsx';
 import { FIGURE_FRAME_PRIORITY, Figure } from './Figure.tsx';
 import { BodyKit, Boot, Lantern, type FigureLook } from './FigureKit.tsx';
 import { setOpacity, useFigureMaterials } from './figureMaterials.ts';
-import { Horse, LEAD_DISTANCE, SADDLE_HEIGHT, type HorseMotion } from './Horse.tsx';
+import { Horse, LEAD_DISTANCE, SEAT_HEIGHT, type HorseMotion } from './Horse.tsx';
 
 /** How fast the street figure fades in and out with the career space, 1/s. */
 const FADE_RATE = 5;
 const MAX_DT = 0.1;
 const COUNT = CAREER.length;
-
-function stepFade(fade: { value: number }, shown: number, dt: number, cut: boolean): void {
-  fade.value = cut ? shown : damp(fade.value, shown, FADE_RATE, dt);
-}
-
-/** Where the lantern hangs, from the shoulder: just below the hand. */
-const HAND = [0, -0.27, 0.09] as const;
-
-/** Where his feet are when he rides: a little into the saddle, so he sits and does not stand. */
-const SEAT = SADDLE_HEIGHT - 0.2;
-
-function ease(v: { value: number }, to: number, rate: number, dt: number, cut: boolean): void {
-  v.value = cut ? to : damp(v.value, to, rate, dt);
-}
 
 /** Writes the horse's motion for this frame from its gait. */
 function carry(horse: HorseMotion, gait: GaitState, dt: number, led: boolean): void {
@@ -71,8 +57,7 @@ function wear(
   cut: boolean,
 ): void {
   look.stage = CAREER[nearestStop(walk, COUNT)]!.stage;
-  const full = heightScale(look.stage);
-  height.value = cut ? full : damp(height.value, full, 6, dt);
+  dampValue(height, heightScale(look.stage), 6, dt, cut);
 }
 
 /**
@@ -124,10 +109,10 @@ export function Walker() {
       takeOver(walk, look, height, mount, side, fade);
     } else if (!shown && was.value && TRAVELLER.walkerAtJunction) {
       // Handing back at the junction: the rider is drawn in his place from this frame.
-      ease(fade, 0, 1, dt, true);
+      dampValue(fade, 0, 1, dt, true);
     }
-    ease(was, shown, 1, dt, true);
-    stepFade(fade, shown, dt, reduced);
+    dampValue(was, shown, 1, dt, true);
+    dampValue(fade, shown, FADE_RATE, dt, reduced);
     const hidden = fade.value < 0.01;
     const cut = reduced || hidden;
     // Out of sight he is simply put at the stop, so he is waiting there when the space opens.
@@ -135,8 +120,8 @@ export function Walker() {
     // He wears the kit of the stop he is at or nearest, and grows into its height.
     wear(look, height, walk, dt, cut);
     const kit = kitFor(look.stage);
-    ease(mount, kit.rides ? 1 : 0, 4, dt, cut);
-    ease(side, walk.side, 6, dt, cut);
+    dampValue(mount, kit.rides ? 1 : 0, 4, dt, cut);
+    dampValue(side, walk.side, 6, dt, cut);
 
     setWalkerAtJunction(shown === 1 && Math.abs(walk.t - (COUNT - 1)) < 0.02 && mount.value > 0.95);
 
@@ -151,7 +136,7 @@ export function Walker() {
     // On foot he turns to the camp when he stops; in the saddle he faces the way the horse does.
     const along = (side.value * Math.PI) / 2;
     r.rotation.y = walk.heading + (along - walk.heading) * mount.value;
-    r.position.y = SEAT * mount.value;
+    r.position.y = SEAT_HEIGHT * mount.value;
     r.scale.setScalar(CONFIG.figure.scale * height.value);
     // The horse: behind him on the reins, then under him.
     // On foot he has his own shadow; in the saddle the horse's is enough.
@@ -183,7 +168,7 @@ export function Walker() {
           materials={materials}
           kit={{
             body: <BodyKit look={state.look} materials={materials} />,
-            rightArm: <Lantern look={state.look} materials={materials} position={HAND} />,
+            rightArm: <Lantern look={state.look} materials={materials} />,
             leftFoot: <Boot look={state.look} materials={materials} />,
             rightFoot: <Boot look={state.look} materials={materials} />,
           }}

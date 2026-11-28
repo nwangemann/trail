@@ -3,7 +3,7 @@ import { useMemo, useRef, useSyncExternalStore } from 'react';
 import type { Group } from 'three';
 import { CAREER } from '../content/resume.ts';
 import { CONFIG } from '../core/config.ts';
-import { damp } from '../core/damp.ts';
+import { dampValue } from '../core/damp.ts';
 import { createMotion, updateMotion, type FigureMotion } from '../core/figure.ts';
 import { createGait, stepGait, type GaitState } from '../core/gait.ts';
 import {
@@ -29,18 +29,15 @@ import { BlobShadow } from './BlobShadow.tsx';
 import { FIGURE_FRAME_PRIORITY, Figure } from './Figure.tsx';
 import { BodyKit, Boot, Lantern, type FigureLook } from './FigureKit.tsx';
 import { setOpacity, useFigureMaterials } from './figureMaterials.ts';
-import { Horse, SADDLE_HEIGHT, type HorseMotion } from './Horse.tsx';
+import { Horse, SEAT_HEIGHT, type HorseMotion } from './Horse.tsx';
 
 const MAX_DT = 0.1;
 const COUNT = CAREER.length;
 /** As he is today: the kit of the last stage. */
 const TODAY: FigureLook = { stage: 6 };
-/** Where his feet are in the saddle: a little into it, so he sits and does not stand. */
-const SEAT = SADDLE_HEIGHT - 0.2;
 /** Hands held out to the fire: how far the arms are raised, and a slow drift in it, radians. */
 const WARM = { raise: 1.05, drift: 0.07, period: 5.5 } as const;
-/** The lantern: in his hand in the saddle, on the ground beside him by the fire (figure units). */
-const IN_HAND = [0, -0.27, 0.09] as const;
+/** Where the lantern stands by the fire, on the ground beside him (figure units). */
 const ON_GROUND = [0.38, 0.062, 0.16] as const;
 /** The horse's legs go round once for this many metres at a canter. */
 const HORSE_STRIDE = 3.2;
@@ -57,10 +54,6 @@ interface RiderState {
   shown: { value: number };
   horseShown: { value: number };
   point: TrailPoint;
-}
-
-function ease(v: { value: number }, to: number, rate: number, dt: number, cut: boolean): void {
-  v.value = cut ? to : damp(v.value, to, rate, dt);
 }
 
 /** Lifts both arms toward the fire over the standing pose, one a little behind the other. */
@@ -128,7 +121,7 @@ export function Rider() {
           reachStreet('cut');
         } else if (far && !isRiding(journey)) {
           // A jump to an early stop: he fades where he is and the street figure fades in there.
-          ease(shown, 0, 9, dt, false);
+          dampValue(shown, 0, 9, dt, false);
           if (shown.value < 0.03) {
             stepJourney(journey, mark, dt, true);
             reachStreet('cut');
@@ -144,13 +137,13 @@ export function Rider() {
         // the saddle he simply carries on; if not, he comes in as the younger figure fades.
         leaveStreet();
         stepJourney(journey, 'street', dt, true);
-        ease(shown, TRAVELLER.walkerAtJunction ? 1 : 0, 1, dt, true);
+        dampValue(shown, TRAVELLER.walkerAtJunction ? 1 : 0, 1, dt, true);
       }
       stepJourney(journey, mark, dt, first || reduced);
-      ease(shown, 1, 5, dt, reduced);
+      dampValue(shown, 1, 5, dt, reduced);
     }
     // No horse in Projects: there only the camera moves.
-    ease(state.horseShown, horseShown(route) ? 1 : 0, 5, dt, first || reduced);
+    dampValue(state.horseShown, horseShown(route) ? 1 : 0, 5, dt, first || reduced);
 
     const hidden = TRAVELLER.onStreet || shown.value * journey.fade < 0.01;
     const m = man.current;
@@ -178,7 +171,7 @@ export function Rider() {
     const up = journey.mount;
     const fx = foot ? foot.position[0] : point.x;
     const fz = foot ? foot.position[2] : point.z;
-    m.position.set(fx + (point.x - fx) * up, SEAT * up, fz + (point.z - fz) * up);
+    m.position.set(fx + (point.x - fx) * up, SEAT_HEIGHT * up, fz + (point.z - fz) * up);
     m.rotation.y = foot ? turnToward(foot.facing, journey.heading, up) : journey.heading;
     if (shadow.current) shadow.current.visible = up < 0.5;
     if (inHand.current) inHand.current.visible = up >= 0.5;
@@ -211,7 +204,7 @@ export function Rider() {
             body: <BodyKit look={TODAY} materials={materials} />,
             rightArm: (
               <group ref={inHand}>
-                <Lantern look={TODAY} materials={materials} position={IN_HAND} />
+                <Lantern look={TODAY} materials={materials} />
               </group>
             ),
             leftFoot: <Boot look={TODAY} materials={materials} />,

@@ -76,6 +76,8 @@ const REINS = merge([rod([0, 1.72, 1.52], [0, 0.78, LEAD_DISTANCE - 0.25], 0.025
 
 /** How high a rider sits: the top of the saddle. */
 export const SADDLE_HEIGHT = 1.655;
+/** Where a rider's feet are: a little into the saddle, so he sits and does not stand. */
+export const SEAT_HEIGHT = SADDLE_HEIGHT - 0.2;
 
 /** What a horse is doing this frame; its owner writes it. */
 export interface HorseMotion {

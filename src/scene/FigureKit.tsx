@@ -85,18 +85,22 @@ export function Boot({ look, materials }: { look: FigureLook; materials: FigureM
   return <StageMesh look={look} shapes={BOOTS} material={materials.kit} />;
 }
 
+/** Where the lantern hangs from the shoulder: just below the hand (figure units). */
+const IN_HAND = [0, -0.27, 0.09] as const;
+
 /**
  * The lit lantern of the last stage, with its glow. In the hand it hangs from the end of the
- * arm (the parent is the shoulder; `drop` is the arm's length); it can also stand elsewhere.
+ * arm (the parent is the shoulder), which is where it goes without a `position`; it can also
+ * stand elsewhere.
  */
 export function Lantern({
   look,
   materials,
-  position,
+  position = IN_HAND,
 }: {
   look: FigureLook;
   materials: FigureMaterials;
-  position: readonly [number, number, number];
+  position?: readonly [number, number, number];
 }) {
   const group = useRef<Group>(null);
   useFrame(() => {

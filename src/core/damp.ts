@@ -10,6 +10,17 @@ export function damp(current: number, target: number, lambda: number, dt: number
   return target + (current - target) * Math.exp(-lambda * dt);
 }
 
+/** `damp` for a value held in an object, in place; `cut` jumps straight to the target. */
+export function dampValue(
+  v: { value: number },
+  target: number,
+  lambda: number,
+  dt: number,
+  cut = false,
+): void {
+  v.value = cut ? target : damp(v.value, target, lambda, dt);
+}
+
 /** Position and velocity of one critically damped spring axis. */
 export interface Spring {
   value: number;
