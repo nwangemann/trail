@@ -43,4 +43,6 @@ export {
   PointLight,
   Points,
   SphereGeometry,
+  Sprite,
+  SpriteMaterial,
 } from 'three';

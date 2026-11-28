@@ -65,18 +65,18 @@ Each station names a subject, a box of a given width and height, and the side to
 
 Every control changes the route; the camera and the panels follow the route.
 
-| Input                                 | Effect                                                                                            |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Dock: Home, Career, Projects, Contact | Opens that space. Always on screen; real links, so they work without the scene                    |
-| `1` `2` `3` `4`                       | Home, Career, Projects, Contact                                                                   |
-| `→` / `←` (also `D` / `A`)            | Next / previous stop or project (`stepRoute`)                                                     |
-| Scroll wheel, trackpad, swipe         | The same as the arrows, one step per gesture; swipe left or up for the next                       |
-| `Esc`                                 | Up one level: item → its space → home (`parentRoute`)                                             |
-| `H`                                   | Home                                                                                              |
-| `?`                                   | Shows the key list                                                                                |
-| Click or tap in the scene             | Signpost arm → that space. Wagon → that project. Building → that stop. Telegraph office → contact |
-| Drag                                  | Look around a little                                                                              |
-| Browser Back                          | The previous place                                                                                |
+| Input                                 | Effect                                                                                                             |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Dock: Home, Career, Projects, Contact | Opens that space. Always on screen; real links, so they work without the scene                                     |
+| `1` `2` `3` `4`                       | Home, Career, Projects, Contact                                                                                    |
+| `→` / `←` (also `D` / `A`)            | Next / previous stop or project (`stepRoute`)                                                                      |
+| Scroll wheel, trackpad, swipe         | The same as the arrows, one step per gesture; swipe left or up for the next                                        |
+| `Esc`                                 | Up one level: item → its space → home (`parentRoute`)                                                              |
+| `H`                                   | Home                                                                                                               |
+| `?`                                   | Shows the key list                                                                                                 |
+| Click or tap in the scene             | Signpost arm → that space. Wagon → that project. Building → that stop. Telegraph office → contact. Campfire → home |
+| Drag                                  | Look around a little                                                                                               |
+| Browser Back                          | The previous place                                                                                                 |
 
 Career stops at both ends of the street. Projects wrap round the circle.
 
@@ -97,7 +97,7 @@ Everything is built in code from simple shapes (boxes, cylinders, cones, planes,
 
 ### Camp
 
-- **Campfire:** a ring of about eight stones, three crossed logs, a flame made of two or three additive cones that flicker, and about forty ember particles that rise and fade. One warm point light, flickering, is the main light on everything near the camp.
+- **Campfire:** a ring of eight stones, three logs crossed like the poles of a tipi, and a flame of three cones, one inside the next (`ember`, `fire`, `fireCore`), that add their light together and stretch and narrow with the flicker. Forty embers rise from the heart of the fire, drift a little and fade within three seconds (`core/embers.ts`); they are small squares whose size on screen is kept between 1.5 and 5 pixels. A soft halo 3 m across glows round it. One warm point light, flickering in step with the flames, is the main light on everything near the camp. Clicking the fire goes home. Under reduced motion the flames and embers hold still.
 - **Signpost:** a post with three arms: "Career" pointing toward the street, "Projects" toward the wagons, "Contact" toward the telegraph office. The lettering is drawn to a canvas texture. Each arm is clickable.
 - **Cactus (the guide):** a saguaro with two arms, a simple face (two eyes, a small mouth) and a neckerchief. It idles with a slow sway, waves one arm when the visitor arrives home, and turns to face the space the pointer is over in the dock. It never speaks in text.
 - **Horse:** a low-poly horse at the hitching post beside the telegraph office. It idles (tail flick, head dip). In the career space, from the stop where the figure gains it, it is on the street with the figure instead.
