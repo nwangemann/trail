@@ -58,7 +58,7 @@ Each station names a subject, a box of a given width and height, and the side to
 - **Room for the panel:** when one stop, one project or the contact card is open, a panel covers part of the window: the right side of a wide window, the bottom of a narrow one (`panelInset` and `PANEL` in `layout.ts`; the interface lays the panel out from the same numbers). The station moves the camera sideways, or aims it lower, so the subject sits in the middle of the part that stays free.
 - **Narrow screens:** where a narrow window pushes the project camera back past the fire, it rises to look over the flames. The home view narrows to the fire and the figure so it can stay close. The career overview cannot hold all seven stops on a portrait phone and shows the middle of the street.
 - **Travel:** position and target each move on a critically damped spring (`core/rig.ts`, omega 3.5, so a move settles in a little over a second). No fixed-duration tweens: a new route during a move simply changes the target. A long move also arcs upward in the middle, like a crane shot, which carries the camera over the wagons instead of through them.
-- **Look-around:** dragging turns the view by at most 12° left or right and 6° up or down; it springs back on release. It never changes the route.
+- **Look-around:** dragging with the mouse turns the view by at most 12° left or right and 6° up or down; the scene follows the pointer, and it springs back on release. It never changes the route, and a drag never counts as a click. On touch screens a one-finger drag is a swipe between items instead.
 - **Reduced motion:** with `prefers-reduced-motion`, the camera cuts to the station instead of travelling, and idle motion (flicker, sway, embers) is stilled or slowed.
 
 ## Controls

@@ -1,8 +1,18 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import type { Camera } from 'three';
 import { CAREER } from '../content/resume.ts';
 import { NO_INSET, panelInset, stationFor } from '../core/layout.ts';
-import { createRig, stepRig } from '../core/rig.ts';
+import {
+  createLook,
+  lookEnd,
+  lookMove,
+  lookStart,
+  lookTarget,
+  stepLook,
+  type LookState,
+} from '../core/look.ts';
+import { RIG_MAX_DT, createRig, stepRig, type Rig } from '../core/rig.ts';
 import type { Route } from '../core/route.ts';
 import { projectIndex, stopIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
@@ -13,10 +23,33 @@ const hasPanel = (route: Route) =>
   (route.space === 'career' && route.stop !== null) ||
   (route.space === 'projects' && route.project !== null);
 
+type Scratch = {
+  from: [number, number, number];
+  to: [number, number, number];
+  out: [number, number, number];
+};
+
+/** Copies the rig onto the camera, with the look-around offset turning only where it looks. */
+function aim(camera: Camera, rig: Rig, look: LookState, v: Scratch) {
+  const [px, py, pz] = rig.position;
+  const [tx, ty, tz] = rig.target;
+  v.from[0] = px.value;
+  v.from[1] = py.value + rig.lift;
+  v.from[2] = pz.value;
+  v.to[0] = tx.value;
+  v.to[1] = ty.value;
+  v.to[2] = tz.value;
+  camera.position.set(v.from[0], v.from[1], v.from[2]);
+  const [lx, ly, lz] = lookTarget(v.from, v.to, look.yaw.value, look.pitch.value, v.out);
+  camera.lookAt(lx, ly, lz);
+}
+
 /**
  * Moves the camera to the station of the current route (ADR 3). The station is worked out when
  * the route or the window's shape changes; each frame only advances the springs and copies them
- * to the camera. Nothing else in the app moves the camera. Renders nothing.
+ * to the camera. Nothing else in the app moves the camera. A mouse drag on the canvas turns the
+ * view a little and it eases back on release (`core/look.ts`); that changes where the camera
+ * looks, never where it stands or the route. Renders nothing.
  */
 export function CameraRig() {
   const route = useSyncExternalStore(subscribeRoute, currentRoute);
@@ -35,13 +68,41 @@ export function CameraRig() {
     [route, width, height],
   );
   const rig = useMemo(() => createRig(), []);
+  const look = useMemo(() => createLook(), []);
+  const scratch = useMemo<Scratch>(() => ({ from: [0, 0, 0], to: [0, 0, 0], out: [0, 0, 0] }), []);
+  const canvas = useThree((s) => s.gl.domElement);
+  useEffect(() => listenForLook(canvas, look), [canvas, look]);
 
   useFrame(({ camera }, delta) => {
-    stepRig(rig, station, delta, prefersReducedMotion());
-    const [px, py, pz] = rig.position;
-    const [tx, ty, tz] = rig.target;
-    camera.position.set(px.value, py.value + rig.lift, pz.value);
-    camera.lookAt(tx.value, ty.value, tz.value);
+    const reduced = prefersReducedMotion();
+    stepRig(rig, station, delta, reduced);
+    stepLook(look, Math.min(delta, RIG_MAX_DT), reduced);
+    aim(camera, rig, look, scratch);
   });
   return null;
+}
+
+/**
+ * Mouse drags on the canvas feed the look-around. Touch is left to swiping between items. The
+ * press starts on the canvas; moves and the release are read anywhere, so a drag that leaves
+ * the canvas still ends. Returns the clean-up.
+ */
+function listenForLook(canvas: HTMLCanvasElement, look: LookState): () => void {
+  const down = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse' && e.button === 0) lookStart(look, e.clientX, e.clientY);
+  };
+  const move = (e: PointerEvent) => lookMove(look, e.clientX, e.clientY);
+  const up = () => lookEnd(look);
+  canvas.addEventListener('pointerdown', down);
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+  window.addEventListener('blur', up);
+  return () => {
+    canvas.removeEventListener('pointerdown', down);
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', up);
+    window.removeEventListener('blur', up);
+  };
 }

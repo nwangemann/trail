@@ -35,3 +35,38 @@ test('the wheel does nothing over the dock, or at home', async ({ page }) => {
   await page.waitForTimeout(400);
   await expect(page).toHaveURL(/#\/$/);
 });
+
+test('a drag turns the view without opening what it started on; a click opens it', async ({
+  page,
+}) => {
+  await page.goto('/#/projects');
+  await expect(page.locator('canvas')).toBeVisible();
+  await page.waitForTimeout(500);
+  const box = (await page.locator('canvas').boundingBox())!;
+
+  // Find a wagon: a point where the cursor turns to a pointer.
+  let spot: { x: number; y: number } | null = null;
+  for (let fy = 0.2; fy < 0.8 && !spot; fy += 0.1) {
+    for (let fx = 0.1; fx < 0.9 && !spot; fx += 0.05) {
+      const x = box.x + box.width * fx;
+      const y = box.y + box.height * fy;
+      await page.mouse.move(x, y);
+      const style = (await page.locator('body').getAttribute('style')) ?? '';
+      if (style.includes('cursor: pointer')) spot = { x, y };
+    }
+  }
+  expect(spot).not.toBeNull();
+  const { x, y } = spot!;
+
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 80, y + 20, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/#\/projects$/);
+
+  // Let the view ease back, then a still click on the same spot opens the wagon.
+  await page.waitForTimeout(1200);
+  await page.mouse.click(x, y);
+  await expect(page).toHaveURL(/#\/projects\/[^/]+$/);
+});

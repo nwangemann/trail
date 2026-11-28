@@ -9,6 +9,7 @@ import {
   wagonPlacement,
   type Vec3,
 } from '../core/layout.ts';
+import { LOOK } from '../core/look.ts';
 import { PALETTE } from '../core/palette.ts';
 import { HOME, type Route } from '../core/route.ts';
 import { go } from '../state/route.ts';
@@ -42,6 +43,8 @@ function Block({
         onClick: (e: ThreeEvent<MouseEvent>) => {
           // Only the nearest box under the pointer answers.
           e.stopPropagation();
+          // React Three Fiber still sends a click after a drag; `delta` is how far it moved.
+          if (e.delta > LOOK.clickSlopPx) return;
           go(to);
         },
         onPointerOver: onOver,
