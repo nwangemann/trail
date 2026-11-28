@@ -121,7 +121,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `Screenshots.tsx`: a project's screenshots as a strip that scrolls sideways; each is a link to the full picture. The files are in `public/screenshots/` and load only while a panel that shows them is open (ADR 6).
 - `AboutPanel.tsx`: the About button, top right, and the dialog it opens for other engineers: the stack, how the scene is made, what the page does not do (`about.ts` holds the text). A native modal dialog: it holds focus and the keyboard, and Escape closes it.
 - `KeyHelp.tsx`: the Keys button and the key list it opens, which `?` opens too (`keys.ts` holds the list). `Hint.tsx`: one line above the dock on a first visit at home, gone at the first move.
-- `ContactCard.tsx`: the contact card at `#/contact`: name, title, and the GitHub and LinkedIn links, in the same panel shell with only Close.
+- `ContactCard.tsx`: the contact card at `#/contact`: the name, the title and the GitHub and LinkedIn links as two large buttons. It is as tall as its content, so everything on it is in view at once at any window size; it stands where a panel would (`panelInset`), and its links come before Close in the Tab order. `focus.ts` holds the hand-off of focus to the dock that it shares with `Panel.tsx`.
 - `ProjectList.tsx`: the legend of the projects overview: one link per wagon.
 - `Timeline.tsx`: the legend of the career overview: the seven stops as links with their years, role and organisation, in a strip above the dock that scrolls sideways on a narrow window.
 - `useWindowSize.ts`: the window's size, kept current.
@@ -146,4 +146,5 @@ Every object is built in code from simple shapes; nothing is downloaded.
   - `e2e/fallback.spec.ts`: without WebGL the plain resume stays, with no dock, panel or link back to the scene.
   - `e2e/print.spec.ts`: print gives the resume in black on white with link addresses and no controls, from the plain page and from the scene; the print button asks the browser to print.
   - `e2e/screenshots.spec.ts`: no screenshot is requested outside a project's panel; a panel shows its project's screenshots, loaded, sized and described; the strip works from the keyboard and on a phone.
+  - `e2e/contact.spec.ts`: at seven window sizes, both contact links are wholly in view when the card opens, inside the card, clear of the dock, and nothing scrolls; the links' names, safety and Tab order; focus from the keyboard; contrast; print.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.

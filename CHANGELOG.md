@@ -52,6 +52,8 @@
 ### Contact
 
 - The signpost by the fire: three arms pointing to Career, Projects and Contact, each clickable.
+- The contact card is reworked: a compact card with the two links as large buttons, both in view at once at every window size with nothing to scroll. Before, the LinkedIn link could sit below the fold of the sheet.
+- Closing a panel now hands focus to the dock's link for the section you land in (it could land on the one you left).
 - The telegraph office stands east of the camp, behind the cameras that look at the career stops: in its first place its roof hid a stop on a phone and its wires crossed the last stop. A layout test keeps it clear.
 - The telegraph office, with its poles and wires and the hitching post, and the contact card with the GitHub and LinkedIn links.
 

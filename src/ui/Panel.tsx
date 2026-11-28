@@ -2,18 +2,8 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { panelInset } from '../core/layout.ts';
 import { formatRoute, type Route } from '../core/route.ts';
 import { lastInputWasKeyboard } from '../state/input.ts';
+import { focusDock, focusDockAfterMove } from './focus.ts';
 import { useWindowSize } from './useWindowSize.ts';
-
-/**
- * Puts focus on the dock's current link once the route change has rendered. With `gone`, only
- * if that element has left the page by then (the panel really closed).
- */
-function focusDock(gone?: Element): void {
-  requestAnimationFrame(() => {
-    if (gone?.isConnected) return;
-    document.querySelector<HTMLElement>('.dock a[aria-current="page"]')?.focus();
-  });
-}
 
 /**
  * The panel for one stop or one project: a side panel on a wide window, a sheet above the dock
@@ -95,7 +85,7 @@ export function Panel({
         <nav className="panel-nav" aria-label={`${label} navigation`}>
           {series && <StepLink to={previous ?? null}>Previous</StepLink>}
           {series && <StepLink to={next ?? null}>Next</StepLink>}
-          <a href={formatRoute(close)} onClick={() => focusDock()}>
+          <a href={formatRoute(close)} onClick={focusDockAfterMove}>
             Close
           </a>
         </nav>
