@@ -49,11 +49,13 @@ npm run dev
 
 Then open http://localhost:5173.
 
+The browser tests need Playwright's browsers once: `npx playwright install chromium webkit`.
+
 ## Check it
 
 ```bash
 npm run check      # types, lint, formatting, unit tests, docs, bundle size
-npm run test:e2e   # the production build in headless Chromium
+npm run test:e2e   # the production build in Chromium, WebKit and a phone-sized WebKit
 npm run perf       # load times, frame work and draw calls on the GPU
 npm run test:pages # the production build under /trail/, as GitHub Pages serves it
 npm run shots      # retakes the link-preview card, public/social-card.jpg, on the GPU

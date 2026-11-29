@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { PROJECTS } from '../src/content/projects.ts';
 import { CAREER } from '../src/content/resume.ts';
 import { contrastFailures } from './contrast.ts';
+import { tab } from './keyboard.ts';
 
 // Accessibility: every route by keyboard alone with a visible focus ring, reduced motion,
 // and text over the scene held to WCAG AA contrast.
@@ -69,58 +70,60 @@ test('every route is reachable with the keys alone', async ({ page }) => {
   await press('1', /#\/$/);
 });
 
-test('Tab reaches every control, in a sensible order, and each shows its focus', async ({
-  page,
-}) => {
-  for (const [path, expected] of [
-    ['/', ['Keys', 'About', 'Plain resume', 'Home', 'Career', 'Projects', 'Contact']],
-    [
-      '/#/career/hovrtek',
+test(
+  'Tab reaches every control, in a sensible order, and each shows its focus',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    for (const [path, expected] of [
+      ['/', ['Keys', 'About', 'Plain resume', 'Home', 'Career', 'Projects', 'Contact']],
       [
-        'Keys',
-        'About',
-        'Plain resume',
-        'Home',
-        'Career',
-        'Projects',
-        'Contact',
-        'Previous',
-        'Next',
-        'Close',
+        '/#/career/hovrtek',
+        [
+          'Keys',
+          'About',
+          'Plain resume',
+          'Home',
+          'Career',
+          'Projects',
+          'Contact',
+          'Previous',
+          'Next',
+          'Close',
+        ],
       ],
-    ],
-    [
-      '/#/projects',
       [
-        'Keys',
-        'About',
-        'Plain resume',
-        'Home',
-        'Career',
-        'Projects',
-        'Contact',
-        PROJECTS[0]!.title,
+        '/#/projects',
+        [
+          'Keys',
+          'About',
+          'Plain resume',
+          'Home',
+          'Career',
+          'Projects',
+          'Contact',
+          PROJECTS[0]!.title,
+        ],
       ],
-    ],
-  ] as const) {
-    // A fresh page each time: a change of address alone would keep the last focus.
-    await page.goto('about:blank');
-    await ready(page, path);
-    const stops: { name: string; ring: boolean }[] = [];
-    for (let i = 0; i < expected.length; i++) {
-      await page.keyboard.press('Tab');
-      stops.push(await focused(page));
+    ] as const) {
+      // A fresh page each time: a change of address alone would keep the last focus.
+      await page.goto('about:blank');
+      await ready(page, path);
+      const stops: { name: string; ring: boolean }[] = [];
+      for (let i = 0; i < expected.length; i++) {
+        await tab(page);
+        stops.push(await focused(page));
+      }
+      expect(
+        stops.map((s) => s.name),
+        path,
+      ).toEqual([...expected]);
+      expect(
+        stops.filter((s) => !s.ring).map((s) => s.name),
+        path,
+      ).toEqual([]);
     }
-    expect(
-      stops.map((s) => s.name),
-      path,
-    ).toEqual([...expected]);
-    expect(
-      stops.filter((s) => !s.ring).map((s) => s.name),
-      path,
-    ).toEqual([]);
-  }
-});
+  },
+);
 
 test('Enter on a focused link moves the scene: the whole tour needs no pointer', async ({
   page,
@@ -196,7 +199,7 @@ test('the About dialog meets AA contrast and holds focus', async ({ page }) => {
   expect(await contrastFailures(page)).toEqual([]);
   // Tab never reaches the page behind the dialog.
   for (let i = 0; i < 4; i++) {
-    await page.keyboard.press('Tab');
+    await tab(page);
     const where = await dialog.evaluate((d) =>
       d.contains(document.activeElement) || document.activeElement === document.body
         ? 'dialog'

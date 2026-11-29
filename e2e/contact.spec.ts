@@ -3,6 +3,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { PROFILE } from '../src/content/resume.ts';
 import { contrastFailures } from './contrast.ts';
+import { tab } from './keyboard.ts';
 
 // The contact card: both links are in view the moment it opens, at every window size, with
 // nothing to scroll and nothing to resize.
@@ -35,6 +36,9 @@ for (const [width, height] of SIZES) {
     const card = page.getByRole('complementary', { name: 'Contact' });
     await expect(card).toBeVisible();
     await expect(card.getByRole('heading', { level: 2 })).toHaveText(PROFILE.name);
+    // Measured once the plain resume has finished fading out under the scene (it is in the
+    // page for that moment, and WebKit takes longer to get there).
+    await expect(page.locator('.resume-layer')).toHaveCount(0);
 
     const dock = await box(page.getByRole('navigation', { name: 'Sections' }));
     const corner = await box(page.locator('.corner-links'));
@@ -105,9 +109,9 @@ test('the links are safe, named, first in the Tab order, and take focus from the
     await expect(links[i]!).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(links[i]!).toHaveAccessibleName(`${link.label} ${link.text} (opens in a new tab)`);
   }
-  await page.keyboard.press('Tab');
+  await tab(page);
   await expect(links[1]!).toBeFocused();
-  await page.keyboard.press('Tab');
+  await tab(page);
   await expect(card.getByRole('link', { name: 'Close' })).toBeFocused();
   // Only the two profiles and Close (ADR 4).
   await expect(card.getByRole('link')).toHaveCount(PROFILE.links.length + 1);

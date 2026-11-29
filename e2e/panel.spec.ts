@@ -79,30 +79,32 @@ test('opened from the keyboard, the panel takes focus and the arrows still step'
   ).toBeFocused();
 });
 
-test('the panel is a sheet above the dock on a phone and a side panel on a wide window', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/#/career/busyhuman');
-  const panel = page.getByRole('complementary', { name: 'Career stop' });
-  const dock = page.getByRole('navigation', { name: 'Sections' });
-  const sheet = (await panel.boundingBox())!;
-  const dockBox = (await dock.boundingBox())!;
-  expect(sheet.width).toBe(375);
-  expect(sheet.y + sheet.height).toBeLessThanOrEqual(dockBox.y);
-  // It starts where the camera expects it: 45% of the window from the bottom.
-  expect(sheet.y).toBeCloseTo(812 * 0.55, 0);
+test(
+  'the panel is a sheet above the dock on a phone and a side panel on a wide window',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/#/career/busyhuman');
+    const panel = page.getByRole('complementary', { name: 'Career stop' });
+    const dock = page.getByRole('navigation', { name: 'Sections' });
+    const sheet = (await panel.boundingBox())!;
+    const dockBox = (await dock.boundingBox())!;
+    expect(sheet.width).toBe(375);
+    expect(sheet.y + sheet.height).toBeLessThanOrEqual(dockBox.y);
+    // It starts where the camera expects it: 45% of the window from the bottom.
+    expect(sheet.y).toBeCloseTo(812 * 0.55, 0);
 
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await expect(panel).toHaveCSS('width', '420px');
-  const side = (await panel.boundingBox())!;
-  expect(side.x + side.width).toBe(1280);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(panel).toHaveCSS('width', '420px');
+    const side = (await panel.boundingBox())!;
+    expect(side.x + side.width).toBe(1280);
 
-  // Scrolling the panel's text does not step along the street.
-  await panel.getByRole('group').hover();
-  await page.mouse.wheel(0, 600);
-  await expect(page).toHaveURL(/#\/career\/busyhuman$/);
-});
+    // Scrolling the panel's text does not step along the street.
+    await panel.getByRole('group').hover();
+    await page.mouse.wheel(0, 600);
+    await expect(page).toHaveURL(/#\/career\/busyhuman$/);
+  },
+);
 
 test('the career overview lists every stop, and each entry opens its stop', async ({ page }) => {
   await page.goto('/#/career');
@@ -177,7 +179,10 @@ test('About opens a dialog that holds the keyboard, and Escape closes it without
   await page.goto('/#/career/hovrtek');
   await expect(page.getByRole('status')).toHaveText(/stop 5 of 7$/);
   const about = page.getByRole('button', { name: 'About' });
-  await about.click();
+  // Opened from the keyboard: focus coming back to the button is for keyboard users, and
+  // Safari does not focus a button that is clicked.
+  await about.focus();
+  await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'About this site' });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('three.js');
@@ -196,28 +201,41 @@ test('About opens a dialog that holds the keyboard, and Escape closes it without
   await expect(about).toBeFocused();
 });
 
-test('? opens the key list, and Escape closes it without moving', async ({ page }) => {
-  await page.goto('/#/projects');
-  await expect(page.getByRole('status')).toHaveText(/^Projects/);
-  await page.keyboard.press('?');
-  const keys = page.getByRole('dialog', { name: 'Keys' });
-  await expect(keys).toBeVisible();
-  await expect(keys).toContainText('the role before this one');
-  await page.keyboard.press('Escape');
-  await expect(keys).toBeHidden();
-  await expect(page).toHaveURL(/#\/projects$/);
-  // The button opens the same list.
-  await page.getByRole('button', { name: 'Keys' }).click();
-  await expect(keys).toBeVisible();
-});
+test(
+  '? opens the key list, and Escape closes it without moving',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.goto('/#/projects');
+    await expect(page.getByRole('status')).toHaveText(/^Projects/);
+    await page.keyboard.press('?');
+    const keys = page.getByRole('dialog', { name: 'Keys' });
+    await expect(keys).toBeVisible();
+    await expect(keys).toContainText('the role before this one');
+    await page.keyboard.press('Escape');
+    await expect(keys).toBeHidden();
+    await expect(page).toHaveURL(/#\/projects$/);
+    // The button opens the same list.
+    await page.getByRole('button', { name: 'Keys' }).click();
+    await expect(keys).toBeVisible();
+  },
+);
 
-test('the first-visit hint shows at home and goes at the first move', async ({ page }) => {
+test('the first-visit hint shows at home and goes at the first move', async ({
+  page,
+  isMobile,
+}) => {
   await page.goto('/');
-  const hint = page.getByText('Use the dock or the arrow keys');
+  // A touch screen gets the touch wording, and moves with the dock.
+  const hint = page.getByText(
+    isMobile ? 'Use the dock, or swipe' : 'Use the dock or the arrow keys',
+  );
   await expect(hint).toBeVisible();
-  await page.keyboard.press('2');
+  const dock = page.getByRole('navigation', { name: 'Sections' });
+  if (isMobile) await dock.getByRole('link', { name: 'Career' }).tap();
+  else await page.keyboard.press('2');
   await expect(hint).toBeHidden();
-  await page.keyboard.press('1');
+  if (isMobile) await dock.getByRole('link', { name: 'Home' }).tap();
+  else await page.keyboard.press('1');
   await expect(page).toHaveURL(/#\/$/);
   await page.waitForTimeout(800);
   await expect(hint).toBeHidden();

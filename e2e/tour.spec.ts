@@ -71,11 +71,13 @@ for (const route of ROUTES) {
     const canvas = page.locator('canvas');
     await expect(canvas).toBeVisible();
     await page.waitForTimeout(500);
-    const share = (await page.evaluate(flatShare(await canvas.screenshot()))) as number;
-    expect(share, 'the canvas is one flat colour').toBeLessThan(0.9);
-
+    // Checked before the screenshot: in WebKit, Playwright takes one by adding a stylesheet of
+    // its own, which the page's policy rightly refuses.
     expect(problems).toEqual([]);
     expect(await page.evaluate('window.violations')).toEqual([]);
+
+    const share = (await page.evaluate(flatShare(await canvas.screenshot()))) as number;
+    expect(share, 'the canvas is one flat colour').toBeLessThan(0.9);
   });
 }
 

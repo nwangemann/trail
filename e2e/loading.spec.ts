@@ -64,7 +64,8 @@ test('the line fills by real steps, and the mark fades out as the scene fades in
   page,
 }) => {
   await slowScene(page, 1500);
-  await page.goto('/#/career');
+  // Not waiting for the load event: in WebKit it waits for the held-back script too.
+  await page.goto('/#/career', { waitUntil: 'commit' });
   const line = page.locator('.loader-line');
   await expect(page.locator('.loader')).toBeVisible();
   const filled = () => line.evaluate((el) => getComputedStyle(el).getPropertyValue('--filled'));

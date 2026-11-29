@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { tab } from './keyboard.ts';
 
 test('the keys move through the sections and back home', async ({ page }) => {
   await page.goto('/');
@@ -31,7 +32,7 @@ test('the dock marks the current section and is reachable with Tab', async ({ pa
   // Tab until a dock link has focus; it must be within the first few stops.
   const focused = dock.locator('a:focus');
   for (let i = 0; i < 6 && (await focused.count()) === 0; i++) {
-    await page.keyboard.press('Tab');
+    await tab(page);
   }
   await expect(focused).toHaveCount(1);
   await expect(focused).toHaveCSS('outline-style', 'solid');

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PROJECTS } from '../src/content/projects.ts';
+import { tab } from './keyboard.ts';
 
 // A project's panel shows the screenshots from its README; nothing else loads them.
 
@@ -96,7 +97,7 @@ test('the strip works from the keyboard: Tab reaches each picture, and it shows 
     // An arrow key here scrolls the strip; it does not leave the project.
     await page.keyboard.press('ArrowRight');
     await expect(page).toHaveURL(new RegExp(`#/projects/${project.name}$`));
-    await page.keyboard.press('Tab');
+    await tab(page);
   }
 });
 

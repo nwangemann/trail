@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 import base from './playwright.config.ts';
 
 // `npm run test:pages`: the production build served under `/trail/`, as GitHub Pages serves it
@@ -8,6 +8,8 @@ export default defineConfig({
   ...base,
   testDir: 'e2e/pages',
   testIgnore: [],
+  // The path a request takes does not depend on the browser: Chromium alone.
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   use: { ...base.use, baseURL: 'http://localhost:4179' },
   webServer: {
     command:

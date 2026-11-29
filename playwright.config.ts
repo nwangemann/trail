@@ -14,7 +14,13 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: 'http://localhost:4177' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    // A phone: touch, no mouse wheel, no Keys button. Tests of desktop input are tagged
+    // `@desktop` and left out here.
+    { name: 'phone', use: { ...devices['iPhone 15'] }, grepInvert: /@desktop/ },
+  ],
   webServer: {
     command: 'npm run build && npm run preview -- --port 4177 --strictPort',
     url: 'http://localhost:4177',

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The browser tests run in WebKit (Safari's engine) and on an iPhone-sized touch screen as well as Chromium, each as its own CI job. On Safari the page no longer adds a second preload link for a script the app has already asked for.
+
 ## 0.3.0 — 2026-11-28
 
 - A Content Security Policy: the page loads only from its own origin and runs only the inline code the build wrote, named by hash (ADR 8). The browser tests fail on any violation.
