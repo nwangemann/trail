@@ -72,10 +72,15 @@ test('the line fills by real steps, and the mark fades out as the scene fades in
   await expect.poll(filled).toBe('40%');
   await expect(page.locator('.world.ready')).toBeAttached({ timeout: 15_000 });
   // At the hand-off it is fading and out of reach, while the scene's status takes over.
-  const leaving = page.locator('.loader.leaving');
-  if ((await leaving.count()) > 0) {
-    await expect(leaving).toHaveAttribute('aria-hidden', 'true');
-    await expect(leaving).toHaveCSS('transition-property', 'opacity');
+  // Read in one step: on a slow machine the fade can end, and the mark go, between two reads.
+  const leaving = await page
+    .locator('.loader.leaving')
+    .evaluateAll((els) =>
+      els.map((el) => [el.getAttribute('aria-hidden'), getComputedStyle(el).transitionProperty]),
+    );
+  for (const [hidden, transition] of leaving) {
+    expect(hidden).toBe('true');
+    expect(transition).toBe('opacity');
   }
   await expect(page.locator('.loader')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText(/^Career/);
