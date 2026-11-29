@@ -8,4 +8,6 @@
 
 The app makes no runtime API calls: what the page shows is what was committed. The screenshots are files of this site, requested only while a project's panel is open. The GitHub API needs a token even for public data; the script reads it from the `GITHUB_TOKEN` environment variable and stores nothing. If the request fails or the answer has an unexpected shape, the script stops and leaves the file as it was.
 
+The refresh is run by hand, never on a schedule: locally with `npm run pinned`, or on GitHub with the `refresh-pinned` workflow (Actions tab, or `gh workflow run refresh-pinned.yml`), which uses the workflow's own token and commits and deploys only when the list changed.
+
 A repository that is newly pinned appears after the next refresh. Until it has its own model in the scene, it is shown with a generic one and with tags taken from its language and topics.

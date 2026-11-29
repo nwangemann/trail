@@ -7,6 +7,7 @@
 - Project scaffold: Vite, React, strict TypeScript, oxlint, Prettier, Vitest, Playwright, commit hooks and docs.
 - Resume content as typed data (`src/content`), shown as a plain HTML page.
 - Pinned repositories fetched by `npm run pinned` into `src/content/pinned.json`.
+- A `refresh-pinned` workflow, started by hand, that refreshes the pinned list and commits and deploys it when it changed.
 
 ### World shell
 

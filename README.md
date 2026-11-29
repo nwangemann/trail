@@ -63,6 +63,14 @@ npm run perf       # load times, frame work and draw calls on the GPU
 GITHUB_TOKEN=$(gh auth token) npm run pinned
 ```
 
+Or on GitHub, from the Actions tab (**refresh-pinned**, Run workflow) or from a terminal:
+
+```bash
+gh workflow run refresh-pinned.yml
+```
+
+The workflow runs only when started by hand. If the pinned list changed, it runs the checks, commits `src/content/pinned.json` to `main` and deploys that commit; with no change it does nothing.
+
 ## Docs
 
 - [The world: map, spaces, controls and look](docs/world.md)

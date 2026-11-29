@@ -18,5 +18,5 @@ The resume will change, and the pinned projects change whenever the GitHub profi
 ## Consequences
 
 - Updating the resume is an edit to one file, checked by tests (ids, date order, steady progression).
-- The pinned list is as fresh as the last refresh. A scheduled workflow can run the script and redeploy once the site is hosted.
+- The pinned list is as fresh as the last refresh. The refresh is started by hand, locally or with the `refresh-pinned` workflow, which commits and redeploys only when the list changed. It is not scheduled, so the site never changes without the author starting it.
 - A newly pinned project appears at once with the generic model; giving it its own model is a small, separate change.

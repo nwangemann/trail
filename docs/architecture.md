@@ -12,6 +12,7 @@ Each layer imports only from the layers above it in this list. The one exception
 - `src/App.tsx`: the page. Its first render is the plain resume; then it loads the scene over it, and brings the resume back whenever the scene cannot draw.
 - `src/prerender.tsx` and `scripts/prerender.ts`: render that first render into `index.html` at build time (ADR 5).
 - `scripts`: Node scripts run by hand, by the build or in CI, such as the pinned-projects refresh.
+- `.github/workflows`: `check` (the checks and browser tests on every push and pull request) and `refresh-pinned` (the pinned refresh, started by hand).
 
 ## How a move works
 
