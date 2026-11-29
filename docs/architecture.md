@@ -10,7 +10,7 @@ Each layer imports only from the layers above it in this list. The one exception
 - `src/scene`: React Three Fiber components, loaded as their own chunk. They read positions from `core/layout.ts` and content from `src/content`; they hold no resume text and no layout numbers of their own.
 - `src/ui`: the DOM interface: the plain resume, and the controls over the scene.
 - `src/App.tsx`: the page. Its first render is the plain resume; then it loads the scene over it, and brings the resume back whenever the scene cannot draw.
-- `src/prerender.tsx` and `scripts/prerender.ts`: render that first render into `index.html` at build time (ADR 5).
+- `src/prerender.tsx` and `scripts/prerender.ts`: render that first render into `index.html` at build time (ADR 5), with the JSON-LD `Person` in the head (ADR 7).
 - `scripts`: Node scripts run by hand, by the build or in CI, such as the pinned-projects refresh.
 - `.github/workflows`: `check` (the checks, the browser tests and the base-path test on every push and pull request), `deploy` (GitHub Pages, built with `--base "/<repo>/"`, when a `v*` tag is pushed or by hand; ADR 7) and `refresh-pinned` (the pinned refresh, started by hand, which deploys `main` when the list changed).
 
@@ -67,6 +67,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `sky.ts`: the dusk sky as data: the gradient's stops, the sun's glow, and a seeded field of stars (the same sky every time).
 - `palette.ts`: every colour, with `contrast` to test text against WCAG AA, and `SCRIM_ALPHA`, how opaque the dark backdrop behind text over the scene must be for that text to pass over the brightest thing behind it.
 - `pinned.ts`: the GraphQL query for pinned repositories and `parsePinned`, which validates the answer.
+- `person.ts`: `personLd`, the schema.org `Person` built from `PROFILE` and the current role, and `scriptJson`, which makes JSON safe inside a `<script>`. The build writes it into `index.html` (ADR 7).
 - `damp.ts`: frame-rate independent smoothing and a critically damped spring.
 - `quality.ts`: the adaptive resolution governor. `frame-stats.ts`: rolling frame-time statistics for the performance overlay.
 
@@ -140,6 +141,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `npm run test:pages` builds with `--base /trail/` and runs `e2e/pages/` against it (`playwright.pages.config.ts`, port 4179): no request leaves the base or fails while the scene loads, each space and a project's screenshots open, and the plain page and icon load (ADR 7). The main e2e config leaves `e2e/pages` and `e2e/perf` out.
 - `npm run size:check` builds the app and holds the gzipped JavaScript under its ceilings (`scripts/size-check.mjs`, copied from solar); it also prints where the bytes go, by package.
 - Unit tests (`*.test.ts` next to the code) cover `src/core` and `src/content`. The content tests check the data itself: ids are link-safe and unique, stops are in date order, no stop steps backward.
+- `scripts/share-meta.test.ts` checks the link-preview tags in `index.html`: their URLs are `package.json`'s `homepage`, the title matches `PROFILE`, and `public/social-card.jpg` is at the size the tags state and under 300 KB. `npm run shots` (`playwright.shots.config.ts`, `e2e/shots/`) retakes the card from the production build on the GPU; it is run by hand after a visible change at home.
 - `scripts/screenshots.test.ts` checks that every screenshot the content lists is on disk, at the size the content says, and under its weight limit.
 - `scripts/three-catalogue.test.ts` checks that every three.js class the scene uses is in the list the production build keeps.
 - Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in headless Chromium:

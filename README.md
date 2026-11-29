@@ -56,6 +56,7 @@ npm run check      # types, lint, formatting, unit tests, docs, bundle size
 npm run test:e2e   # the production build in headless Chromium
 npm run perf       # load times, frame work and draw calls on the GPU
 npm run test:pages # the production build under /trail/, as GitHub Pages serves it
+npm run shots      # retakes the link-preview card, public/social-card.jpg, on the GPU
 ```
 
 ## Release

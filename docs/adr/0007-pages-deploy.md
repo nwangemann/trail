@@ -31,3 +31,15 @@ GitHub Pages, deployed by `.github/workflows/deploy.yml`, copied from solar unch
 - A release is: move the changelog's Unreleased entries under the version, set `version` in `package.json`, tag `vX.Y.Z`, push the tag.
 - A new absolute URL that skips Vite breaks under `/trail/`; `npm run test:pages` catches it.
 - Pages sets its own short cache headers; Vite's hashed file names keep updates safe. Screenshots are not hashed (`public/screenshots/`), so a changed picture can take a few minutes to reach a returning visitor.
+
+## Amendment, 2026-11-28: link previews and the JSON-LD Person
+
+A shared link should unfurl with a picture and a sentence, and link-preview crawlers need absolute URLs, so they point at the Pages address. As in solar:
+
+- `index.html` carries `og:*` and `twitter:card` tags, a canonical link and `theme-color` (the page's panel colour), with `og:url` and `og:image` under `package.json`'s `homepage`.
+- The card is `public/social-card.jpg`, 1280 × 640, a JPEG under 300 KB (about 76 KB): the home view at dusk, the title block with the name and role beside the fire, with the dock and buttons hidden. `npm run shots` (`playwright.shots.config.ts`, `e2e/shots/`) takes it from the production build in Chromium on the GPU. It is run by hand after a visible change at home, not in CI.
+- `scripts/share-meta.test.ts` checks that the tags exist, that their URLs match `homepage`, that the title matches the resume content, and that the card is bundled at the size the tags state.
+
+Added for a resume: a schema.org `Person` as JSON-LD, so search engines read who the page is about. It is built from `PROFILE` and the current role by `personLd` (`src/core/person.ts`, unit-tested, with no email or phone) and written into the head by the prerender at build time, so the resume text still lives only in `src/content`. `npm run test:pages` checks it in the built page.
+
+If the repository or its Pages address changes, `homepage` and these tags change with it.
