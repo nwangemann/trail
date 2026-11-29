@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.0 — 2026-11-28
+
+The first release.
+
 ### Foundation
 
 - Project scaffold: Vite, React, strict TypeScript, oxlint, Prettier, Vitest, Playwright, commit hooks and docs.
