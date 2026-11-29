@@ -588,9 +588,12 @@ kbd {
 }
 
 .contact-sheet {
-  left: 50%;
+  /* Centred by its margins, not a transform: a transform can leave it a fraction of a pixel
+     off the window's grid, which WebKit counts as not wholly in view. */
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   bottom: var(--dock-clear);
-  transform: translateX(-50%);
   /* The full width of a phone, like the other sheets; no wider than it needs on a tablet. */
   width: min(34rem, 100%);
   border-radius: 0.5rem 0.5rem 0 0;

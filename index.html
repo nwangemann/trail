@@ -43,8 +43,13 @@
         var early = /*scene-chunks*/ [];
         requestAnimationFrame(function () {
           for (var i = 0; i < early.length; i++) {
-            // WebKit can run the app before this frame; its own preload is then already here.
-            if (document.querySelector('link[href="' + early[i] + '"]')) continue;
+            // The app can run before this frame (in WebKit, or on a slow machine); its own
+            // preload is then already here, with an absolute address.
+            var url = new URL(early[i], location.href).href;
+            var links = document.getElementsByTagName('link');
+            var have = false;
+            for (var j = 0; j < links.length; j++) if (links[j].href === url) have = true;
+            if (have) continue;
             var link = document.createElement('link');
             link.rel = 'modulepreload';
             link.crossOrigin = '';
