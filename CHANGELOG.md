@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 — 2026-11-28
+
 - Shared links unfurl with a card, a title and a sentence (Open Graph and Twitter tags, `public/social-card.jpg`, retaken by `npm run shots`). The page carries a schema.org `Person` as JSON-LD, built from the resume content at build time.
 
 ## 0.1.0 — 2026-11-28
