@@ -12,7 +12,7 @@ Each layer imports only from the layers above it in this list. The one exception
 - `src/App.tsx`: the page. Its first render is the plain resume; then it loads the scene over it, and brings the resume back whenever the scene cannot draw.
 - `src/prerender.tsx` and `scripts/prerender.ts`: render that first render into `index.html` at build time (ADR 5).
 - `scripts`: Node scripts run by hand, by the build or in CI, such as the pinned-projects refresh.
-- `.github/workflows`: `check` (the checks and browser tests on every push and pull request) and `refresh-pinned` (the pinned refresh, started by hand).
+- `.github/workflows`: `check` (the checks, the browser tests and the base-path test on every push and pull request), `deploy` (GitHub Pages, built with `--base "/<repo>/"`, when a `v*` tag is pushed or by hand; ADR 7) and `refresh-pinned` (the pinned refresh, started by hand, which deploys `main` when the list changed).
 
 ## How a move works
 
@@ -137,6 +137,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 ## Testing
 
 - `npm run perf` measures load times, frame work and draw calls on the GPU (`e2e/perf/perf.spec.ts`, `playwright.perf.config.ts`); `docs/performance.md` has the results.
+- `npm run test:pages` builds with `--base /trail/` and runs `e2e/pages/` against it (`playwright.pages.config.ts`, port 4179): no request leaves the base or fails while the scene loads, each space and a project's screenshots open, and the plain page and icon load (ADR 7). The main e2e config leaves `e2e/pages` and `e2e/perf` out.
 - `npm run size:check` builds the app and holds the gzipped JavaScript under its ceilings (`scripts/size-check.mjs`, copied from solar); it also prints where the bytes go, by package.
 - Unit tests (`*.test.ts` next to the code) cover `src/core` and `src/content`. The content tests check the data itself: ids are link-safe and unique, stops are in date order, no stop steps backward.
 - `scripts/screenshots.test.ts` checks that every screenshot the content lists is on disk, at the size the content says, and under its weight limit.

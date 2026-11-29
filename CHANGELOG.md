@@ -8,6 +8,7 @@
 - Resume content as typed data (`src/content`), shown as a plain HTML page.
 - Pinned repositories fetched by `npm run pinned` into `src/content/pinned.json`.
 - The About dialog links to the source on GitHub, the architecture and the decisions.
+- Releases deploy to GitHub Pages when a `v*` tag is pushed (ADR 7); `npm run test:pages` checks the build under the repository's path, in CI too.
 - A `refresh-pinned` workflow, started by hand, that refreshes the pinned list and commits and deploys it when it changed.
 
 ### World shell
