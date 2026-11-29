@@ -6,6 +6,9 @@ export default defineConfig({
   // The measurements in e2e/perf run on their own (`npm run perf`).
   testIgnore: ['**/perf/**'],
   fullyParallel: true,
+  // CI renders WebGL on the CPU: one worker keeps two scenes from sharing it (as in solar).
+  ...(process.env.CI ? { workers: 1 } : {}),
+  timeout: process.env.CI ? 120_000 : 30_000,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: 'http://localhost:4177' },

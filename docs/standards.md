@@ -8,6 +8,7 @@
 - Tone: all visible text is plain, professional and neutral. The theme is visual.
 - Accessibility: everything the scene offers is reachable by keyboard and by screen reader through the DOM (dock, panels, plain resume). Visible focus ring, WCAG AA text contrast (tested in `palette.test.ts`, and against the scene's own pixels in the browser tests), and `prefers-reduced-motion` replaces camera travel with a cut.
 - Conventional Commits. `npm run check` must pass before every commit (pre-commit hook) and in CI.
+- CI also runs the browser tests (`npm run test:e2e`). There WebGL is drawn on the CPU, so they run one at a time with 120 s per test; locally they run in parallel with 30 s.
 - Every data source is recorded in `docs/data-sources.md`; every dependency in `docs/dependencies.md` (`npm run docs:check` enforces this).
 
 ## Budgets
