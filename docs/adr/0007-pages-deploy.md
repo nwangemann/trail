@@ -22,7 +22,7 @@ GitHub Pages, deployed by `.github/workflows/deploy.yml`, copied from solar unch
 - Every asset path goes through Vite: screenshots are requested as `import.meta.env.BASE_URL + path`, the prerender writes the early-loaded scene chunks under the base, and `index.html`'s icon is rewritten by the build.
 - **The base path is tested.** `npm run test:pages` (`playwright.pages.config.ts`, `e2e/pages/`) builds with `--base /trail/`, serves it on port 4179 and fails on any request outside `/trail/` or answered with an error, while it loads the scene, opens each space by its link, opens a project with screenshots and loads the plain page and its icon. CI runs it after the browser tests.
 - Deep links are hash-based (`#/career/<stop>`, ADR 3), so Pages needs no 404 fallback for routes.
-- The Pages source is "GitHub Actions", set once in the repository settings.
+- The Pages source is "GitHub Actions", set once in the repository settings. Turning it on creates a `github-pages` environment that lets only `main` deploy; a deployment rule for tags matching `v*` is added to it (Settings, Environments), or a tag's deploy is refused.
 - **The pinned refresh is the one exception to "releases only".** When the `refresh-pinned` workflow, started by hand, finds a changed list, it commits it to `main` and starts the deploy with that commit as `ref`, so what goes live is `main` at that moment. A push made with the workflow's token starts no other workflow, which is why it starts the deploy by name. Run the refresh only when `main` is fit to publish, or untick its `deploy` input and release with a tag later.
 
 ## Consequences
