@@ -10,7 +10,7 @@ Each layer imports only from the layers above it in this list. The one exception
 - `src/scene`: React Three Fiber components, loaded as their own chunk. They read positions from `core/layout.ts` and content from `src/content`; they hold no resume text and no layout numbers of their own.
 - `src/ui`: the DOM interface: the plain resume, and the controls over the scene.
 - `src/App.tsx`: the page. Its first render is the plain resume; then it loads the scene over it, and brings the resume back whenever the scene cannot draw.
-- `src/prerender.tsx` and `scripts/prerender.ts`: render that first render into `index.html` at build time (ADR 5), with the JSON-LD `Person` in the head (ADR 7).
+- `src/prerender.tsx` and `scripts/prerender.ts`: render that first render into `index.html` at build time (ADR 5), with the JSON-LD `Person` in the head (ADR 7) and, last, the Content Security Policy with the hashes of the finished page's inline code (ADR 8).
 - `scripts`: Node scripts run by hand, by the build or in CI, such as the pinned-projects refresh.
 - `.github/workflows`: `check` (the checks, the browser tests and the base-path test on every push and pull request), `deploy` (GitHub Pages, built with `--base "/<repo>/"`, when a `v*` tag is pushed or by hand; ADR 7) and `refresh-pinned` (the pinned refresh, started by hand, which deploys `main` when the list changed).
 
@@ -67,6 +67,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `sky.ts`: the dusk sky as data: the gradient's stops, the sun's glow, and a seeded field of stars (the same sky every time).
 - `palette.ts`: every colour, with `contrast` to test text against WCAG AA, and `SCRIM_ALPHA`, how opaque the dark backdrop behind text over the scene must be for that text to pass over the brightest thing behind it.
 - `pinned.ts`: the GraphQL query for pinned repositories and `parsePinned`, which validates the answer.
+- `csp.ts`: `contentSecurityPolicy`, the page's Content Security Policy from the hashes of its inline script and style attributes; the build writes it into `index.html` (ADR 8).
 - `person.ts`: `personLd`, the schema.org `Person` built from `PROFILE` and the current role, and `scriptJson`, which makes JSON safe inside a `<script>`. The build writes it into `index.html` (ADR 7).
 - `damp.ts`: frame-rate independent smoothing and a critically damped spring.
 - `quality.ts`: the adaptive resolution governor. `frame-stats.ts`: rolling frame-time statistics for the performance overlay.

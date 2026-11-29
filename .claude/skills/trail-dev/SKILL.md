@@ -78,3 +78,4 @@ The workspace `.claude/launch.json` defines `trail-web` on port 5177. Start it w
 - Where he travels is `core/trail.ts` (one line, three marks); how a ride goes is `core/journey.ts`; how the camera keeps pace is `RIG_FOLLOW` in `core/rig.ts`. No horse is drawn in Projects (`horseShown`). To judge a ride, shoot it part-way: `ARGS="<out> 1280x720 home contact 1000" … dev/shot1.mjs`.
 - In a browser test with `?perf`, `getByRole('status')` matches the overlay too (an `<output>`): use `p[role="status"]` for the route's line.
 
+- The built page has a Content Security Policy (ADR 8): a browser test cannot use `page.addStyleTag` or load a `data:` image. Hide elements through `el.style` in `page.evaluate`, and decode a screenshot with `createImageBitmap(new Blob([bytes]))` (see `e2e/contrast.ts`). A test that only takes pictures may use `test.use({ bypassCSP: true })`. The dev server has no policy, so a violation shows only in the build.

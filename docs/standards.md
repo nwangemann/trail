@@ -5,6 +5,7 @@
 - `src/core` stays free of React, three and DOM imports and is unit-tested. `src/content` holds all resume text.
 - One source of truth each: content in `src/content`, positions and camera stations in `src/core/layout.ts`, links in `src/core/route.ts`, colours in `src/core/palette.ts`.
 - Per-frame code mutates refs and reused objects; it allocates nothing and never sets React state.
+- Security: the built page carries a Content Security Policy (ADR 8). Everything loads from the site's own origin, and the only inline code is what the build wrote, named by hash. No `'unsafe-inline'`, no `'unsafe-eval'`, no other hosts.
 - Tone: all visible text is plain, professional and neutral. The theme is visual.
 - Accessibility: everything the scene offers is reachable by keyboard and by screen reader through the DOM (dock, panels, plain resume). Visible focus ring, WCAG AA text contrast (tested in `palette.test.ts`, and against the scene's own pixels in the browser tests), and `prefers-reduced-motion` replaces camera travel with a cut.
 - Conventional Commits. `npm run check` must pass before every commit (pre-commit hook) and in CI.

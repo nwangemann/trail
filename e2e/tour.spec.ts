@@ -22,9 +22,9 @@ const NAMES = { stops: CAREER.toReversed(), projects: PROJECTS };
  * itself (no image library). A string script: e2e/ is type-checked without the DOM library.
  */
 const flatShare = (png: Buffer) => `(async () => {
-  const img = new Image();
-  img.src = 'data:image/png;base64,${png.toString('base64')}';
-  await img.decode();
+  // Decoded from bytes, not a data: URL, which the page's Content Security Policy refuses.
+  const bytes = Uint8Array.from(atob('${png.toString('base64')}'), (ch) => ch.charCodeAt(0));
+  const img = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
   const c = document.createElement('canvas');
   c.width = img.width;
   c.height = img.height;
@@ -55,11 +55,19 @@ for (const route of ROUTES) {
       if (r.status() >= 400) problems.push(`${r.status()}: ${r.url()}`);
     });
 
+    // Anything the Content Security Policy refuses (ADR 8), recorded in the page.
+    await page.addInitScript(
+      "window.violations = []; document.addEventListener('securitypolicyviolation', (e) => window.violations.push(e.violatedDirective + ' ' + e.blockedURI));",
+    );
     await page.goto(`/${link}`);
     await expect(page.getByRole('status')).toHaveText(describeRoute(route, NAMES));
+    await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1);
 
     // Judge the scene alone: hide the interface drawn over it, and let the camera settle.
-    await page.addStyleTag({ content: '.dock, .plain-link, .perf { visibility: hidden; }' });
+    // (Through each element's style: the page's policy refuses an added <style> element.)
+    await page.evaluate(
+      "for (const el of document.querySelectorAll('.dock, .plain-link, .perf')) el.style.visibility = 'hidden';",
+    );
     const canvas = page.locator('canvas');
     await expect(canvas).toBeVisible();
     await page.waitForTimeout(500);
@@ -67,5 +75,24 @@ for (const route of ROUTES) {
     expect(share, 'the canvas is one flat colour').toBeLessThan(0.9);
 
     expect(problems).toEqual([]);
+    expect(await page.evaluate('window.violations')).toEqual([]);
   });
 }
+
+test('the plain page and the About dialog break no rule of the policy', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(`console: ${m.text()}`);
+  });
+  await page.addInitScript(
+    "window.violations = []; document.addEventListener('securitypolicyviolation', (e) => window.violations.push(e.violatedDirective + ' ' + e.blockedURI));",
+  );
+  await page.goto('/?plain');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.goto('/#/career/hovrtek');
+  await expect(page.locator('p[role="status"]')).toHaveText(/stop \d of \d$/);
+  await page.getByRole('button', { name: 'About' }).click();
+  await expect(page.getByRole('dialog', { name: 'About this site' })).toBeVisible();
+  expect(problems).toEqual([]);
+  expect(await page.evaluate('window.violations')).toEqual([]);
+});

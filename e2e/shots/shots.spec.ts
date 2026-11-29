@@ -9,6 +9,9 @@ const PUBLIC = new URL('../../public/', import.meta.url).pathname;
 /** What the card doesn't need: the buttons, the first-visit hint and the dock. */
 const HIDE = '.corner-links, .hint, .dock';
 
+// The card hides the interface with an added stylesheet, which the page's policy would refuse.
+test.use({ bypassCSP: true });
+
 test('social card', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 640 });
   await page.goto('/?quality=off#/');

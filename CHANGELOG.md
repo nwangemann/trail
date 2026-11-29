@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A Content Security Policy: the page loads only from its own origin and runs only the inline code the build wrote, named by hash (ADR 8). The browser tests fail on any violation.
+
 ## 0.2.0 — 2026-11-28
 
 - Shared links unfurl with a card, a title and a sentence (Open Graph and Twitter tags, `public/social-card.jpg`, retaken by `npm run shots`). The page carries a schema.org `Person` as JSON-LD, built from the resume content at build time.
