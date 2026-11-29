@@ -182,6 +182,10 @@ test('About opens a dialog that holds the keyboard, and Escape closes it without
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('three.js');
   await expect(dialog).toContainText('no trackers');
+  await expect(dialog.getByRole('link', { name: 'Source on GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/nwangemann/trail',
+  );
   // The scene's keys are off while the dialog is open.
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('2');

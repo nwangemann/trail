@@ -2,6 +2,9 @@
  * The text of the "About this site" panel: what the site is made of, for other engineers. It
  * is about the site, not its author, so it is not part of the resume content.
  */
+/** The site's own repository. */
+const REPO = 'https://github.com/nwangemann/trail';
+
 export const ABOUT = {
   title: 'About this site',
   intro:
@@ -20,6 +23,10 @@ export const ABOUT = {
     { label: 'Draw calls, busiest moment', value: '115' },
     { label: 'Frame work, 95th percentile, on a recent laptop', value: 'under 4 ms' },
   ] as readonly { label: string; value: string }[],
-  /** Links to the source and the documents; added when the repository is public. */
-  links: [] as readonly { label: string; href: string }[],
+  /** Links to the source and the documents, which open in a new tab. */
+  links: [
+    { label: 'Source on GitHub', href: `${REPO}` },
+    { label: 'Architecture', href: `${REPO}/blob/main/docs/architecture.md` },
+    { label: 'Decisions', href: `${REPO}/tree/main/docs/adr` },
+  ] as readonly { label: string; href: string }[],
 } as const;

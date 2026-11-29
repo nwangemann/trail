@@ -123,7 +123,7 @@ DOM elements, so they are sharp, selectable and readable by a screen reader:
 - **Contact card (contact only):** a small card with the name, the title and the two links from `PROFILE.links` as large buttons, each showing its service and its address. Both are in view the moment it opens, at any window size, with nothing to scroll: side by side where there is room, one above the other where not. It stands at the right of a wide window and at the foot of a narrow one, where a panel would. Opened from the keyboard, the first link takes focus.
 - **Keys:** a button at the top right (not shown on a touch-only screen) and the `?` key open the list of keys.
 - **Hint:** on a first visit at home, one line above the dock says how to get about ("Use the dock or the arrow keys"; on a touch screen, "Use the dock, or swipe"). It goes at the first move.
-- **About:** a button at the top right that opens a dialog about the site itself.
+- **About:** a button at the top right that opens a dialog about the site itself, with links to its source, its architecture and its decisions on GitHub.
 - **Plain resume link:** always available; shows the plain HTML resume in place of the scene (`?plain`). The plain resume has a "Print or save as PDF" button; printing, from there or from the scene, gives the resume in black on white with each link's address.
 - **Status line:** a visually hidden `aria-live="polite"` line that says where the visitor is after each move.
 
