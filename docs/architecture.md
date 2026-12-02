@@ -116,7 +116,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 
 ## Interface modules
 
-- `Resume.tsx`: the plain resume: the page's first render, the page itself at `?plain` and wherever the scene cannot draw, and what prints. Its "Print or save as PDF" button is the downloadable resume.
+- `Resume.tsx`: the plain resume (profile, career, skills and contact; the pinned projects are shown only in the scene): the page's first render, the page itself at `?plain` and wherever the scene cannot draw, and what prints. Its "Print or save as PDF" button is the downloadable resume.
 - `Loader.tsx`: the loading mark shown while the scene loads, and only where it can (see "How the page loads").
 - `SceneBoundary.tsx`: catches a scene that cannot start and tells the page (see "When the scene cannot draw").
 - `World.tsx`: the scene and everything over it, as one lazily loaded chunk.
@@ -146,7 +146,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `scripts/screenshots.test.ts` checks that every screenshot the content lists is on disk, at the size the content says, and under its weight limit.
 - `scripts/three-catalogue.test.ts` checks that every three.js class the scene uses is in the list the production build keeps.
 - Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in three Playwright projects: `chromium` (desktop Chrome), `webkit` (desktop Safari) and `phone` (an iPhone-sized window in WebKit, with touch). Tests of desktop input (the mouse wheel, a trackpad flick, dragging to look, the Tab order and the Keys button, which a touch screen does not show) are tagged `@desktop` and left out of `phone`. `e2e/keyboard.ts`'s `tab` presses Option+Tab in WebKit, where Tab alone skips links. The base-path, perf and shots configs run in Chromium only.
-  - `e2e/smoke.spec.ts`: the plain resume and its sections load, the scene starts without errors, and a link in another spelling is rewritten to its canonical form.
+  - `e2e/smoke.spec.ts`: the plain resume and its sections (career, skills, contact) load, the scene starts without errors, and a link in another spelling is rewritten to its canonical form.
   - `e2e/keys.spec.ts`: the keyboard controls, the dock, and the links between the scene and the plain resume.
   - `e2e/gestures.spec.ts`: a trackpad flick steps once, the wheel does nothing over the dock or at home, and a drag starting on a wagon turns the view without opening it.
   - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.
@@ -155,7 +155,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
   - `e2e/a11y.spec.ts`: every route by the keys alone; Tab order and a visible focus ring on every control; reduced motion (the camera cuts and nothing moves); text over the scene at WCAG AA in every kind of view (`e2e/contrast.ts` measures it against the scene's own pixels); headings and landmarks.
   - `e2e/phone.spec.ts`: at 375 × 812 with touch: nothing overlaps, targets are at least 44 px, panels are sheets above the dock, legends scroll inside themselves, and a swipe steps along the street.
   - `e2e/fallback.spec.ts`: without WebGL the plain resume stays, with no dock, panel or link back to the scene.
-  - `e2e/print.spec.ts`: print gives the resume in black on white with link addresses and no controls, from the plain page and from the scene; the print button asks the browser to print.
+  - `e2e/print.spec.ts`: print gives the resume in black on white with readable contact links, no projects section and no controls, from the plain page and from the scene; the print button asks the browser to print.
   - `e2e/screenshots.spec.ts`: no screenshot is requested outside a project's panel; a panel shows its project's screenshots, loaded, sized and described; the strip works from the keyboard and on a phone.
   - `e2e/contact.spec.ts`: at seven window sizes, both contact links are wholly in view when the card opens, inside the card, clear of the dock, and nothing scrolls; the links' names, safety and Tab order; focus from the keyboard; contrast; print.
   - `e2e/loading.spec.ts`: the loading mark shows while the scene loads (with the scene's chunk held back), its line fills by real steps, and it is gone once the scene has drawn; it never shows without JavaScript, without WebGL or on the plain page; it holds still under reduced motion; the page does not shift because of it.

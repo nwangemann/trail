@@ -8,17 +8,17 @@ const REPO = 'https://github.com/nwangemann/trail';
 export const ABOUT = {
   title: 'About this site',
   intro:
-    'An interactive resume drawn in the browser. The career is a main street, the projects are wagons round the fire, and the same content is always available as a plain page.',
+    'An interactive resume drawn in the browser. The career is a main street, the projects are wagons round the fire, and the resume is always available as a plain page.',
   stack: ['Vite', 'React 19', 'TypeScript', 'three.js', 'React Three Fiber'],
   points: [
     'Everything in the scene is built in code from simple shapes: no model, texture or font is downloaded.',
     "The page has no trackers or analytics and calls no other service. After it loads it asks only for a project's screenshots, from this site, when that project's panel is open.",
     'The address is the source of truth for navigation, so every place has a link and Back works.',
-    'Without WebGL the same content shows as a plain page. Under reduced motion the camera cuts between places and the scene holds still.',
+    'Without WebGL the resume shows as a plain page. Under reduced motion the camera cuts between places and the scene holds still.',
   ],
   /** Measured sizes and frame cost, as label and value; filled in from `docs/performance.md`. */
   measured: [
-    { label: 'JavaScript before the resume is interactive', value: '74 kB gzipped' },
+    { label: 'JavaScript before the resume is interactive', value: '72 kB gzipped' },
     { label: 'All JavaScript, with the scene', value: '291 kB gzipped' },
     { label: 'Draw calls, busiest moment', value: '115' },
     { label: 'Frame work, 95th percentile, on a recent laptop', value: 'under 4 ms' },

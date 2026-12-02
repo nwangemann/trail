@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The plain resume, the no-script page and the print hold the profile, career, skills and contact; the pinned projects are shown only in the scene.
 - Career stops are counted in the order they happened: the first role is "Stop 1 of 7" and the current role "Stop 7 of 7". Career still opens at the current role, and Previous (or `←`) steps back in time, one building to the left (ADR 9).
 - Every visible material compiles as soon as the scene mounts, so no frame stalls when a part of the camp first comes into view: the slowest frame of the arrival drops from about 49 ms to about 24 ms.
 - The page no longer carries Vite's modulepreload polyfill; every browser that can draw the scene supports module preloading.

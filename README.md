@@ -1,6 +1,6 @@
 # trail
 
-An interactive 3D resume for the browser. A campfire at dusk in the desert: the career is a main street to walk, the six projects pinned on GitHub are wagons circled round the fire, and contact details are at the telegraph office. The same content is always there as a plain page, which is what loads first and what prints.
+An interactive 3D resume for the browser. A campfire at dusk in the desert: the career is a main street to walk, the six projects pinned on GitHub are wagons circled round the fire, and contact details are at the telegraph office. The resume (profile, career, skills and contact) is always there as a plain page, which is what loads first and what prints; the pinned projects are shown only in the scene.
 
 ![The camp at dusk: the campfire, the figure and the cactus guide, two wagons, and main street against the sunset](docs/images/home.png)
 

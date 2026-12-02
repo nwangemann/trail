@@ -124,7 +124,7 @@ DOM elements, so they are sharp, selectable and readable by a screen reader:
 - **Keys:** a button at the top right (not shown on a touch-only screen) and the `?` key open the list of keys.
 - **Hint:** on a first visit at home, one line above the dock says how to get about ("Use the dock or the arrow keys"; on a touch screen, "Use the dock, or swipe"). It goes at the first move.
 - **About:** a button at the top right that opens a dialog about the site itself, with links to its source, its architecture and its decisions on GitHub.
-- **Plain resume link:** always available; shows the plain HTML resume in place of the scene (`?plain`). The plain resume has a "Print or save as PDF" button; printing, from there or from the scene, gives the resume in black on white with each link's address.
+- **Plain resume link:** always available; shows the plain HTML resume in place of the scene (`?plain`). The plain resume holds the profile, career, skills and contact; the pinned projects are shown only in the scene. It has a "Print or save as PDF" button; printing, from there or from the scene, gives the resume in black on white, with contact links whose text is their address.
 - **Status line:** a visually hidden `aria-live="polite"` line that says where the visitor is after each move.
 
 ## The objects
