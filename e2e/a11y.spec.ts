@@ -11,7 +11,9 @@ import { tab } from './keyboard.ts';
 
 async function ready(page: Page, path: string) {
   await page.goto(path);
-  await expect(page.locator('canvas')).toBeVisible();
+  // A freshly started browser on a machine without a GPU can take several seconds to draw its
+  // first scene, as in the loading tests.
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('status')).not.toHaveText('');
 }
 

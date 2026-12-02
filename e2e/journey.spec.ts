@@ -6,7 +6,9 @@ import { PROFILE } from '../src/content/resume.ts';
 
 async function ready(page: Page, path: string) {
   await page.goto(path);
-  await expect(page.locator('canvas')).toBeVisible();
+  // A freshly started browser on a machine without a GPU can take several seconds to draw its
+  // first scene, as in the loading tests.
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 15_000 });
   // (With `?perf` the overlay is an <output>, a status too: this is the route's own line.)
   await expect(page.locator('p[role="status"]')).not.toHaveText('');
 }
