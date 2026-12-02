@@ -117,17 +117,22 @@ function usePerfOverlay() {
 }
 
 /**
- * Compiles every visible material in the scene once it has mounted, in parallel where the
- * browser allows (`compileAsync`). three otherwise compiles a material the first time it is
- * drawn, so the street, the wagons and the telegraph office would each stall a frame the first
- * time the camera turns to them. Last in the canvas, so the scene is whole when its effect runs.
+ * Compiles every visible material in the scene once it has mounted, in parallel
+ * (`compileAsync`). three otherwise compiles a material the first time it is drawn, so the
+ * street, the wagons and the telegraph office would each stall a frame the first time the
+ * camera turns to them. Last in the canvas, so the scene is whole when its effect runs.
  * Renders nothing.
+ *
+ * Only where the browser compiles in parallel (`KHR_parallel_shader_compile`). Without it,
+ * `compileAsync` compiles everything at once before the first frame, which on a software
+ * renderer holds the scene back by seconds; there each material compiles when first drawn.
  */
 function CompileAhead() {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
   useEffect(() => {
+    if (!gl.extensions.has('KHR_parallel_shader_compile')) return;
     // Nothing waits on it: a material it misses (one hidden now) compiles when first drawn.
     gl.compileAsync(scene, camera).catch(() => undefined);
   }, [gl, scene, camera]);

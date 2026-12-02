@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Shaders compile ahead only where the browser can compile them in parallel; elsewhere (WebKit on a software renderer, as in CI) they compile when first drawn, as before 0.5.0, so the first frame is never held back.
 - Every control shows its key beside its label: `1` to `4` on the dock, `←` `→` on Previous and Next, `Esc` on Close and `?` on Keys. Each control also names its key for assistive technology, and the caps are hidden on touch-only screens. The first-visit hint names the number keys.
 - The key list and the design say Previous goes back in time, as it has since 0.5.0.
 

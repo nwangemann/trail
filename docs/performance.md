@@ -51,7 +51,7 @@ Each of these now includes the rider's ride and the camera following him.
 
 The adaptive resolution stayed at the device's full pixel ratio throughout.
 
-Every visible material compiles as soon as the scene mounts (`compileAsync` in `scene/Scene.tsx`), in parallel where the browser allows, instead of on the frame that first draws it: that took the arrival's slowest frame from about 49 ms to about 24 ms, measured the same day with and without it. The moves are unchanged within the runs' spread.
+Every visible material compiles as soon as the scene mounts (`compileAsync` in `scene/Scene.tsx`), in parallel, instead of on the frame that first draws it. It does so only where the browser compiles in parallel (`KHR_parallel_shader_compile`); without that, compiling everything at once would hold back the first frame, and each material compiles when first drawn as before. Compiling ahead took the arrival's slowest frame from about 49 ms to about 24 ms, measured the same day with and without it. The moves are unchanged within the runs' spread.
 
 ### Size
 
@@ -94,7 +94,7 @@ All together 1.3 MB; a visitor loads only the open project's, and each picture o
 - **State swaps, it does not rebuild.** Lit and dark windows, the figure's kit at each stage and lit mileposts are prebuilt geometries or materials that are switched.
 - **Nothing is drawn that cannot be read.** Milepost lettering and the glow round the street lanterns are drawn only in the career space; from the camp they are a few pixels.
 - **Shadows without shadow maps.** A dark oval under each thing; the wagons' six are one mesh.
-- **Shaders compile ahead.** Every visible material compiles once the scene mounts, so no frame waits for a shader the first time something comes into view.
+- **Shaders compile ahead.** Where the browser compiles in parallel, every visible material compiles once the scene mounts, so no frame waits for a shader the first time something comes into view.
 - **No per-frame allocation.** Frame code mutates refs and reused objects.
 - **The frame loop stops** while the page is hidden or the graphics context is lost.
 - **three.js is tree-shaken** through a catalogue of the classes the scene uses (ADR 2).
