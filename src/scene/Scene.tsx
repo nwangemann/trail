@@ -82,6 +82,7 @@ export default function Scene() {
         <Sky />
         <ContextWatch />
         <QualityGovernor />
+        <CompileAhead />
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
       </Canvas>
       {SHOW_PERF && <output ref={onPerf.output} className="perf" aria-live="off" />}
@@ -113,6 +114,24 @@ function usePerfOverlay() {
     el.dataset.programs = String(r.programs);
   }, []);
   return { output, report };
+}
+
+/**
+ * Compiles every visible material in the scene once it has mounted, in parallel where the
+ * browser allows (`compileAsync`). three otherwise compiles a material the first time it is
+ * drawn, so the street, the wagons and the telegraph office would each stall a frame the first
+ * time the camera turns to them. Last in the canvas, so the scene is whole when its effect runs.
+ * Renders nothing.
+ */
+function CompileAhead() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    // Nothing waits on it: a material it misses (one hidden now) compiles when first drawn.
+    gl.compileAsync(scene, camera).catch(() => undefined);
+  }, [gl, scene, camera]);
+  return null;
 }
 
 /**

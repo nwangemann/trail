@@ -6,6 +6,11 @@ import { threeCatalogue } from './scripts/three-catalogue.ts';
 
 export default defineConfig({
   plugins: [react(), threeCatalogue(), prerender()],
+  build: {
+    // Every browser that can draw the scene supports <link rel="modulepreload">, so the shell
+    // does not carry Vite's polyfill for it.
+    modulePreload: { polyfill: false },
+  },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

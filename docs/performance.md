@@ -12,7 +12,7 @@ Measured numbers for the production build, and how to take them again. The budge
 
 ## Results
 
-Taken on 2026-11-28 on a Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×.
+Taken on 2026-11-28 on a Apple M1 Pro laptop (the arrival's slowest frame on 2026-12-01), 1280 × 720 CSS pixels at 2×.
 
 ### Load
 
@@ -40,16 +40,18 @@ Budget: 8 ms at the 95th percentile and 150 draw calls, in any view. The ranges 
 
 Each of these now includes the rider's ride and the camera following him.
 
-| Move                                        | Frame work, 95th percentile | Slowest frame                                  | Most draw calls |
-| ------------------------------------------- | --------------------------- | ---------------------------------------------- | --------------- |
-| Arrival at home (after the first 20 frames) | 0.6 to 3.6 ms               | 60 ms (the first frames: shaders and geometry) | 115             |
-| Home to the current role                    | 0.7 to 3.8 ms               | 9.9 ms                                         | 104             |
-| Along the whole street                      | 0.5 to 3.1 ms               | 8.0 ms                                         | 54              |
-| To the projects overview                    | 0.6 to 3.8 ms               | 5.3 ms                                         | 101             |
-| Across the wagon circle                     | 0.5 to 3.0 ms               | 4.1 ms                                         | 101             |
-| Back home                                   | 0.5 to 3.6 ms               | 4.7 ms                                         | 85              |
+| Move                                        | Frame work, 95th percentile | Slowest frame                  | Most draw calls |
+| ------------------------------------------- | --------------------------- | ------------------------------ | --------------- |
+| Arrival at home (after the first 20 frames) | 0.6 to 3.6 ms               | 23 to 25 ms (the first frames) | 113             |
+| Home to the current role                    | 0.7 to 3.8 ms               | 9.9 ms                         | 104             |
+| Along the whole street                      | 0.5 to 3.1 ms               | 8.0 ms                         | 54              |
+| To the projects overview                    | 0.6 to 3.8 ms               | 5.3 ms                         | 101             |
+| Across the wagon circle                     | 0.5 to 3.0 ms               | 4.1 ms                         | 101             |
+| Back home                                   | 0.5 to 3.6 ms               | 4.7 ms                         | 85              |
 
 The adaptive resolution stayed at the device's full pixel ratio throughout.
+
+Every visible material compiles as soon as the scene mounts (`compileAsync` in `scene/Scene.tsx`), in parallel where the browser allows, instead of on the frame that first draws it: that took the arrival's slowest frame from about 49 ms to about 24 ms, measured the same day with and without it. The moves are unchanged within the runs' spread.
 
 ### Size
 
@@ -92,6 +94,7 @@ All together 1.3 MB; a visitor loads only the open project's, and each picture o
 - **State swaps, it does not rebuild.** Lit and dark windows, the figure's kit at each stage and lit mileposts are prebuilt geometries or materials that are switched.
 - **Nothing is drawn that cannot be read.** Milepost lettering and the glow round the street lanterns are drawn only in the career space; from the camp they are a few pixels.
 - **Shadows without shadow maps.** A dark oval under each thing; the wagons' six are one mesh.
+- **Shaders compile ahead.** Every visible material compiles once the scene mounts, so no frame waits for a shader the first time something comes into view.
 - **No per-frame allocation.** Frame code mutates refs and reused objects.
 - **The frame loop stops** while the page is hidden or the graphics context is lost.
 - **three.js is tree-shaken** through a catalogue of the classes the scene uses (ADR 2).
