@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Closing a panel hands focus to the dock a frame later only if nothing else has taken it by then. On a slow renderer that frame could come after the next panel had opened, pull focus away from it, or send a quick Enter to the dock instead.
+
 ## 0.5.1 — 2026-12-01
 
 - Shaders compile ahead only where the browser can compile them in parallel; elsewhere (WebKit on a software renderer, as in CI) they compile when first drawn, as before 0.5.0, so the first frame is never held back.

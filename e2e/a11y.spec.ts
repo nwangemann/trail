@@ -148,6 +148,31 @@ test('Enter on a focused link moves the scene: the whole tour needs no pointer',
   await expect(page).toHaveURL(/#\/career$/);
 });
 
+test('a late hand-off to the dock never takes focus from a panel opened since', async ({
+  page,
+}) => {
+  // Frames about a second apart, as on a slow software renderer: the dock's hand-off after a
+  // panel closes is still waiting for its frame when the next panel has opened.
+  await page.addInitScript(`{
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (cb) => setTimeout(() => raf(cb), 900);
+  }`);
+  await ready(page, '/');
+  await page.keyboard.press('2');
+  const panel = page.getByRole('complementary', { name: 'Career stop' });
+  await expect(panel.getByRole('heading', { level: 2 })).toBeFocused();
+  // Closing with focus inside hands focus to the dock on a later frame; before that frame,
+  // a stop is opened from the legend with the keyboard.
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#\/career$/);
+  await page.getByRole('navigation', { name: 'Career stops' }).getByRole('link').nth(3).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER[3]!.id}$`));
+  // Long after the late frame, focus is still where the new panel put it.
+  await page.waitForTimeout(2500);
+  await expect(panel.getByRole('heading', { level: 2 })).toBeFocused();
+});
+
 test('under reduced motion the camera cuts and the scene holds still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // The resolution is pinned: on a slow test machine the governor would lower it mid-test.
