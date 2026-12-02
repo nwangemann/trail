@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.5.2 — 2026-12-01
+
 - Closing a panel hands focus to the dock a frame later only if nothing else has taken it by then. On a slow renderer that frame could come after the next panel had opened, pull focus away from it, or send a quick Enter to the dock instead.
 
 ## 0.5.1 — 2026-12-01
