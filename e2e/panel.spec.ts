@@ -10,14 +10,14 @@ test('a career stop opens its panel, and Next and Previous step along the street
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText(
     'React Native Associate Developer',
   );
-  // Stops are counted from the current role: this is the fifth back.
-  await expect(panel).toContainText('Stop 5 of 7');
+  // Stops are counted in time: this is the third role.
+  await expect(panel).toContainText('Stop 3 of 7');
   await expect(panel).toContainText('Hovrtek');
 
-  // Next is the role before this one.
+  // Next is the role after this one.
   await panel.getByRole('link', { name: 'Next' }).click();
-  await expect(page).toHaveURL(/#\/career\/promineo$/);
-  await expect(panel).toContainText('Stop 6 of 7');
+  await expect(page).toHaveURL(/#\/career\/busyhuman$/);
+  await expect(panel).toContainText('Stop 4 of 7');
   await panel.getByRole('link', { name: 'Previous' }).click();
   await expect(page).toHaveURL(/#\/career\/hovrtek$/);
 
@@ -30,17 +30,17 @@ test('a career stop opens its panel, and Next and Previous step along the street
   ).toBeFocused();
 });
 
-test('the visit ends: no Previous at the current role, no Next at the oldest stop', async ({
+test('the career ends: no Next at the current role, no Previous at the first stop', async ({
   page,
 }) => {
   await page.goto('/#/career/extra-space-lead');
   const panel = page.getByRole('complementary', { name: 'Career stop' });
-  await expect(panel).toContainText('Stop 1 of 7');
-  await expect(panel.getByRole('link', { name: 'Previous' })).toHaveCount(0);
-  await expect(panel.getByRole('link', { name: 'Next' })).toBeVisible();
-  await page.goto('/#/career/origins');
   await expect(panel).toContainText('Stop 7 of 7');
   await expect(panel.getByRole('link', { name: 'Next' })).toHaveCount(0);
+  await expect(panel.getByRole('link', { name: 'Previous' })).toBeVisible();
+  await page.goto('/#/career/origins');
+  await expect(panel).toContainText('Stop 1 of 7');
+  await expect(panel.getByRole('link', { name: 'Previous' })).toHaveCount(0);
 });
 
 test('Career in the dock opens the current role, and Close shows the whole street', async ({
@@ -64,12 +64,13 @@ test('opened from the keyboard, the panel takes focus and the arrows still step'
   await page.goto('/#/career');
   // The keys listen once the page has started: the status line shows that it has.
   await expect(page.getByRole('status')).toHaveText(/^Career: all 7 stops/);
-  await page.keyboard.press('ArrowRight');
+  // Back from the overview opens the current role.
+  await page.keyboard.press('ArrowLeft');
   const heading = page
     .getByRole('complementary', { name: 'Career stop' })
     .getByRole('heading', { level: 2 });
   await expect(heading).toBeFocused();
-  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowLeft');
   await expect(page).toHaveURL(/#\/career\/extra-space-engineer$/);
   await expect(heading).toBeFocused();
   await page.keyboard.press('Escape');
@@ -177,7 +178,7 @@ test('About opens a dialog that holds the keyboard, and Escape closes it without
   page,
 }) => {
   await page.goto('/#/career/hovrtek');
-  await expect(page.getByRole('status')).toHaveText(/stop 5 of 7$/);
+  await expect(page.getByRole('status')).toHaveText(/stop 3 of 7$/);
   const about = page.getByRole('button', { name: 'About' });
   // Opened from the keyboard: focus coming back to the button is for keyboard users, and
   // Safari does not focus a button that is clicked.

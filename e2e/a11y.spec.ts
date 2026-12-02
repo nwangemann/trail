@@ -37,21 +37,20 @@ test('every route is reachable with the keys alone', async ({ page }) => {
     await expect(page).toHaveURL(address);
   };
 
-  // Career opens at the current role, and each step onward is the role before.
-  const visit = CAREER.toReversed();
-  await press('2', new RegExp(`#/career/${visit[0]!.id}$`));
-  await expect(status).toHaveText(new RegExp(`stop 1 of ${visit.length}$`));
-  for (const [i, stop] of visit.entries()) {
-    if (i === 0) continue;
-    await press('ArrowRight', new RegExp(`#/career/${stop.id}$`));
-    await expect(status).toHaveText(new RegExp(`stop ${i + 1} of ${visit.length}$`));
+  // Career opens at the current role, the last stop, and each step back is the role before.
+  const count = CAREER.length;
+  await press('2', new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
+  await expect(status).toHaveText(new RegExp(`stop ${count} of ${count}$`));
+  for (let i = count - 2; i >= 0; i--) {
+    await press('ArrowLeft', new RegExp(`#/career/${CAREER[i]!.id}$`));
+    await expect(status).toHaveText(new RegExp(`stop ${i + 1} of ${count}$`));
   }
-  // The visit ends at the oldest stop: another step stays there.
-  await press('ArrowRight', new RegExp(`#/career/${visit.at(-1)!.id}$`));
-  await press('ArrowLeft', new RegExp(`#/career/${visit.at(-2)!.id}$`));
+  // The career starts at the first stop: another step back stays there.
+  await press('ArrowLeft', new RegExp(`#/career/${CAREER[0]!.id}$`));
+  await press('ArrowRight', new RegExp(`#/career/${CAREER[1]!.id}$`));
   await press('Escape', /#\/career$/);
-  // From the overview, onward opens the current role again.
-  await press('ArrowRight', new RegExp(`#/career/${visit[0]!.id}$`));
+  // From the overview, back opens the current role again.
+  await press('ArrowLeft', new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
   await press('Escape', /#\/career$/);
 
   await press('3', /#\/projects$/);
@@ -152,7 +151,7 @@ test('under reduced motion the camera cuts and the scene holds still', async ({ 
   await ready(page, '/?quality=off');
   const canvas = page.locator('canvas');
   await page.keyboard.press('2');
-  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowLeft');
   await expect(page).toHaveURL(/#\/career\/extra-space-engineer$/);
   // A travelling camera would still be on its way at the first of these.
   await page.waitForTimeout(250);

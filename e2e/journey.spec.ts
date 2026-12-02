@@ -36,7 +36,7 @@ test('the address, the panel and the status change at once, before he arrives', 
   await expect(
     page.getByRole('complementary', { name: 'Career stop' }).getByRole('heading', { level: 2 }),
   ).toContainText('Development Lead');
-  await expect(page.getByRole('status')).toHaveText(/stop 1 of 7$/);
+  await expect(page.getByRole('status')).toHaveText(/stop 7 of 7$/);
   // His ride from the fire to the street takes well over two seconds; none of this waited.
   expect(Date.now() - started).toBeLessThan(1500);
 
@@ -62,10 +62,10 @@ test('quick choices one after another end at the last, with nothing left over', 
     await page.waitForTimeout(180);
   }
   await expect(page).toHaveURL(/#\/career\/extra-space-lead$/);
-  await expect(page.getByRole('status')).toHaveText(/stop 1 of 7$/);
+  await expect(page.getByRole('status')).toHaveText(/stop 7 of 7$/);
   // Long enough for any ride to finish; then stepping along the street still works.
   await page.waitForTimeout(4500);
-  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowLeft');
   await expect(page).toHaveURL(/#\/career\/extra-space-engineer$/);
   await page.keyboard.press('1');
   await expect(page.getByRole('status')).toHaveText(/^Home/);

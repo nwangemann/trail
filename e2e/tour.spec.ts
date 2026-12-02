@@ -14,8 +14,8 @@ const ROUTES: Route[] = [
   { space: 'contact' },
 ];
 
-// The status line counts stops in the order of the visit: the current role first.
-const NAMES = { stops: CAREER.toReversed(), projects: PROJECTS };
+// The status line counts stops in time: the current role is the last.
+const NAMES = { stops: CAREER, projects: PROJECTS };
 
 /**
  * Share of the canvas taken by its most common colour, from a screenshot decoded by the browser

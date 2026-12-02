@@ -23,18 +23,18 @@ test(
   'one trackpad flick over the scene moves exactly one stop',
   { tag: '@desktop' },
   async ({ page }) => {
-    await page.goto('/#/career/extra-space-lead');
+    await page.goto('/#/career/extra-space-engineer');
     await expect(page.locator('canvas')).toBeVisible();
     const box = (await page.locator('canvas').boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
     await page.evaluate(FLICK);
-    await expect(page).toHaveURL(/#\/career\/extra-space-engineer$/);
+    await expect(page).toHaveURL(/#\/career\/extra-space-lead$/);
     await page.waitForTimeout(500);
-    await expect(page).toHaveURL(/#\/career\/extra-space-engineer$/);
+    await expect(page).toHaveURL(/#\/career\/extra-space-lead$/);
 
     // After a pause, a flick the other way steps back.
     await page.mouse.wheel(0, -120);
-    await expect(page).toHaveURL(/#\/career\/extra-space-lead$/);
+    await expect(page).toHaveURL(/#\/career\/extra-space-engineer$/);
   },
 );
 

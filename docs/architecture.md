@@ -77,7 +77,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 ## State modules
 
 - `route.ts`: mirrors the address. `currentRoute`, `subscribeRoute` and `go`, which sets the hash and so adds a history entry.
-- `known.ts`: the stops and projects that exist (`KNOWN`). Career stops are listed in the order of the visit, the current role first (`VISIT_ORDER`), which is what stepping, the status line, the panel's count and the legend follow; `stopIndex` still gives a stop's place on the street, oldest first, for the layout. `entryRoute` is where a section opens: Career at the current role.
+- `known.ts`: the stops and projects that exist (`KNOWN`). Career stops are in the order they happened, as in the content and on the street, which is what stepping, the status line and the panel's count follow (the current role is "Stop 7 of 7"); `stopIndex` gives a stop's place in that order. `entryRoute` is where a section opens: Career at the current role, the last stop (ADR 9).
 - `motion.ts`: the reduced-motion setting.
 - `traveller.ts`: what the rider and the street figure tell each other (who is on show, and how the street was reached), and the ride in progress for the camera to follow.
 - `hover.ts`: which dock item the pointer or keyboard focus is on, read by the cactus each frame.

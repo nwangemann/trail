@@ -6,21 +6,21 @@ This is the design of the scene: what is where, what each thing means, how a vis
 
 Dusk in the desert. A campfire burns at the centre; behind it the sun has just set over a small frontier town. The resume is laid out as places:
 
-| Space    | Place                             | What it holds                         | Link                                                |
-| -------- | --------------------------------- | ------------------------------------- | --------------------------------------------------- |
-| Home     | The campfire and the signpost     | Name, title, summary, headline facts  | `#/`                                                |
-| Career   | Main street, across the horizon   | Seven stops, the current role first   | `#/career/<stop id>`, `#/career` (the whole street) |
-| Projects | Six wagons circled round the fire | The six repositories pinned on GitHub | `#/projects`, `#/projects/<repository>`             |
-| Contact  | The telegraph office              | GitHub and LinkedIn links             | `#/contact`                                         |
+| Space    | Place                             | What it holds                            | Link                                                |
+| -------- | --------------------------------- | ---------------------------------------- | --------------------------------------------------- |
+| Home     | The campfire and the signpost     | Name, title, summary, headline facts     | `#/`                                                |
+| Career   | Main street, across the horizon   | Seven stops, opening at the current role | `#/career/<stop id>`, `#/career` (the whole street) |
+| Projects | Six wagons circled round the fire | The six repositories pinned on GitHub    | `#/projects`, `#/projects/<repository>`             |
+| Contact  | The telegraph office              | GitHub and LinkedIn links                | `#/contact`                                         |
 
 ## Most recent first
 
 One rule decides every default: **when something must be shown or focused by default, it is the most recent, most relevant experience.** Where it applies today:
 
 - **The home view.** The building straight behind the campfire is the current role's (the three-storey headquarters), with the two earlier roles at the same company beside it; older stops run off to the left (`STREET.lastX` in `layout.ts`, and a test at every window size).
-- **Career opens at the current role**, and stepping onward goes back in time (see "The order of the career visit").
+- **Career opens at the current role**, the last of seven stops, and Previous goes back in time (see "The order of the career visit").
 - **The career overview** shows the whole street where there is room; a narrow window keeps the recent end of it, with the current role in view, and lets the oldest stops go.
-- **Counting and lists.** The current role is "Stop 1 of 7"; the legend, the plain resume and the printed resume all list the latest role first.
+- **Counting and lists.** Stops are counted in the order they happened, so the current role, the first thing shown, is "Stop 7 of 7"; the legend, the plain resume and the printed resume all list the latest role first.
 - **The figure** stands at the current role whenever the career space is shown without a stop chosen, and the trail he rides from the fire ends in front of the current role.
 
 The street itself is still built in the order things happened, oldest on the left: that is what makes the growth readable. The rule is about what is in front of the visitor first, not about the order of the world. A new feature that has to pick one stop, one project state or one fact to show first picks the most recent.
@@ -102,13 +102,13 @@ Projects wrap round the circle. Career is a line with two ends.
 
 ### The order of the career visit
 
-The street is built in the order things happened: the oldest stop on the left, the current role on the right, each building a little grander than the last. The visit runs the other way. Career opens at the current role, because that is the one a reader most wants to see, and every step onward (Next, `→`, a scroll, a swipe) goes to the role before it, back to the schoolhouse at the far left. The panel counts in the same order: the current role is "Stop 1 of 7".
+The street is built in the order things happened: the oldest stop on the left, the current role on the right, each building a little grander than the last. The stops are counted the same way: the schoolhouse is "Stop 1 of 7" and the current role "Stop 7 of 7" (ADR 9). Career opens at the end, at the current role, because that is the one a reader most wants to see. Every step back (Previous, `←`, a scroll up, a swipe to the right) goes to the role before it, one building to the left, down to the schoolhouse; every step forward (Next, `→`, a scroll down, a swipe to the left) comes back towards the present.
 
 - The dock, the `2` key and the signpost's arm all open the current role (`entryRoute` in `state/known.ts`).
-- Close, or `Esc`, goes up one level to the whole street (`#/career`), with its legend, which lists the current role first. From there, stepping onward opens the current role again, and stepping back opens the oldest stop.
+- Close, or `Esc`, goes up one level to the whole street (`#/career`), with its legend, which lists the current role first. From there, stepping back opens the current role again, and stepping forward opens the first stop.
 - Going back in time, the camera travels left along the street and the figure walks back with it, losing what he had gained at the stops he passes; the windows of the buildings he has not yet reached, to his right, go dark. Going forward again, he gains it all back.
-- Previous is greyed at the current role and Next at the oldest stop.
-- Only the order of the visit is turned round (`VISIT_ORDER` in `state/known.ts`). The content (`CAREER`) and the layout still count the stops oldest first.
+- Next is greyed at the current role and Previous at the first stop.
+- The content (`CAREER`), the layout and the count share one order, oldest first (`KNOWN.stops` in `state/known.ts`); only the lists a reader scans (the legend and the plain resume) turn it round.
 
 ## Interface over the scene
 
