@@ -53,3 +53,34 @@ test('the plain resume links back to the 3D view and within itself', async ({ pa
   await nav.getByRole('link', { name: '3D view' }).click();
   await expect(page.locator('canvas')).toBeVisible();
 });
+
+test(
+  'the dock and the panel show their keys, and name them for assistive technology',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.goto('/#/career/hovrtek');
+    const dock = page.getByRole('navigation', { name: 'Sections' });
+    for (const [i, name] of ['Home', 'Career', 'Projects', 'Contact'].entries()) {
+      const link = dock.getByRole('link', { name, exact: true });
+      await expect(link).toHaveAttribute('aria-keyshortcuts', String(i + 1));
+      await expect(link.locator('.key-cap')).toHaveText(String(i + 1));
+      await expect(link.locator('.key-cap')).toBeVisible();
+    }
+    const panel = page.getByRole('complementary', { name: 'Career stop' });
+    await expect(panel.getByRole('link', { name: 'Previous', exact: true })).toHaveAttribute(
+      'aria-keyshortcuts',
+      'ArrowLeft',
+    );
+    await expect(panel.getByRole('link', { name: 'Next', exact: true })).toHaveAttribute(
+      'aria-keyshortcuts',
+      'ArrowRight',
+    );
+    await expect(panel.getByRole('link', { name: 'Close', exact: true })).toHaveAttribute(
+      'aria-keyshortcuts',
+      'Escape',
+    );
+    // The key a cap shows is the key that works.
+    await page.keyboard.press('4');
+    await expect(page).toHaveURL(/#\/contact$/);
+  },
+);

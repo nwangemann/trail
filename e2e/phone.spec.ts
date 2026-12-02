@@ -119,3 +119,18 @@ test('a swipe on the scene steps along the street', async ({ page }) => {
   await page.evaluate(swipe);
   await expect(page).toHaveURL(/#\/career\/busyhuman$/);
 });
+
+test('no key is shown on the dock at phone width, nor anywhere on a touch-only screen', async ({
+  page,
+}) => {
+  await page.goto('/#/career/hovrtek');
+  await expect(page.getByRole('complementary', { name: 'Career stop' })).toBeVisible();
+  // At this width the dock keeps its labels only.
+  for (const cap of await page.locator('.dock .key-cap').all()) await expect(cap).toBeHidden();
+  const touchOnly = await page.evaluate(
+    "matchMedia('(hover: none) and (pointer: coarse)').matches",
+  );
+  if (touchOnly) {
+    for (const cap of await page.locator('.key-cap').all()) await expect(cap).toBeHidden();
+  }
+});

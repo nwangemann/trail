@@ -18,7 +18,7 @@ An interactive 3D resume for the browser. A campfire at dusk in the desert: the 
 ## How to get about
 
 - The dock (Home, Career, Projects, Contact) is always on screen.
-- Keys: `1`–`4` for the sections, the arrows or `A` / `D` to step, `Esc` to go up a level, `H` for home, `?` for the list.
+- Keys: `1`–`4` for the sections, the arrows or `A` / `D` to step, `Esc` to go up a level, `H` for home, `?` for the list. Each control shows its key beside its label.
 - Scroll or swipe to step through stops and projects; click a building, a wagon, a signpost arm or the telegraph office to open it; drag to look around a little.
 - Every place has a link, such as `#/career/hovrtek` or `#/projects/solar`, and the browser's Back button works.
 - "Plain resume" (or `?plain`) shows the resume as an ordinary page, with a button to print it or save it as a PDF.

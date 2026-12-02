@@ -3,6 +3,7 @@ import { panelInset } from '../core/layout.ts';
 import { formatRoute, type Route } from '../core/route.ts';
 import { lastInputWasKeyboard } from '../state/input.ts';
 import { focusDock, focusDockAfterMove } from './focus.ts';
+import { KeyCap } from './KeyCap.tsx';
 import { useWindowSize } from './useWindowSize.ts';
 
 /**
@@ -13,7 +14,8 @@ import { useWindowSize } from './useWindowSize.ts';
  * closing it hands focus to the dock.
  *
  * The heading and the links stay put and only the body scrolls, so the arrow keys still step
- * between items while focus is on the heading.
+ * between items while focus is on the heading. Each link shows its key (← → Esc), so nothing
+ * here needs the mouse.
  */
 export function Panel({
   label,
@@ -83,10 +85,18 @@ export function Panel({
           {title}
         </h2>
         <nav className="panel-nav" aria-label={`${label} navigation`}>
-          {series && <StepLink to={previous ?? null}>Previous</StepLink>}
-          {series && <StepLink to={next ?? null}>Next</StepLink>}
-          <a href={formatRoute(close)} onClick={focusDockAfterMove}>
-            Close
+          {series && (
+            <StepLink to={previous ?? null} keyName="ArrowLeft" cap="←">
+              Previous
+            </StepLink>
+          )}
+          {series && (
+            <StepLink to={next ?? null} keyName="ArrowRight" cap="→">
+              Next
+            </StepLink>
+          )}
+          <a href={formatRoute(close)} aria-keyshortcuts="Escape" onClick={focusDockAfterMove}>
+            Close <KeyCap>Esc</KeyCap>
           </a>
         </nav>
       </header>
@@ -103,14 +113,33 @@ export function Panel({
   );
 }
 
-/** A link to the next or previous item, or the same words greyed out at the end of the line. */
-function StepLink({ to, children }: { to: Route | null; children: ReactNode }) {
+/**
+ * A link to the next or previous item, with its key, or the same words greyed out at the end of
+ * the line.
+ */
+function StepLink({
+  to,
+  keyName,
+  cap,
+  children,
+}: {
+  to: Route | null;
+  /** The key as `aria-keyshortcuts` names it. */
+  keyName: string;
+  /** The key as the cap shows it. */
+  cap: string;
+  children: ReactNode;
+}) {
   if (!to) {
     return (
       <span className="panel-nav-off" aria-disabled="true">
-        {children}
+        {children} <KeyCap>{cap}</KeyCap>
       </span>
     );
   }
-  return <a href={formatRoute(to)}>{children}</a>;
+  return (
+    <a href={formatRoute(to)} aria-keyshortcuts={keyName}>
+      {children} <KeyCap>{cap}</KeyCap>
+    </a>
+  );
 }

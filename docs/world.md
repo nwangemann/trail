@@ -85,11 +85,13 @@ Each station names a subject, a box of a given width and height, and the side to
 
 Every control changes the route; the camera and the panels follow the route.
 
+Every on-screen control that has a key shows it in a small key cap beside its label: `1` to `4` on the dock, `←` `→` on Previous and Next, `Esc` on Close and `?` on Keys. So the keys are learned by looking, with no separate list needed. Each control also names its key with `aria-keyshortcuts`, and the caps are hidden from assistive technology, on a touch-only screen, and on the dock below 480 px wide, where the labels need the room.
+
 | Input                                 | Effect                                                                                                             |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Dock: Home, Career, Projects, Contact | Opens that space; Career opens at the current role. Always on screen; real links, so they work without the scene   |
 | `1` `2` `3` `4`                       | Home, Career (the current role), Projects, Contact                                                                 |
-| `→` / `←` (also `D` / `A`)            | Next / previous stop or project (`stepRoute`). In career, next is the role before this one                         |
+| `→` / `←` (also `D` / `A`)            | Next / previous stop or project (`stepRoute`). In career, previous is back in time, to the role before this one    |
 | Scroll wheel, trackpad, swipe         | The same as the arrows, one step per gesture; swipe left or up for the next                                        |
 | `Esc`                                 | Up one level: item → its space → home (`parentRoute`)                                                              |
 | `H`                                   | Home                                                                                                               |
@@ -115,14 +117,14 @@ The street is built in the order things happened: the oldest stop on the left, t
 DOM elements, so they are sharp, selectable and readable by a screen reader:
 
 - **Loading mark:** while the scene loads over the plain resume, a small mark at the foot of the window, where the dock will be: an ember that breathes, the words "Loading the 3D scene", and a thin line that fills as loading really advances. It shows only where the scene can load, fades out with the resume as the scene fades in, and holds still under reduced motion.
-- **Dock:** four links, bottom centre. The current space is marked with `aria-current="page"`.
+- **Dock:** four links, bottom centre, each with its number key (1 to 4). The current space is marked with `aria-current="page"`.
 - **Title block (home only):** name, title, summary and the facts from `PROFILE`, on a soft dark backdrop opaque enough for the text to pass WCAG AA over anything in the scene. It keeps clear of the campfire: top left on a wide window; on a portrait phone the heading sits over the sky and the facts over the ground between the fire and the dock; on a short window (a phone on its side) the summary is left out.
 - **Panel:** an `<aside>` for the current stop or project. A stop shows role, organisation, dates, the growth sentence, highlights, milestones and skills. A project shows title, description, up to three screenshots from its README in a strip that scrolls sideways (each opens at full size), tags, and "Repository" and "Live page" links. It has Previous, Next and Close buttons.
 - **Career legend (career overview only):** the seven stops, the current role first, each a link with its years, role and organisation, in a strip above the dock. On a short window (a phone on its side) it keeps to the years and one line of the role, so the street shows above it.
 - **Projects list (projects overview only):** one link per wagon, in the order of the circle, in a strip above the dock.
 - **Contact card (contact only):** a small card with the name, the title and the two links from `PROFILE.links` as large buttons, each showing its service and its address. Both are in view the moment it opens, at any window size, with nothing to scroll: side by side where there is room, one above the other where not. It stands at the right of a wide window and at the foot of a narrow one, where a panel would. Opened from the keyboard, the first link takes focus.
 - **Keys:** a button at the top right (not shown on a touch-only screen) and the `?` key open the list of keys.
-- **Hint:** on a first visit at home, one line above the dock says how to get about ("Use the dock or the arrow keys"; on a touch screen, "Use the dock, or swipe"). It goes at the first move.
+- **Hint:** on a first visit at home, one line above the dock says how to get about ("Press 1 to 4 for a section, and ← → to step through it"; on a touch screen, "Use the dock, or swipe"). It goes at the first move.
 - **About:** a button at the top right that opens a dialog about the site itself, with links to its source, its architecture and its decisions on GitHub.
 - **Plain resume link:** always available; shows the plain HTML resume in place of the scene (`?plain`). The plain resume holds the profile, career, skills and contact; the pinned projects are shown only in the scene. It has a "Print or save as PDF" button; printing, from there or from the scene, gives the resume in black on white, with contact links whose text is their address.
 - **Status line:** a visually hidden `aria-live="polite"` line that says where the visitor is after each move.

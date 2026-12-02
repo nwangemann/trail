@@ -14,7 +14,7 @@ export function Hint() {
   if (first.space !== 'home') return null;
   return (
     <p className={moved ? 'hint gone' : 'hint'} aria-hidden={moved}>
-      <span className="hint-keys">Use the dock or the arrow keys</span>
+      <span className="hint-keys">Press 1 to 4 for a section, and ← → to step through it</span>
       <span className="hint-touch">Use the dock, or swipe</span>
     </p>
   );

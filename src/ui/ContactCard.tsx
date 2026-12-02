@@ -6,6 +6,7 @@ import { HOME, formatRoute } from '../core/route.ts';
 import { lastInputWasKeyboard } from '../state/input.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { focusDock, focusDockAfterMove } from './focus.ts';
+import { KeyCap } from './KeyCap.tsx';
 import { useWindowSize } from './useWindowSize.ts';
 
 /**
@@ -77,8 +78,13 @@ function Card() {
           </li>
         ))}
       </ul>
-      <a className="contact-close" href={formatRoute(HOME)} onClick={focusDockAfterMove}>
-        Close
+      <a
+        className="contact-close"
+        href={formatRoute(HOME)}
+        aria-keyshortcuts="Escape"
+        onClick={focusDockAfterMove}
+      >
+        Close <KeyCap>Esc</KeyCap>
       </a>
     </aside>
   );

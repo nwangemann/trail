@@ -211,7 +211,7 @@ test(
     await page.keyboard.press('?');
     const keys = page.getByRole('dialog', { name: 'Keys' });
     await expect(keys).toBeVisible();
-    await expect(keys).toContainText('the role before this one');
+    await expect(keys).toContainText('back in time to the role before');
     await page.keyboard.press('Escape');
     await expect(keys).toBeHidden();
     await expect(page).toHaveURL(/#\/projects$/);
@@ -228,7 +228,7 @@ test('the first-visit hint shows at home and goes at the first move', async ({
   await page.goto('/');
   // A touch screen gets the touch wording, and moves with the dock.
   const hint = page.getByText(
-    isMobile ? 'Use the dock, or swipe' : 'Use the dock or the arrow keys',
+    isMobile ? 'Use the dock, or swipe' : 'Press 1 to 4 for a section, and ← → to step through it',
   );
   await expect(hint).toBeVisible();
   const dock = page.getByRole('navigation', { name: 'Sections' });

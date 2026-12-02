@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Every control shows its key beside its label: `1` to `4` on the dock, `←` `→` on Previous and Next, `Esc` on Close and `?` on Keys. Each control also names its key for assistive technology, and the caps are hidden on touch-only screens. The first-visit hint names the number keys.
+- The key list and the design say Previous goes back in time, as it has since 0.5.0.
+
 ## 0.5.0 — 2026-12-01
 
 - The plain resume, the no-script page and the print hold the profile, career, skills and contact; the pinned projects are shown only in the scene.

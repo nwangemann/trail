@@ -70,9 +70,35 @@
   cursor: pointer;
 }
 
-/* The Keys button is for a keyboard: a touch-only screen does not show it. */
+/* The key that does what a control does, shown on the control (`ui/KeyCap.tsx`). */
+.key-cap {
+  display: inline-block;
+  min-width: 1.25rem;
+  margin-left: 0.4rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* On a phone-width window the four labels and their keys would not fit: the keys go, the labels
+   stay (the Keys list still has them). */
+@media (max-width: 30rem) {
+  .dock .key-cap {
+    display: none;
+  }
+}
+
+/* The Keys button and the keys on controls are for a keyboard: a touch-only screen shows none. */
 @media (hover: none) and (pointer: coarse) {
-  .keys-button {
+  .keys-button,
+  .key-cap {
     display: none;
   }
 }

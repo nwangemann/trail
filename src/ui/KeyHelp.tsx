@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { KEY_LIST, OTHER_WAYS } from './keys.ts';
+import { KeyCap } from './KeyCap.tsx';
 
 /** Whether a key press belongs to a field that takes typing. */
 function typing(target: EventTarget | null): boolean {
@@ -30,9 +31,10 @@ export function KeyHelp() {
       <button
         type="button"
         className="about-button keys-button"
+        aria-keyshortcuts="?"
         onClick={() => dialog.current?.showModal()}
       >
-        Keys
+        Keys <KeyCap>?</KeyCap>
       </button>
       <dialog ref={dialog} className="about" aria-labelledby="keys-title">
         <h2 id="keys-title">Keys</h2>

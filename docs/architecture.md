@@ -120,11 +120,12 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `Loader.tsx`: the loading mark shown while the scene loads, and only where it can (see "How the page loads").
 - `SceneBoundary.tsx`: catches a scene that cannot start and tells the page (see "When the scene cannot draw").
 - `World.tsx`: the scene and everything over it, as one lazily loaded chunk.
-- `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.
+- `Dock.tsx`: four links to the spaces, always on screen, each showing its number key; the current one is marked.
+- `KeyCap.tsx`: the small key shown beside a control's label (`1`, `←`, `Esc`), hidden from assistive technology (the control names its key with `aria-keyshortcuts`) and on touch-only screens.
 - `useKeys.ts`: the keyboard controls: `1`–`4`, the arrows or `A` / `D`, `Esc` and `H`.
 - `useGestures.ts`: wheel, trackpad and swipe stepping. It counts only input that lands on the 3D view.
 - `StatusLine.tsx`: a visually hidden line that announces each move to a screen reader.
-- `Panel.tsx`: the shell of a panel: a side panel on a wide window, a sheet above the dock on a narrow one, sized from `panelInset` in `core/layout.ts` so it covers what the camera left free. Previous, Next and Close are links to routes. Opened from the keyboard it takes focus on its heading (`state/input.ts` knows the last kind of input); closing hands focus to the dock. Only its body scrolls, so the arrow keys keep stepping.
+- `Panel.tsx`: the shell of a panel: a side panel on a wide window, a sheet above the dock on a narrow one, sized from `panelInset` in `core/layout.ts` so it covers what the camera left free. Previous, Next and Close are links to routes, each showing its key (`←`, `→`, `Esc`). Opened from the keyboard it takes focus on its heading (`state/input.ts` knows the last kind of input); closing hands focus to the dock. Only its body scrolls, so the arrow keys keep stepping.
 - `StopPanel.tsx`: the panel's content for a career stop.
 - `ProjectPanel.tsx`: the panel's content for a project: title, description, screenshots, tags, and links to the repository and the live page.
 - `Screenshots.tsx`: a project's screenshots as a strip that scrolls sideways; each is a link to the full picture. The files are in `public/screenshots/` and load only while a panel that shows them is open (ADR 6).
@@ -147,7 +148,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `scripts/three-catalogue.test.ts` checks that every three.js class the scene uses is in the list the production build keeps.
 - Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in three Playwright projects: `chromium` (desktop Chrome), `webkit` (desktop Safari) and `phone` (an iPhone-sized window in WebKit, with touch). Tests of desktop input (the mouse wheel, a trackpad flick, dragging to look, the Tab order and the Keys button, which a touch screen does not show) are tagged `@desktop` and left out of `phone`. `e2e/keyboard.ts`'s `tab` presses Option+Tab in WebKit, where Tab alone skips links. The base-path, perf and shots configs run in Chromium only.
   - `e2e/smoke.spec.ts`: the plain resume and its sections (career, skills, contact) load, the scene starts without errors, and a link in another spelling is rewritten to its canonical form.
-  - `e2e/keys.spec.ts`: the keyboard controls, the dock, and the links between the scene and the plain resume.
+  - `e2e/keys.spec.ts`: the keyboard controls, the dock, the keys shown on the dock and the panel, and the links between the scene and the plain resume.
   - `e2e/gestures.spec.ts`: a trackpad flick steps once, the wheel does nothing over the dock or at home, and a drag starting on a wagon turns the view without opening it.
   - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.
   - `e2e/panel.spec.ts`: a stop's panel: its content, Next, Previous and Close, the ends of the street, focus when opened from the keyboard, and its place on a phone and on a wide window; and the career overview's legend; every project's panel against the content, the circle of projects, the projects list, the contact card, the About dialog, the key list and the first-visit hint.

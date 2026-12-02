@@ -22,8 +22,11 @@ function focused(page: Page) {
     if (!a || a === document.body) return { name: 'body', ring: true };
     const s = getComputedStyle(a);
     const ring = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
+    // Without what is hidden from assistive technology, such as a control's key cap.
+    const copy = a.cloneNode(true) as HTMLElement;
+    for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
     return {
-      name: (a.getAttribute('aria-label') ?? a.textContent ?? '').trim().slice(0, 40),
+      name: (a.getAttribute('aria-label') ?? copy.textContent ?? '').trim().slice(0, 40),
       ring,
     };
   });
