@@ -25,7 +25,7 @@ Load the `web-stack` skill first (a user-level skill, kept outside this reposito
 
 ## Preview pane
 
-The workspace `.claude/launch.json` defines `trail-web` on port 5177. Start it with the preview tool, never with Bash. Open a place directly by its link, for example `http://localhost:5177/#/projects/solar`.
+The repo's `.claude/launch.json` defines `trail-web` on port 5177 and `trail-build` (port 4185) for the production build. Start it with the preview tool, never with Bash. Open a place directly by its link, for example `http://localhost:5177/#/projects/solar`.
 
 ## Where things are
 
@@ -40,7 +40,7 @@ The workspace `.claude/launch.json` defines `trail-web` on port 5177. Start it w
 - A station changes by reference: `CameraRig` memoises it per route and window size. Returning a new station object every frame would restart the move's arc each frame.
 - The Playwright preview server uses port 4177 (elemental 4173, soundscape 4175, solar 4176 and 4178). `npm run test:e2e` refuses to start while another `vite preview` of this folder is running.
 - React Three Fiber sends `onClick` even after the pointer was dragged; it only reports the distance as `event.delta`. A clickable object must ignore clicks with `delta` above `LOOK.clickSlopPx` (`core/look.ts`), or a drag opens what it started on.
-- The preview tool looks for `.claude/launch.json` in this repo, not the workspace's, so `preview_start` by name fails. If `trail-web` is already running on 5177, open it by URL (`preview_start` with `url`).
+- If `trail-web` is already running on 5177, open it by URL (`preview_start` with `url`).
 - When `preview_start` by name fails and nothing is listening on 5177, start the dev server from Bash in the background (`npx vite --port 5177 --strictPort`) and stop it when done. For screenshots at exact sizes use Playwright's own browser: `ARGS="<out dir> <tag> <routes…>" node --input-type=module < dev/shots.mjs` from the repo root (run from stdin so `@playwright/test` resolves; an empty route is home). It shoots 1280 × 720, 375 × 812 and 812 × 375 at 2×.
 - The renderer uses no tone mapping (`docs/world.md`, "Look"). Do not turn one on to fix a blown-out surface: lower the light. three's Neutral curve subtracts from dark colours and its filmic default darkens and reddens the scene.
 - A hit box with `visible={false}` still receives clicks and hover: neither three's raycaster nor React Three Fiber skips invisible objects. Use `opens(route)` from `src/scene/clickable.ts` for anything that opens a place.
