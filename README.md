@@ -2,6 +2,8 @@
 
 An interactive 3D resume for the browser. A campfire at dusk in the desert: the career is a main street to walk, the six projects pinned on GitHub are wagons circled round the fire, and contact details are at the telegraph office. The resume (profile, career, skills and contact) is always there as a plain page, which is what loads first and what prints; the pinned projects are shown only in the scene.
 
+**Live:** https://nwangemann.github.io/trail/
+
 ![The camp at dusk: the campfire, the figure and the cactus guide, two wagons, and main street against the sunset](docs/images/home.png)
 
 ## What is in it
@@ -49,36 +51,6 @@ npm run dev
 
 Then open http://localhost:5173.
 
-The browser tests need Playwright's browsers once: `npx playwright install chromium webkit`.
-
-## Check it
-
-```bash
-npm run check      # types, lint, formatting, unit tests, docs, bundle size
-npm run test:e2e   # the production build in Chromium, WebKit and a phone-sized WebKit
-npm run perf       # load times, frame work and draw calls on the GPU
-npm run test:pages # the production build under /trail/, as GitHub Pages serves it
-npm run shots      # retakes the link-preview card, public/social-card.jpg, on the GPU
-```
-
-## Release
-
-The live site is https://nwangemann.github.io/trail/. Move the changelog's Unreleased entries under a new version heading, set `version` in `package.json`, then tag and push, for example `git tag v0.1.0 && git push origin v0.1.0`. The tag deploys itself to GitHub Pages (`.github/workflows/deploy.yml`, [ADR 7](docs/adr/0007-pages-deploy.md)); `main` alone never goes live.
-
-## Refresh the pinned projects
-
-```bash
-GITHUB_TOKEN=$(gh auth token) npm run pinned
-```
-
-Or on GitHub, from the Actions tab (**refresh-pinned**, Run workflow) or from a terminal:
-
-```bash
-gh workflow run refresh-pinned.yml
-```
-
-The workflow runs only when started by hand. If the pinned list changed, it runs the checks, commits `src/content/pinned.json` to `main` and deploys that commit (so `main` as it stands goes live: untick `deploy` if it is not ready); with no change it does nothing.
-
 ## Docs
 
 - [The world: map, spaces, controls and look](docs/world.md)
@@ -88,6 +60,7 @@ The workflow runs only when started by hand. If the pinned list changed, it runs
 - [Standards and budgets](docs/standards.md)
 - [Dependencies](docs/dependencies.md)
 - [Data sources](docs/data-sources.md)
+- [Development: checks, releases and upkeep](docs/development.md)
 - [How it was built with an AI agent](docs/ai-workflow.md)
 - [Changelog](CHANGELOG.md)
 
