@@ -25,7 +25,7 @@ import {
 } from '../core/layout.ts';
 import { PALETTE, type PaletteKey } from '../core/palette.ts';
 import { GOLDEN, sunDirection } from '../core/sky.ts';
-import { NAME_STYLE } from '../state/flags.ts';
+import { FX_ON, NAME_STYLE } from '../state/flags.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 
 const WORDS = PROFILE.name.toUpperCase().split(/\s+/);
@@ -426,7 +426,9 @@ function Monument({ fit }: { fit: NameFit }) {
     RIM_LIGHT.color.setScalar(amount);
     BEAM.uniforms.uStrength!.value = SHAFTS.strength * amount;
     if (!prefersReducedMotion()) BEAM.uniforms.uTime!.value += dt;
-    BEAM.visible = RIM_LIGHT.visible = amount > 0.003;
+    RIM_LIGHT.visible = amount > 0.003;
+    // With the screen passes on, the rays come from them.
+    BEAM.visible = !FX_ON && amount > 0.003;
   });
   return (
     <group position={[NAME.x, NAME.baseY, NAME.z]}>

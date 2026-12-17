@@ -333,6 +333,59 @@ kbd {
   color: var(--accent);
 }
 
+/*
+ * The overlook's lower third: the title and the facts over the dark rim rock, above the dock,
+ * with a shadow under the letters and no box.
+ */
+.lower-third {
+  position: fixed;
+  left: calc(1.5rem + env(safe-area-inset-left));
+  right: calc(1.5rem + env(safe-area-inset-right));
+  bottom: calc(var(--dock-clear) + 2.5rem);
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.9),
+    0 0 0.75rem rgb(0 0 0 / 0.7);
+  pointer-events: none;
+}
+
+.lower-third .title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.lower-third ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.25rem;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--text);
+}
+
+.lower-third strong {
+  color: var(--accent);
+}
+
+@media (max-width: 40rem), (max-height: 30rem) {
+  .lower-third {
+    left: calc(1rem + env(safe-area-inset-left));
+    right: calc(1rem + env(safe-area-inset-right));
+    bottom: calc(var(--dock-clear) + 2rem);
+  }
+
+  .lower-third .title {
+    font-size: 0.9375rem;
+  }
+
+  .lower-third ul {
+    font-size: 0.75rem;
+  }
+}
+
 /* A short window (a phone on its side): the summary would reach the fire, so it is left out. */
 @media (max-height: 30rem) {
   .title-block {
