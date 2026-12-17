@@ -250,11 +250,11 @@ Off the street he is today's rider, in the full kit of the last stage. On the st
 - The mesa bands stand only toward the sunset, so the views that face sideways (a project on the east or west of the circle, and contact) see where they end.
 - A ride cannot be held in view on a portrait phone for its whole length: the camera looks at him as he leaves and lets him go as it settles on the station.
 - Looking around is for a mouse; on a touch screen a drag is a swipe between items.
-- The site has been tested in Chromium. Other browsers, real phones and screen readers have not been checked yet.
+- The browser tests run in Chromium, in WebKit (Safari's engine) and on an emulated iPhone-sized touch screen. Firefox, real phones and screen readers have not been tried yet.
 
 ## About this site
 
-A small "About" button at the top right, beside the plain resume link, opens a dialog for other engineers: the stack, how the scene is made, and that there are no start-up downloads and no trackers. It lists the measured bundle size, busiest draw-call count and frame cost from `docs/performance.md`. Links to the source and to these documents are added once the repository is public.
+A small "About" button at the top right, beside the plain resume link, opens a dialog for other engineers: the stack, how the scene is made, and that there are no start-up downloads and no trackers. It lists the measured bundle size, busiest draw-call count and frame cost from `docs/performance.md`. It links to the source on GitHub, the architecture and the decision records, each opening in a new tab.
 
 ## Tone
 

@@ -40,6 +40,12 @@ An interactive 3D resume for the browser. A campfire at dusk in the desert: the 
 - Vite 8, TypeScript 7 (strict), oxlint, Prettier
 - Vitest for unit tests, Playwright for browser tests of the production build
 
+## Known limits
+
+- It has not yet been tried on a real phone, in Firefox or with a screen reader.
+- Looking around is for a mouse; on a touch screen a drag steps to the next item instead.
+- On a portrait phone some buildings are cut at the top, and the scenery ends at the sides when the view faces east or west.
+
 ## Run it
 
 Requires Node 24 or later.
