@@ -5,27 +5,15 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  CustomBlending,
   DoubleSide,
-  MaxEquation,
   MeshBasicMaterial,
-  OneFactor,
   ShaderMaterial,
 } from 'three';
 import { PROFILE } from '../content/resume.ts';
 import { grow } from '../core/glyphs.ts';
-import {
-  NAME,
-  afar,
-  nameFit,
-  nameLetters,
-  overlookStation,
-  type NameFit,
-  type NameLetter,
-} from '../core/layout.ts';
+import { NAME, afar, nameFit, nameLetters, type NameFit, type NameLetter } from '../core/layout.ts';
 import { PALETTE, type PaletteKey } from '../core/palette.ts';
 import { GOLDEN, sunDirection } from '../core/sky.ts';
-import { FX_ON, NAME_STYLE } from '../state/flags.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 
 const WORDS = PROFILE.name.toUpperCase().split(/\s+/);
@@ -36,11 +24,6 @@ const LETTER = {
   depth: 0.2,
   /** How far the light spills round a letter's edge. */
   rim: 0.085,
-  /** The sky letters float this many letter heights above the mesa, and are this thick. */
-  skyLift: 1.75,
-  skyDepth: 0.2,
-  /** The letters of light stand this many letter heights above the mesa. */
-  raysLift: 0.95,
 } as const;
 
 /** The shafts of light through the gaps between the letters. */
@@ -51,15 +34,6 @@ const SHAFTS = {
   wide: 0.3,
   strength: 0.5,
 } as const;
-
-/** The streaks that pour from the letters of light, away from the sun. */
-const STREAKS = { reach: 0.55, strength: 0.8 } as const;
-
-/**
- * The bank of cloud the letters of light break through: solid out to `inner` beyond the name
- * and gone by `outer`, as [sideways, up and down] in letter heights.
- */
-const BANK = { inner: [0.5, 0.3], outer: [2.4, 1.1], cover: 0.88 } as const;
 
 const linear = (key: PaletteKey) => new Color(PALETTE[key]);
 
@@ -74,19 +48,11 @@ interface Paint {
 }
 
 const MONUMENT: Paint = {
-  low: linear('nameFace'),
-  high: linear('nameFace'),
-  up: linear('nameEdge'),
-  down: linear('nameFace'),
+  low: linear('nameFoot'),
+  high: linear('nameHead'),
+  up: linear('nameHead'),
+  down: linear('nameRim'),
   side: linear('nameSide'),
-};
-
-const AFLOAT: Paint = {
-  low: linear('cloudGold'),
-  high: linear('cloudDusk'),
-  up: linear('skyMid'),
-  down: linear('sunDisc'),
-  side: linear('cloudRose'),
 };
 
 /** Collects triangles with a colour at each corner. */
@@ -221,77 +187,6 @@ function shaftSheets(fit: NameFit): BufferGeometry {
   return g;
 }
 
-/**
- * The letters as light: each piece's face, and a streak from every edge of it, drawn away
- * from the point `sun` (in the letters' own plane) and fading as it goes.
- */
-function lightLetters(fit: NameFit, sun: readonly [number, number]) {
-  const h = fit.height;
-  const faces = new Soup();
-  const streaks = new Soup();
-  const face = linear('sunDisc');
-  const glow = linear('cloudGold');
-  for (const { polygon, at } of pieces(nameLetters(fit), h)) {
-    const points = polygon.map(at);
-    for (let i = 1; i + 1 < points.length; i++) {
-      for (const j of [0, i, i + 1]) faces.corner(points[j]![0], points[j]![1], 0, face);
-    }
-    const far = points.map(
-      (p) =>
-        [p[0] + (p[0] - sun[0]) * STREAKS.reach, p[1] + (p[1] - sun[1]) * STREAKS.reach] as const,
-    );
-    points.forEach((a, i) => {
-      const j = (i + 1) % points.length;
-      const b = points[j]!;
-      streaks.corner(a[0], a[1], 0, glow, STREAKS.strength);
-      streaks.corner(b[0], b[1], 0, glow, STREAKS.strength);
-      streaks.corner(far[j]![0], far[j]![1], 0, glow, 0);
-      streaks.corner(a[0], a[1], 0, glow, STREAKS.strength);
-      streaks.corner(far[j]![0], far[j]![1], 0, glow, 0);
-      streaks.corner(far[i]![0], far[i]![1], 0, glow, 0);
-    });
-  }
-  return { faces: faces.geometry(), streaks: streaks.geometry() };
-}
-
-/** The cloud bank behind the letters of light: a dusk sheet that thins out to nothing. */
-function cloudBank(fit: NameFit): BufferGeometry {
-  const h = fit.height;
-  const top = h * (fit.lines.length + (fit.lines.length - 1) * NAME.lineGap);
-  const ring = ([dx, dy]: readonly [number, number]) => {
-    const x = fit.width / 2 + dx * h;
-    return [
-      [-x, -dy * h],
-      [x, -dy * h],
-      [x, top + dy * h],
-      [-x, top + dy * h],
-    ] as const;
-  };
-  const inner = ring(BANK.inner);
-  const outer = ring(BANK.outer);
-  const c = linear('skyMid');
-  const xyz: number[] = [];
-  const rgba: number[] = [];
-  const corner = (p: readonly [number, number], alpha: number) => {
-    xyz.push(p[0], p[1], -0.5);
-    rgba.push(c.r, c.g, c.b, alpha);
-  };
-  for (const i of [0, 1, 2, 0, 2, 3]) corner(inner[i]!, BANK.cover);
-  for (let i = 0; i < 4; i++) {
-    const j = (i + 1) % 4;
-    corner(inner[i]!, BANK.cover);
-    corner(outer[i]!, 0);
-    corner(outer[j]!, 0);
-    corner(inner[i]!, BANK.cover);
-    corner(outer[j]!, 0);
-    corner(inner[j]!, BANK.cover);
-  }
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(new Float32Array(xyz), 3));
-  g.setAttribute('color', new BufferAttribute(new Float32Array(rgba), 4));
-  return g;
-}
-
 const SHAFT_VERTEX = /* glsl */ `
 attribute vec3 aShaft;
 varying vec3 vShaft;
@@ -366,39 +261,6 @@ const BEAM = new ShaderMaterial({
   toneMapped: false,
 });
 
-/** The letters in the sky: unlit, clear of the haze, and fading in as the camera climbs. */
-const CLOUD = new MeshBasicMaterial({
-  vertexColors: true,
-  toneMapped: false,
-  transparent: true,
-  fog: false,
-});
-const UNDER_LIGHT = lightMaterial();
-
-/** Light that only ever brightens to its own colour, however many pieces overlap. */
-const BRIGHT = new MeshBasicMaterial({
-  vertexColors: true,
-  blending: CustomBlending,
-  blendEquation: MaxEquation,
-  blendSrc: OneFactor,
-  blendDst: OneFactor,
-  transparent: true,
-  depthWrite: false,
-  side: DoubleSide,
-  fog: false,
-  toneMapped: false,
-});
-const STREAK = new MeshBasicMaterial().copy(BRIGHT);
-/** The cloud bank: coloured and thinned per corner. */
-const BANK_CLOUD = new MeshBasicMaterial({
-  vertexColors: true,
-  transparent: true,
-  depthWrite: false,
-  side: DoubleSide,
-  fog: false,
-  toneMapped: false,
-});
-
 /** How far out of the camp the camera is this frame (`afar`): the name's light follows it. */
 function useAfar(apply: (amount: number, dt: number) => void) {
   useFrame(({ camera }, delta) => {
@@ -426,9 +288,7 @@ function Monument({ fit }: { fit: NameFit }) {
     RIM_LIGHT.color.setScalar(amount);
     BEAM.uniforms.uStrength!.value = SHAFTS.strength * amount;
     if (!prefersReducedMotion()) BEAM.uniforms.uTime!.value += dt;
-    RIM_LIGHT.visible = amount > 0.003;
-    // With the screen passes on, the rays come from them.
-    BEAM.visible = !FX_ON && amount > 0.003;
+    BEAM.visible = RIM_LIGHT.visible = amount > 0.003;
   });
   return (
     <group position={[NAME.x, NAME.baseY, NAME.z]}>
@@ -439,72 +299,12 @@ function Monument({ fit }: { fit: NameFit }) {
   );
 }
 
-/** The letters afloat in the upper sky, lit from beneath by the sun on the horizon. */
-function Afloat({ fit }: { fit: NameFit }) {
-  const solid = useMemo(() => solidLetters(fit, LETTER.skyDepth, AFLOAT), [fit]);
-  const rim = useMemo(() => rimLight(fit, linear('cloudGold')), [fit]);
-  useEffect(
-    () => () => {
-      solid.dispose();
-      rim.dispose();
-    },
-    [solid, rim],
-  );
-  useAfar((amount) => {
-    CLOUD.opacity = amount;
-    UNDER_LIGHT.color.setScalar(0.45 * amount);
-    CLOUD.visible = UNDER_LIGHT.visible = amount > 0.003;
-  });
-  return (
-    <group position={[NAME.x, NAME.baseY + LETTER.skyLift * fit.height, NAME.z]}>
-      <mesh geometry={rim} material={UNDER_LIGHT} renderOrder={1} />
-      <mesh geometry={solid} material={CLOUD} renderOrder={2} />
-    </group>
-  );
-}
-
-/** The name as shapes in the light: bright letters above the sun, streaming away from it. */
-function InLight({ fit, aspect }: { fit: NameFit; aspect: number }) {
-  const lift = LETTER.raysLift * fit.height;
-  const shapes = useMemo(() => {
-    // Where the sun stands in the letters' plane, as the overlook camera sees it.
-    const eye = overlookStation(aspect).position;
-    const [, sy, sz] = sunDirection(GOLDEN.elevationDeg);
-    const reach = (eye[2] - NAME.z) / -sz;
-    return lightLetters(fit, [eye[0] - NAME.x, eye[1] + sy * reach - NAME.baseY - lift]);
-  }, [fit, aspect, lift]);
-  const bank = useMemo(() => cloudBank(fit), [fit]);
-  useEffect(
-    () => () => {
-      shapes.faces.dispose();
-      shapes.streaks.dispose();
-      bank.dispose();
-    },
-    [shapes, bank],
-  );
-  useAfar((amount) => {
-    BRIGHT.color.setScalar(amount);
-    STREAK.color.setScalar(amount);
-    BANK_CLOUD.opacity = amount;
-    BRIGHT.visible = STREAK.visible = BANK_CLOUD.visible = amount > 0.003;
-  });
-  return (
-    <group position={[NAME.x, NAME.baseY + lift, NAME.z]}>
-      <mesh geometry={bank} material={BANK_CLOUD} renderOrder={1} />
-      <mesh geometry={shapes.streaks} material={STREAK} renderOrder={2} />
-      <mesh geometry={shapes.faces} material={BRIGHT} renderOrder={3} />
-    </group>
-  );
-}
-
 /**
  * The name on the horizon, built from the slab face (`core/glyphs.ts`) and set for this
- * window by `nameFit`. `?name=` picks how it is drawn.
+ * window by `nameFit`.
  */
 export function NameMonument() {
   const aspect = useThree((s) => s.size.width / Math.max(s.size.height, 1));
   const fit = useMemo(() => nameFit(WORDS, aspect), [aspect]);
-  if (NAME_STYLE === 'sky') return <Afloat fit={fit} />;
-  if (NAME_STYLE === 'rays') return <InLight fit={fit} aspect={aspect} />;
   return <Monument fit={fit} />;
 }

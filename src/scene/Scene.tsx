@@ -9,7 +9,7 @@ import {
   setSceneDrawn,
   subscribeVisibility,
 } from '../state/visibility.ts';
-import { FX_ON, OVERLOOK_ON } from '../state/flags.ts';
+import { OVERLOOK_ON } from '../state/flags.ts';
 import { Ambient } from './Ambient.tsx';
 import { Cactus } from './Cactus.tsx';
 import { CameraRig } from './CameraRig.tsx';
@@ -19,7 +19,6 @@ import { Overlook } from './Overlook.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
 import { Rider } from './Rider.tsx';
-import { ScreenFx } from './ScreenFx.tsx';
 import { Signpost } from './Signpost.tsx';
 import { Sky } from './Sky.tsx';
 import { Street } from './Street.tsx';
@@ -88,7 +87,6 @@ export default function Scene() {
         <QualityGovernor />
         <CompileAhead />
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
-        {OVERLOOK_ON && FX_ON && <ScreenFx />}
       </Canvas>
       {SHOW_PERF && <output ref={onPerf.output} className="perf" aria-live="off" />}
     </>
