@@ -194,7 +194,10 @@ export function rideEnds(at: number, mark: Mark, out: RideEnds): RideEnds {
   return out;
 }
 
-/** Whether the horse is drawn in a space: everywhere but Projects, which is kept to the wagons. */
+/**
+ * Whether a space has the horse in it: everywhere but Projects, which is kept to the wagons.
+ * He still rides in on it; it goes once he has got down (`horseDrawn` in `core/journey.ts`).
+ */
 export function horseShown(route: Route): boolean {
   return route.space !== 'projects';
 }

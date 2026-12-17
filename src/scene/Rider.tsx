@@ -8,6 +8,7 @@ import { createMotion, updateMotion, type FigureMotion } from '../core/figure.ts
 import { createGait, stepGait, type GaitState } from '../core/gait.ts';
 import {
   createJourney,
+  horseDrawn,
   isRiding,
   rideProgress,
   stepJourney,
@@ -143,8 +144,10 @@ export function Rider() {
       stepJourney(journey, mark, dt, first || reduced);
       dampValue(shown, 1, 5, dt, reduced);
     }
-    // No horse in Projects: there only the camera moves.
-    dampValue(state.horseShown, horseShown(route) ? 1 : 0, 5, dt, first || reduced);
+    // No horse in Projects, once he has got down from it: it goes when he is on his feet,
+    // and it is back, quickly, before he is in the saddle again.
+    const withHorse = horseDrawn(journey, horseShown(route));
+    dampValue(state.horseShown, withHorse ? 1 : 0, withHorse ? 14 : 4, dt, first || reduced);
 
     const hidden = TRAVELLER.onStreet || shown.value * journey.fade < 0.01;
     const m = man.current;

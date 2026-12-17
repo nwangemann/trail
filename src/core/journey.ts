@@ -112,6 +112,15 @@ export function isRiding(state: JourneyState): boolean {
   return state.duration > 0 && state.elapsed < state.duration;
 }
 
+/**
+ * Whether the horse is drawn. Where the place has no horse (`wanted` false: Projects) it is
+ * still there for as long as he is on it: for the ride in and until he has got down. A rider
+ * is never drawn in the saddle without it.
+ */
+export function horseDrawn(state: JourneyState, wanted: boolean): boolean {
+  return wanted || isRiding(state) || state.mount > 0.02;
+}
+
 /** How far through the ride he is, 0 to 1; 1 at rest. */
 export function rideProgress(state: JourneyState): number {
   return isRiding(state) ? state.elapsed / state.duration : 1;

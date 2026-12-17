@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   JOURNEY,
   createJourney,
+  horseDrawn,
   isRiding,
   needsJump,
   rideProgress,
@@ -214,5 +215,28 @@ describe('a journey', () => {
     expect(k.at).toBeLessThan(MARKS.office.at - 1);
     run(k, 'overlook', 3);
     expect(k.at).toBe(RIM_LEG_END);
+  });
+
+  it('keeps the horse under him wherever he is in the saddle, even where the place has none', () => {
+    // Into Projects (no horse wanted) from the office and from the rim: frame by frame, he is
+    // never off the ground without the horse drawn.
+    for (const from of ['office', 'overlook', 'street'] as const) {
+      const j = at(from);
+      let rode = false;
+      for (let i = 0; i < 6 * 60; i++) {
+        stepJourney(j, 'fire', DT);
+        if (j.mount > 0.02) expect(horseDrawn(j, false), `${from}, frame ${i}`).toBe(true);
+        rode ||= isRiding(j);
+      }
+      expect(rode).toBe(true);
+      // On his feet by the fire, the horse goes.
+      expect(j.mount).toBe(0);
+      expect(horseDrawn(j, false)).toBe(false);
+      // Leaving again, it is drawn from the first frame of the ride.
+      stepJourney(j, 'office', DT);
+      expect(horseDrawn(j, true)).toBe(true);
+    }
+    // A page opened in Projects has no horse at all.
+    expect(horseDrawn(at('fire'), false)).toBe(false);
   });
 });
