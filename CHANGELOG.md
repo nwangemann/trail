@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A new home: the overlook. The page opens on a rim of rock above the basin, where the rider sits his horse and looks out over the camp and the town to the name, which stands on the horizon in letters of rock against the setting sun (ADR 10). The letters are part of the land, so every other view has them in the distance.
+- The land has depth: mesas with tops, side ranges, lone buttes and a river, and haze that stands further off for a distant camera.
+- Out on the rim it is golden hour (a sun on the horizon, lit clouds); the sun goes down as the camera comes in to the camp.
+- Home's words are a lower third (title, place and the headline facts) in place of the title block; the name is in the scene and in the page's heading.
+- The rider goes between the rim and the camp out of sight: he turns back from the edge and fades, and rides in on the last few metres from the south gap.
+
 ## 0.5.2 — 2026-12-01
 
 - Closing a panel hands focus to the dock a frame later only if nothing else has taken it by then. On a slow renderer that frame could come after the next panel had opened, pull focus away from it, or send a quick Enter to the dock instead.

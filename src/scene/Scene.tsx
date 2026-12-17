@@ -9,7 +9,6 @@ import {
   setSceneDrawn,
   subscribeVisibility,
 } from '../state/visibility.ts';
-import { OVERLOOK_ON } from '../state/flags.ts';
 import { Ambient } from './Ambient.tsx';
 import { Cactus } from './Cactus.tsx';
 import { CameraRig } from './CameraRig.tsx';
@@ -70,7 +69,7 @@ export default function Scene() {
         <color attach="background" args={[PALETTE.skyMid]} />
         <Lights />
         <Terrain />
-        {OVERLOOK_ON && <Overlook />}
+        <Overlook />
         <Campfire />
         <Street />
         <WagonCircle />

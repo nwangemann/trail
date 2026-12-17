@@ -1,15 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { CAMP, HITCH, STREET, TELEGRAPH, WAGON_COUNT, stopX, wagonPlacement } from './layout.ts';
+import {
+  CAMP,
+  HITCH,
+  OVERLOOK,
+  STREET,
+  TELEGRAPH,
+  WAGON_COUNT,
+  stopX,
+  wagonPlacement,
+} from './layout.ts';
 import {
   FIRESIDE,
   MARKS,
   ON_FOOT,
+  RIM_LEG,
+  RIM_LEG_END,
+  RIM_LEG_FROM,
   TRAIL,
   TRAIL_AT,
   TRAIL_LENGTH,
   horseShown,
   markFor,
+  onRimLeg,
+  rideEnds,
   sampleTrail,
+  type RideEnds,
   type TrailPoint,
 } from './trail.ts';
 
@@ -73,14 +88,14 @@ describe('the trail', () => {
     expect(Math.hypot(FIRESIDE[0] - CAMP.figure[0], FIRESIDE[2] - CAMP.figure[2])).toBeGreaterThan(
       1.5,
     );
-    const p: TrailPoint = { x: 0, z: 0, heading: 0 };
+    const p: TrailPoint = { x: 0, y: 0, z: 0, heading: 0 };
     sampleTrail(MARKS.fire.at, p);
     expect(p.x).toBeCloseTo(FIRESIDE[0]);
     expect(p.z).toBeCloseTo(FIRESIDE[2]);
   });
 
-  it('sends each route to its mark, with Home and Projects both at the fire', () => {
-    expect(markFor({ space: 'home' })).toBe('fire');
+  it('sends each route to its mark: home to the rim, Projects to the fire', () => {
+    expect(markFor({ space: 'home' })).toBe('overlook');
     expect(markFor({ space: 'projects', project: null })).toBe('fire');
     expect(markFor({ space: 'projects', project: 'solar' })).toBe('fire');
     expect(markFor({ space: 'career', stop: null })).toBe('street');
@@ -112,7 +127,7 @@ describe('the trail', () => {
   });
 
   it('leaves the circle through the two gaps, not between other wagons', () => {
-    const p: TrailPoint = { x: 0, z: 0, heading: 0 };
+    const p: TrailPoint = { x: 0, y: 0, z: 0, heading: 0 };
     const crossings: number[] = [];
     let inside = false;
     for (let s = 0; s <= TRAIL_LENGTH; s += 0.05) {
@@ -128,7 +143,7 @@ describe('the trail', () => {
   });
 
   it('comes onto the street facing along it, and to the hitching post clear of its rail', () => {
-    const p: TrailPoint = { x: 0, z: 0, heading: 0 };
+    const p: TrailPoint = { x: 0, y: 0, z: 0, heading: 0 };
     // Riding toward the street is against the trail's direction: its heading plus half a turn.
     sampleTrail(0.5, p);
     expect(Math.sin(p.heading + Math.PI)).toBeCloseTo(1);
@@ -164,7 +179,7 @@ describe('the trail', () => {
   });
 
   it('samples smoothly, clamps at both ends and allocates nothing', () => {
-    const p: TrailPoint = { x: 0, z: 0, heading: 0 };
+    const p: TrailPoint = { x: 0, y: 0, z: 0, heading: 0 };
     expect(sampleTrail(-5, p)).toBe(p);
     expect([p.x, p.z]).toEqual([TRAIL[0]![0], TRAIL[0]![1]]);
     sampleTrail(TRAIL_LENGTH + 5, p);
@@ -175,5 +190,70 @@ describe('the trail', () => {
       expect(Math.hypot(p.x - last.x, p.z - last.z)).toBeLessThan(0.11);
       last = { x: p.x, z: p.z };
     }
+  });
+
+  it('has a second line from the fire through the south gap up to the rider on the rim', () => {
+    const p: TrailPoint = { x: 0, y: 0, z: 0, heading: 0 };
+    expect(onRimLeg(TRAIL_LENGTH + 5)).toBe(false);
+    expect(onRimLeg(RIM_LEG_FROM)).toBe(true);
+    // It starts where the horse stands by the fire: the same place as the fire's mark.
+    sampleTrail(RIM_LEG_FROM, p);
+    expect([p.x, p.y, p.z]).toEqual([FIRESIDE[0], 0, FIRESIDE[2]]);
+    // It leaves the circle to the south, between the wagons at bearings 330° and 30°.
+    for (let s = RIM_LEG_FROM; s < RIM_LEG_FROM + 20; s += 0.05) {
+      sampleTrail(s, p);
+      if (Math.hypot(p.x, p.z) >= 8.5) break;
+    }
+    expect(Math.abs((Math.atan2(p.x, p.z) * 180) / Math.PI)).toBeLessThan(3);
+    for (let i = 0; i < WAGON_COUNT; i++) {
+      for (const corner of wagonOutline(i)) {
+        const d = Math.min(toSegment(corner, RIM_LEG[0]!, RIM_LEG[1]!));
+        expect(d, `wagon ${i}`).toBeGreaterThan(HALF_WIDTH + 0.3);
+      }
+    }
+    expect(toSegment([0, 0], RIM_LEG[0]!, RIM_LEG[1]!)).toBeGreaterThan(0.9 + HALF_WIDTH + 0.5);
+    // It ends at the rider's place, and its last metres are up on the spur, level.
+    expect(MARKS.overlook.at).toBe(RIM_LEG_END);
+    expect(ON_FOOT.overlook).toBeNull();
+    sampleTrail(RIM_LEG_END, p);
+    expect([p.x, p.y, p.z]).toEqual([...OVERLOOK.rider]);
+    sampleTrail(RIM_LEG_END - 6, p);
+    expect(p.y).toBe(OVERLOOK.height);
+    expect(p.z).toBeGreaterThan(OVERLOOK.rider[2]);
+    expect(p.z).toBeLessThan(OVERLOOK.edgeZ);
+  });
+
+  it('rides between the trail and the rim by way of the fire', () => {
+    const ends: RideEnds = { from: 0, to: 0, leave: 0, arrive: 0, apart: false };
+    // On one line: the plain way along it.
+    expect(rideEnds(MARKS.fire.at, 'office', ends)).toEqual({
+      from: MARKS.fire.at,
+      to: MARKS.office.at,
+      leave: 1,
+      arrive: 1,
+      apart: false,
+    });
+    expect(rideEnds(MARKS.office.at, 'street', ends).leave).toBe(-1);
+    // From the fire to the rim: out along the rim leg from its start.
+    expect(rideEnds(MARKS.fire.at, 'overlook', ends)).toEqual({
+      from: RIM_LEG_FROM,
+      to: RIM_LEG_END,
+      leave: 1,
+      arrive: 1,
+      apart: true,
+    });
+    // From the street and from the office he sets off toward the fire.
+    expect(rideEnds(MARKS.street.at, 'overlook', ends).leave).toBe(1);
+    expect(rideEnds(MARKS.office.at, 'overlook', ends).leave).toBe(-1);
+    // Down from the rim: back along the spur, and in to each mark from the fire's side.
+    expect(rideEnds(RIM_LEG_END, 'fire', ends)).toEqual({
+      from: RIM_LEG_END,
+      to: RIM_LEG_FROM,
+      leave: -1,
+      arrive: -1,
+      apart: true,
+    });
+    expect(rideEnds(RIM_LEG_END, 'office', ends)).toMatchObject({ to: MARKS.office.at, arrive: 1 });
+    expect(rideEnds(RIM_LEG_END, 'street', ends)).toMatchObject({ to: 0, arrive: -1 });
   });
 });

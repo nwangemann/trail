@@ -10,7 +10,15 @@ import {
   type JourneyLimits,
   type JourneyState,
 } from './journey.ts';
-import { MARKS, TRAIL_LENGTH, type Mark } from './trail.ts';
+import {
+  MARKS,
+  RIM_LEG_END,
+  RIM_LEG_FROM,
+  TRAIL_LENGTH,
+  sampleTrail,
+  type Mark,
+  type TrailPoint,
+} from './trail.ts';
 
 const DT = 1 / 60;
 /** Steps for `seconds`, returning what was seen on the way. */
@@ -43,7 +51,7 @@ describe('how long a ride takes', () => {
   });
 
   it('shows every trip between two marks whole, the longest in the full 3.4 seconds', () => {
-    const marks = Object.values(MARKS).map((m) => m.at);
+    const marks = [MARKS.street, MARKS.fire, MARKS.office].map((m) => m.at);
     for (const a of marks) for (const b of marks) expect(needsJump(Math.abs(a - b))).toBe(false);
     expect(rideTime(TRAIL_LENGTH)).toBe(JOURNEY.longest);
     expect(needsJump(200)).toBe(true);
@@ -166,5 +174,45 @@ describe('a journey', () => {
     const j = at('fire');
     run(j, 'fire', 2);
     expect(j).toMatchObject({ at: MARKS.fire.at, speed: 0, fade: 1, mount: 0 });
+  });
+
+  it('goes between the rim and the camp out of sight: back from the edge, a fade, in at the mark', () => {
+    const p: TrailPoint = { x: 0, y: 0, z: 0, heading: 0 };
+    const j = at('overlook');
+    expect(j.at).toBe(RIM_LEG_END);
+    expect(j.mount).toBe(1);
+    // Down to the fire: he turns back along the spur, never out over the edge.
+    const off = run(j, 'fire', 0.5);
+    expect(off.lowestFade).toBe(1);
+    expect(j.at).toBeLessThan(RIM_LEG_END - 1);
+    expect(j.at).toBeGreaterThan(RIM_LEG_END - JOURNEY.leaveOver - 0.01);
+    expect(sampleTrail(j.at, p).y).toBe(22);
+    expect(run(j, 'fire', 0.45).lowestFade).toBeLessThan(0.1);
+    // He comes in from the south gap, on the ground, and stops at the fire's own position.
+    run(j, 'fire', 0.3);
+    expect(j.at).toBeGreaterThan(RIM_LEG_FROM);
+    expect(j.at).toBeLessThan(RIM_LEG_FROM + JOURNEY.arriveOver + 0.01);
+    expect(sampleTrail(j.at, p).y).toBe(0);
+    run(j, 'fire', 2);
+    expect(isRiding(j)).toBe(false);
+    expect(j.at).toBe(MARKS.fire.at);
+    expect(j.fade).toBeGreaterThan(0.99);
+    expect(j.mount).toBe(0);
+
+    // And back up: out through the south gap, and onto the spur's point from behind.
+    run(j, 'overlook', 0.5);
+    expect(j.at).toBeGreaterThan(RIM_LEG_FROM + 1);
+    expect(j.at).toBeLessThan(RIM_LEG_FROM + JOURNEY.leaveOver + 0.01);
+    run(j, 'overlook', 3);
+    expect(j.at).toBe(RIM_LEG_END);
+    expect(j.mount).toBe(1);
+    expect(j.heading).toBeCloseTo(MARKS.overlook.facing, 1);
+
+    // From the office he leaves toward the fire, not on past the hitching post.
+    const k = at('office');
+    run(k, 'overlook', 0.5);
+    expect(k.at).toBeLessThan(MARKS.office.at - 1);
+    run(k, 'overlook', 3);
+    expect(k.at).toBe(RIM_LEG_END);
   });
 });

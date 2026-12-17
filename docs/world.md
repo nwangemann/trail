@@ -4,11 +4,11 @@ This is the design of the scene: what is where, what each thing means, how a vis
 
 ## The idea
 
-Dusk in the desert. A campfire burns at the centre; behind it the sun has just set over a small frontier town. The resume is laid out as places:
+Dusk in the desert. A rider sits his horse on a rim of rock and looks out over a basin: a camp round a fire below him, a small frontier town behind it, and on the horizon, against the setting sun, the name in letters of rock. That is home. The resume is laid out as places in the basin:
 
 | Space    | Place                             | What it holds                            | Link                                                |
 | -------- | --------------------------------- | ---------------------------------------- | --------------------------------------------------- |
-| Home     | The campfire and the signpost     | Name, title, summary, headline facts     | `#/`                                                |
+| Home     | The overlook, on the rim          | Name, title, headline facts              | `#/`                                                |
 | Career   | Main street, across the horizon   | Seven stops, opening at the current role | `#/career/<stop id>`, `#/career` (the whole street) |
 | Projects | Six wagons circled round the fire | The six repositories pinned on GitHub    | `#/projects`, `#/projects/<repository>`             |
 | Contact  | The telegraph office              | GitHub and LinkedIn links                | `#/contact`                                         |
@@ -17,7 +17,7 @@ Dusk in the desert. A campfire burns at the centre; behind it the sun has just s
 
 One rule decides every default: **when something must be shown or focused by default, it is the most recent, most relevant experience.** Where it applies today:
 
-- **The home view.** The building straight behind the campfire is the current role's (the three-storey headquarters), with the two earlier roles at the same company beside it; older stops run off to the left (`STREET.lastX` in `layout.ts`, and a test at every window size).
+- **The street from the camp.** The building straight behind the campfire, as the camp looks toward the town, is the current role's (the three-storey headquarters), with the two earlier roles at the same company beside it; older stops run off to the left (`STREET.lastX` in `layout.ts`).
 - **Career opens at the current role**, the last of seven stops, and Previous goes back in time (see "The order of the career visit").
 - **The career overview** shows the whole street where there is room; a narrow window keeps the recent end of it, with the current role in view, and lets the oldest stops go.
 - **Counting and lists.** Stops are counted in the order they happened, so the current role, the first thing shown, is "Stop 7 of 7"; the legend, the plain resume and the printed resume all list the latest role first.
@@ -49,13 +49,16 @@ One unit is one metre. +Y is up. The sun sets toward −Z. Seen from above:
                   W5 ╲__________╱ W0      ▣ telegraph office (15.5, 4.5)
                                          ♞ horse (12.7, 6.6)   ╌╌ poles lead east
 
-                      ◉ home camera, in the gap between W5 and W0
-                          (+Z)
+                             (+Z)
+
+   ▒▒▒▒▒▒▒▒▒▒▒◣  ♞ the rider, on the point of a spur (−8.2, 74.6)
+   ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒   the rim, 22 m up, from z = 84 south
+                   ◉ home camera, behind him and to his right
 ```
 
-The telegraph office stands east of the camp, outside the circle and behind every camera that looks at a career stop: those stand between the camp and the street, and an office in that strip hid a stop behind its roof (a test keeps it clear). It is outside the home view on all but very wide windows; the signpost's "Contact" arm points to it.
+The telegraph office stands east of the camp, outside the circle and behind every camera that looks at a career stop: those stand between the camp and the street, and an office in that strip hid a stop behind its roof (a test keeps it clear). The signpost's "Contact" arm points to it.
 
-Inside the circle: the cactus at (−4.5, −2.6), the signpost at (4.5, −2.5) and the figure at (−1.8, 0) beside the fire. All three are whole in the home view on a wide window; on a narrow one the view keeps to the fire and the figure. They stand where no camera goes: a panel shifts a project camera sideways off the line from the fire to its wagon, so their places were found by testing every station at window sizes from a phone to an ultrawide screen (`layout.test.ts`). Wagon numbering follows `wagonBearing(i)`: W0 is at bearing 30° (front right), then round through +X, the back, and −X to W5 at 330° (front left). The picture is schematic; trust `core/layout.ts`.
+Inside the circle: the cactus at (−4.5, −2.6), the signpost at (4.5, −2.5) and the figure at (−1.8, 0) beside the fire. They stand where no camera goes: a panel shifts a project camera sideways off the line from the fire to its wagon, so their places were found by testing every station at window sizes from a phone to an ultrawide screen (`layout.test.ts`). Wagon numbering follows `wagonBearing(i)`: W0 is at bearing 30° (front right), then round through +X, the back, and −X to W5 at 330° (front left). The picture is schematic; trust `core/layout.ts`.
 
 ## Camera
 
@@ -63,21 +66,21 @@ The camera is guided, not free. It rests at a **station** for the current route 
 
 Each station names a subject, a box of a given width and height, and the side to see it from. The camera stands as far back as it takes for the subject to fill the free part of the window, so a portrait phone stands further back and sees the same things as a wide monitor.
 
-| Route             | Stands                                                        | Subject                                                                                                |
-| ----------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Home              | At the fireside, in the gap between the two nearest wagons    | The fire, the figure, the cactus and signpost, with the town beyond                                    |
-| Career overview   | High on the camp side of the street, level with its middle    | The whole street; on a narrow window, its recent end                                                   |
-| A career stop     | On the camp side of the street, at eye level above the wagons | The ground where the figure walks, the mileposts, and that stop's building to the top of three storeys |
-| Projects overview | Above and in front of the wagon circle                        | All six wagons                                                                                         |
-| A project         | Between the fire and that wagon, the same for every wagon     | That wagon                                                                                             |
-| Contact           | In front of the telegraph office, outside the wagon circle    | The office, horse and hitching post                                                                    |
+| Route             | Stands                                                          | Subject                                                                                                |
+| ----------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Home              | On the rim south of the camp, behind the rider and to his right | The rider at the left, the camp and the street in the basin, and the name on the horizon               |
+| Career overview   | High on the camp side of the street, level with its middle      | The whole street; on a narrow window, its recent end                                                   |
+| A career stop     | On the camp side of the street, at eye level above the wagons   | The ground where the figure walks, the mileposts, and that stop's building to the top of three storeys |
+| Projects overview | Above and in front of the wagon circle                          | All six wagons                                                                                         |
+| A project         | Between the fire and that wagon, the same for every wagon       | That wagon                                                                                             |
+| Contact           | In front of the telegraph office, outside the wagon circle      | The office, horse and hitching post                                                                    |
 
 - **Room for the panel:** when one stop, one project or the contact card is open, a panel covers part of the window: the right side of a wide window, the bottom of a narrow one (`panelInset` and `PANEL` in `layout.ts`; the interface lays the panel out from the same numbers). The station moves the camera sideways, or aims it lower, so the subject sits in the middle of the part that stays free.
 - **A stop's view is anchored at the ground:** the camera tilts so the ground just in front of the mileposts lies on the lower edge of the free part of the window, above the dock or the bottom sheet, and the building rises from there (`STOP_VIEW` in `layout.ts`). Every stop gets the same frame, so the buildings can be compared. A portrait phone with the sheet open shows a three-storey building up to its top windows; the cornice and flag are cut.
-- **Room for the dock:** the home camera stands at eye level and treats the strip the dock covers at the foot of the window as taken (`dockInset` and `DOCK` in `layout.ts`), so the whole campfire, stones included, sits above the dock on any screen. A test checks this at window sizes from a phone to an ultrawide screen.
-- **Narrow screens:** where a narrow window pushes the project camera back past the fire, it rises to look over the flames. The home view narrows to the fire and the figure so it can stay close. The career overview cannot hold all seven stops on a portrait phone: it shows the recent end of the street, with the current role near the right edge.
+- **The overlook:** the home camera hovers just off the rim, to the right of the spur the rider stands on (`OVERLOOK` and `overlookStation` in `layout.ts`). Rock in front of a camera hides what lies below it, so the spur is pointed and the rider is at its right edge: the basin is seen beside him, not over him. The horizon lies on the upper third of the window, and the name is sized to the window (`nameFit`): one line on a wide window, two on a narrow one. A test holds the rider, the campfire, the street and the whole name in view, and the campfire above the dock, at window sizes from a phone to an ultrawide screen.
+- **Narrow screens:** where a narrow window pushes the project camera back past the fire, it rises to look over the flames. The career overview cannot hold all seven stops on a portrait phone: it shows the recent end of the street, with the current role near the right edge.
 - **Travel:** position and target each move on a critically damped spring (`core/rig.ts`, omega 3.5, so a move settles in a little over a second; slower, to keep pace with him, while the rider is on his way: see "The rider's path"). No fixed-duration tweens: a new route during a move simply changes the target. A long move also arcs upward in the middle, like a crane shot, which carries the camera over the wagons instead of through them.
-- **Arrival:** when the page opens at home, the camera starts 6 m behind and 2 m above the home station and settles in (`arriveRig` in `core/rig.ts`). A link to any other place opens at that place's station, and so does reduced motion.
+- **Arrival:** when the page opens at home, the camera starts 6 m behind and 2 m above its station on the rim and settles in (`arriveRig` in `core/rig.ts`). A link to any other place opens at that place's station, and so does reduced motion.
 - **Look-around:** dragging with the mouse turns the view by at most 12° left or right and 6° up or down; the scene follows the pointer, and it springs back on release. It never changes the route, and a drag never counts as a click. On touch screens a one-finger drag is a swipe between items instead.
 - **Reduced motion:** with `prefers-reduced-motion`, the camera cuts to the station instead of travelling, and idle motion (flicker, sway, embers) is stilled or slowed.
 
@@ -118,7 +121,7 @@ DOM elements, so they are sharp, selectable and readable by a screen reader:
 
 - **Loading mark:** while the scene loads over the plain resume, a small mark at the foot of the window, where the dock will be: an ember that breathes, the words "Loading the 3D scene", and a thin line that fills as loading really advances. It shows only where the scene can load, fades out with the resume as the scene fades in, and holds still under reduced motion.
 - **Dock:** four links, bottom centre, each with its number key (1 to 4). The current space is marked with `aria-current="page"`.
-- **Title block (home only):** name, title, summary and the facts from `PROFILE`, on a soft dark backdrop opaque enough for the text to pass WCAG AA over anything in the scene. It keeps clear of the campfire: top left on a wide window; on a portrait phone the heading sits over the sky and the facts over the ground between the fire and the dock; on a short window (a phone on its side) the summary is left out.
+- **Lower third (home only):** the scene shows the name itself, so the page's heading is there for screen readers only, and what is written over the scene is the title and place on one line and the facts from `PROFILE` on the next, above the dock, on a soft dark backdrop opaque enough for the text to pass WCAG AA over anything in the scene.
 - **Panel:** an `<aside>` for the current stop or project. A stop shows role, organisation, dates, the growth sentence, highlights, milestones and skills. A project shows title, description, up to three screenshots from its README in a strip that scrolls sideways (each opens at full size), tags, and "Repository" and "Live page" links. It has Previous, Next and Close buttons.
 - **Career legend (career overview only):** the seven stops, the current role first, each a link with its years, role and organisation, in a strip above the dock. On a short window (a phone on its side) it keeps to the years and one line of the role, so the street shows above it.
 - **Projects list (projects overview only):** one link per wagon, in the order of the circle, in a strip above the dock.
@@ -183,7 +186,7 @@ A small office with a porch, a signboard reading "Contact", three telegraph pole
 
 ## Look
 
-- **Sky:** a large inward-facing sphere that moves with the camera, with a vertical gradient: `skyHorizon` → `skyLow` → `skyMid` → `skyHigh` (see `palette.ts`), a soft sun glow lying along the horizon at −Z, and 300 stars that fade in above the warm band and twinkle slowly. The gradient is steep: the warm colours fill the first 12° above the horizon and deep blue is reached at about 27°, so the level home view runs from orange through purple toward blue, with the first stars at the top. The stops, the glow and the stars are data in `core/sky.ts`. The sky ignores fog and tone mapping, so it shows the palette's colours exactly.
+- **Sky:** a large inward-facing sphere that moves with the camera, with a vertical gradient: `skyHorizon` → `skyLow` → `skyMid` → `skyHigh` (see `palette.ts`), a soft sun glow lying along the horizon at −Z, and 300 stars that fade in above the warm band and twinkle slowly. The gradient is steep: the warm colours fill the first 12° above the horizon and deep blue is reached at about 27°, so a level view from the camp runs from orange through purple toward blue, with the first stars at the top. The stops, the glow and the stars are data in `core/sky.ts`. The sky ignores fog and tone mapping, so it shows the palette's colours exactly.
 - **Golden hour:** the sky has a second, earlier hour, seen by a camera far outside the camp (`afar` in `layout.ts`; `GOLDEN` and `skyAt` in `core/sky.ts`). There the sun stands on the horizon as a disc, the warm band reaches higher, long clouds lie across the low sky, lit gold near the sun and rose further round (seeded noise in the sky's shader, no texture), most stars are gone, and the low sun and the sky light the land more strongly. As the camera comes in toward the camp the sky moves evenly to the dusk above, so the sun goes down on the way in.
 - **Mesas:** three bands toward the sunset, at 60, 90 and 130 m, each taller than the one in front (`MESA_BANDS` in `layout.ts`), and two ranges on each side of the basin, east and west (`MESA_SIDES`), so every view has land on its horizon. Their outlines are flat tops with stepped sides, made from a seed (`core/mesa.ts`), so the skyline is the same on every visit; the seeds toward the sunset were chosen so that, from the camp, the skyline opens behind the middle of the town and the sun's glow shows through. Each band has depth: a top runs back from its skyline, in `mesaTop`, which holds the last light and is seen only from above. Walls are `mesaNear`; the haze turns each further band paler, toward `mesaFar`. Three lone buttes stand on the basin floor (`BUTTES`), and a long table mesa far behind the town carries the name (`NAME.mesa`). It is all one unlit mesh.
 - **River:** a ribbon in the colour of the low sky (`RIVER`): it comes out of the eastern ranges, runs behind the town, turns round the old end of the street and leaves in the west.
@@ -195,7 +198,7 @@ A small office with a porch, a signboard reading "Contact", three telegraph pole
   - Lanterns and windows are unlit emissive colours, not lights.
 - **Colour and tone:** the renderer writes sRGB and applies no tone mapping. A surface in plain light then shows the colour the palette gives it, and the unlit sky and mesas match the lit things beside them. The lights are kept low enough that little reaches full brightness. The tone curves three.js offers were tried and set aside: the default filmic curve darkens and reddens the whole scene, and the neutral curve, which leaves mid-tones alone, still darkens and shifts the dark colours a dusk scene is made of.
 - **Glow:** flames, embers, lanterns and windows use additive, unlit materials and soft sprite halos. There is no post-processing pass (ADR 2).
-- **Fog:** distance haze in `mesaFar`, from 40 m to 200 m from the camera (`FOG` in `layout.ts`). The camp and the street as seen from home are clear of it; the mesas and the edge of the ground fade into it. For a camera far outside the camp it stands further off, from 95 m to 385 m (`FOG_AFAR`, `hazeAt`), so a distant view looks across the basin and not into a wall. The sky ignores it, and is drawn as a backdrop behind everything.
+- **Fog:** distance haze in `mesaFar`, from 40 m to 200 m from the camera (`FOG` in `layout.ts`). The camp and the street as seen from the camp are clear of it; the mesas and the edge of the ground fade into it. For a camera far outside the camp it stands further off, from 95 m to 385 m (`FOG_AFAR`, `hazeAt`), so a distant view looks across the basin and not into a wall. The sky ignores it, and is drawn as a backdrop behind everything.
 - **Shadows:** none from shadow maps. A soft dark oval under the figures, the horse, the wagons, the cactus and the signpost is enough at dusk.
 
 ## Quality
@@ -206,7 +209,7 @@ A small office with a porch, a signboard reading "Contact", three telegraph pole
 
 ## The rider's path
 
-There is one figure, and he goes where the visitor goes. Choosing Home, Career or Contact sends him along a fixed trail to that place, in the saddle, with the camera travelling beside him. The sections read as places in one small world, joined by the ride between them.
+There is one figure, and he goes where the visitor goes. Choosing a section sends him along a fixed trail to that place, in the saddle; between the places in the basin the camera travels beside him. The sections read as places in one small world, joined by the ride between them.
 
 **The trail** is one line (`core/trail.ts`), 49 m long:
 
@@ -228,9 +231,10 @@ There is one figure, and he goes where the visitor goes. Choosing Home, Career o
                                       ╲___◆ the hitching post; ☺ at the foot of the porch
 ```
 
-- **Three marks** (◆): the **street**, at the junction in front of the current role; the **fire**; the **office**. Home and Projects share the fire; Career is the street; Contact is the office (`markFor`).
+- **Three marks** (◆) on the trail: the **street**, at the junction in front of the current role; the **fire**; the **office**. Career is the street, Projects the fire, Contact the office (`markFor`).
+- **A fourth mark, the overlook, is off the trail.** Home is the rim, where he stays in the saddle. A second line, the rim leg, runs from the horse's place by the fire out through the south gap in the wagon circle and up onto the spur from behind (`RIM_LEG`). The rim is too far to ride to in view, so a trip to or from it always leaves out its middle: he turns back from the edge and fades, and is seen again on the last 4 m, coming in from the fire's side (`rideEnds`). The camera does not travel with him on such a trip; it makes its own way to the station.
 - **At the fire** he is on his feet, warming his hands, as he always was, and the horse stands behind him, side-on. **At the office** he stands at the foot of the porch and the horse is at the hitching post. **On the street** he stays in the saddle. To leave the fire or the office he mounts as the ride begins, and he gets down as it ends.
-- **In Projects there is no horse and no ride.** He stands by the fire and only the camera moves between the wagons; the horse fades out as Projects opens and back in at Home. Coming to Projects from the street or the office, he rides back to the fire first.
+- **In Projects there is no horse.** He stands by the fire and only the camera moves between the wagons. Coming to Projects from anywhere else, he rides to the fire first.
 - **A ride** (`core/journey.ts`) takes 0.9 s plus a second for every 14 m, between 1.2 and 3.4 s: 2.7 s from the fire to the street, 2.6 s from the fire to the office, 3.4 s for the whole trail. It eases away and eases in, and the horse's stride follows the ground it covers. A new choice part-way starts a new ride from wherever he has got to; nothing is queued. A trip that would need more than 15 m/s on average would leave out its middle (off, a fade, and in on the last 4 m); no trip between two marks is that long.
 - **Nothing waits for him.** The address, the panel, the dock and the status line change at once; only the picture catches up.
 - **The camera** still ends at the station of the route, and the stations have not changed. While he rides it moves at a pace set by the length of his ride, so the two arrive together, and it looks at him, in the part of the window no panel covers, until he is most of the way there (`RIG_FOLLOW` in `core/rig.ts`).
@@ -247,7 +251,8 @@ Off the street he is today's rider, in the full kit of the last stage. On the st
 
 ## Known limits
 
-- On a portrait phone the home title block covers the top storey of the building behind the fire.
+- On a short, wide window (a phone on its side) the home title and facts lie over the camp.
+- Between home and the other sections the camera crosses the basin in one plain move.
 - On a portrait phone with a stop's panel open, the three-storey building is shown up to its top windows; its cornice and flag are cut.
 - A ride cannot be held in view on a portrait phone for its whole length: the camera looks at him as he leaves and lets him go as it settles on the station.
 - Looking around is for a mouse; on a touch screen a drag is a swipe between items.

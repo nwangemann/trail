@@ -38,7 +38,7 @@ async function expectThumbSized(links: Locator) {
   }
 }
 
-test('home: the title, the facts, the corner links and the dock stay apart and inside', async ({
+test('home: the title and facts, the corner links and the dock stay apart and inside', async ({
   page,
 }) => {
   await page.goto('/');
@@ -47,11 +47,10 @@ test('home: the title, the facts, the corner links and the dock stay apart and i
   await page.waitForTimeout(2500);
   await expectApart({
     corner: page.locator('.corner-links'),
-    heading: page.locator('.title-head'),
-    facts: page.locator('.title-facts'),
+    title: page.locator('.lower-third'),
     dock,
   });
-  for (const part of [page.locator('.title-head'), page.locator('.title-facts'), dock]) {
+  for (const part of [page.locator('.lower-third'), dock]) {
     const b = await box(part);
     expect(b.x).toBeGreaterThanOrEqual(0);
     expect(b.x + b.width).toBeLessThanOrEqual(375);

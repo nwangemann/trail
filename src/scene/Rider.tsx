@@ -18,6 +18,7 @@ import {
   ON_FOOT,
   horseShown,
   markFor,
+  onRimLeg,
   sampleTrail,
   type TrailPoint,
 } from '../core/trail.ts';
@@ -75,10 +76,10 @@ function turnToward(from: number, to: number, t: number): number {
 }
 
 /**
- * Today's rider: the one figure off the street. He rides the trail between the fire, the
- * street and the telegraph office (`core/trail.ts`, `core/journey.ts`), gets down at the fire
- * to warm his hands and at the office, and stays by the fire in Projects, where the horse is
- * not drawn and only the camera moves. On the street the street figure takes over from him
+ * Today's rider: the one figure off the street. At home he sits his horse on the rim. He rides
+ * the trail between the fire, the street and the telegraph office (`core/trail.ts`,
+ * `core/journey.ts`), gets down at the fire to warm his hands and at the office, and is by the
+ * fire in Projects, where the horse is not drawn. On the street the street figure takes over from him
  * (`Walker.tsx`); the two are never drawn together.
  */
 export function Rider() {
@@ -99,7 +100,7 @@ export function Rider() {
       horse: { time: 0, phase: 0, blend: 0, led: false },
       shown: { value: 1 },
       horseShown: { value: 1 },
-      point: { x: 0, z: 0, heading: 0 },
+      point: { x: 0, y: 0, z: 0, heading: 0 },
     }),
     [],
   );
@@ -152,8 +153,10 @@ export function Rider() {
     m.visible = !hidden;
     h.visible = !hidden && state.horseShown.value > 0.01;
     sampleTrail(journey.at, point);
+    // The camera travels with a ride it can see whole; to and from the rim it makes its own way.
+    const apart = onRimLeg(journey.from) || onRimLeg(journey.to);
     setRide(
-      !hidden && isRiding(journey),
+      !hidden && !apart && isRiding(journey),
       point.x,
       point.z,
       rideProgress(journey),
@@ -165,13 +168,17 @@ export function Rider() {
 
     // The horse is on the trail; he is in the saddle, on his feet at this mark's spot, or
     // stepping between the two.
-    h.position.set(point.x, 0, point.z);
+    h.position.set(point.x, point.y, point.z);
     h.rotation.y = journey.heading;
     const foot = ON_FOOT[journey.mark];
     const up = journey.mount;
     const fx = foot ? foot.position[0] : point.x;
     const fz = foot ? foot.position[2] : point.z;
-    m.position.set(fx + (point.x - fx) * up, SEAT_HEIGHT * up, fz + (point.z - fz) * up);
+    m.position.set(
+      fx + (point.x - fx) * up,
+      (point.y + SEAT_HEIGHT) * up,
+      fz + (point.z - fz) * up,
+    );
     m.rotation.y = foot ? turnToward(foot.facing, journey.heading, up) : journey.heading;
     if (shadow.current) shadow.current.visible = up < 0.5;
     if (inHand.current) inHand.current.visible = up >= 0.5;

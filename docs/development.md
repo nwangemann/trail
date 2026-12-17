@@ -14,7 +14,7 @@ npm run test:pages # the production build under /trail/, as GitHub Pages serves 
 npm run shots      # retakes the link-preview card, public/social-card.jpg, on the GPU
 ```
 
-Address switches for looking at the scene: `?perf` shows draw calls and frame times, `?quality=off` pins the resolution, and `?overlook` makes home the overlook on the rim (`src/state/flags.ts`).
+Address switches for looking at the scene: `?perf` shows draw calls and frame times, and `?quality=off` pins the resolution.
 
 `check` also reads the README and fails on development detail there (commands like these, CI, release steps, agent files): that belongs in this file.
 

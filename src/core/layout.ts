@@ -540,10 +540,8 @@ export interface StationContext {
   projectIndex: number;
   /** What a panel covers when one is open (`panelInset`). Overviews and home ignore it. */
   inset: Inset;
-  /** The share of the window's height the dock covers (`dockInset`). Only home uses it. */
+  /** The share of the window's height the dock covers (`dockInset`). */
   dock: number;
-  /** Home is the overlook on the rim, not the fireside. */
-  overlook?: boolean;
 }
 
 /** A thing to frame: a box `width` × `height` round `centre`, seen from the `toward` side. */
@@ -709,24 +707,6 @@ export function stationFor(route: Route, ctx: StationContext): Station {
     );
   }
 
-  if (ctx.overlook) return overlookStation(ctx.aspect);
-
-  // Home: at the fireside, in the gap between the two nearest wagons, looking across the fire
-  // and down the trail to the town and the sunset. The camera stands at eye level and aims a
-  // little low, above the dock, so the whole fire, stones and all, sits clear of the dock.
-  return frame(
-    {
-      centre: [0, 1.6, -2],
-      // A wide window takes in the cactus and the signpost; a narrow one keeps to the fire
-      // and the figure, so the camera stays close instead of backing out past the wagons.
-      width: clamp(8 * ctx.aspect + 1.5, 5.5, 11),
-      height: 6.5,
-      toward: [0, 1],
-      rise: 0.03,
-      min: 7.5,
-      max: 24,
-      inset: { right: 0, bottom: ctx.dock },
-    },
-    ctx.aspect,
-  );
+  // Home: the overlook, on the rim south of the camp.
+  return overlookStation(ctx.aspect);
 }

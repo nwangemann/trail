@@ -15,7 +15,6 @@ import {
 import { RIG_MAX_DT, arriveRig, createRig, stepRig, type Follow, type Rig } from '../core/rig.ts';
 import type { Route } from '../core/route.ts';
 import { projectIndex, stopIndex } from '../state/known.ts';
-import { OVERLOOK_ON } from '../state/flags.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { TRAVELLER } from '../state/traveller.ts';
@@ -78,7 +77,6 @@ export function CameraRig() {
         // A panel is open for one stop, one project or the contact card.
         inset: hasPanel(route) ? panelInset(width, height) : NO_INSET,
         dock: dockInset(height),
-        overlook: OVERLOOK_ON,
         stopIndex: route.space === 'career' ? stopIndex(route.stop) : -1,
         stopCount: CAREER.length,
         projectIndex: route.space === 'projects' ? projectIndex(route.project) : -1,
