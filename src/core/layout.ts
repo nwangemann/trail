@@ -269,12 +269,21 @@ export const FOG = { near: 40, far: 200 } as const;
  */
 export const FOG_AFAR = { near: 95, far: 385, from: 50, to: 78 } as const;
 
+/**
+ * How far outside the camp a camera is, from 0 (anywhere a section's camera stands) to 1 (out
+ * on the rim), by its distance from the fire over the ground. The haze and the hour of the
+ * sky both follow it: out on the rim it is golden hour, and the sun goes down on the way in.
+ */
+export function afar(distance: number): number {
+  const t = clamp((distance - FOG_AFAR.from) / (FOG_AFAR.to - FOG_AFAR.from), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
 /** The haze for a camera `distance` metres from the fire, over the ground, written to `out`. */
 export function hazeAt(distance: number, out: { near: number; far: number }): void {
-  const t = clamp((distance - FOG_AFAR.from) / (FOG_AFAR.to - FOG_AFAR.from), 0, 1);
-  const ease = t * t * (3 - 2 * t);
-  out.near = FOG.near + (FOG_AFAR.near - FOG.near) * ease;
-  out.far = FOG.far + (FOG_AFAR.far - FOG.far) * ease;
+  const t = afar(distance);
+  out.near = FOG.near + (FOG_AFAR.near - FOG.near) * t;
+  out.far = FOG.far + (FOG_AFAR.far - FOG.far) * t;
 }
 
 /** Where the lights stand (the scene sets their colour and strength). */

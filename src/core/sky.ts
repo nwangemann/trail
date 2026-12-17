@@ -40,6 +40,63 @@ export const SUN = {
   strength: 0.85,
 } as const satisfies Record<string, number | PaletteKey>;
 
+/**
+ * Golden hour, a little before the dusk above: the sun stands on the horizon as a disc, the
+ * warm band reaches higher, long clouds are lit from beneath and the stars are fewer. The sky
+ * is mixed between the two by one number (`skyAt`).
+ */
+export const GOLDEN = {
+  /** Heights of the four gradient stops, in the order of `SKY_STOPS`. */
+  stops: [0, 0.1, 0.3, 0.66],
+  /** The sun's centre, degrees above the horizon, and the disc's radius in degrees. */
+  elevationDeg: 0.9,
+  discDeg: 3.1,
+  /** The glow round it: wider and fuller than at dusk. */
+  widthDeg: 38,
+  strength: 1,
+  /** Share of the stars' brightness that is left. */
+  stars: 0.35,
+  /** Clouds: the band of sky they lie in (as heights, 0 to 1) and how much of it they fill. */
+  cloudFloor: 0.035,
+  cloudCeiling: 0.5,
+  cloudCover: 0.46,
+} as const;
+
+export interface SkyState {
+  /** Heights of the gradient stops. */
+  stops: number[];
+  sunElevationDeg: number;
+  sunWidthDeg: number;
+  sunStrength: number;
+  /** How much of the disc and the clouds shows, 0 to 1. */
+  golden: number;
+  stars: number;
+}
+
+export function createSkyState(): SkyState {
+  return {
+    stops: SKY_STOPS.map((s) => s.h),
+    sunElevationDeg: SUN.elevationDeg,
+    sunWidthDeg: SUN.widthDeg,
+    sunStrength: SUN.strength,
+    golden: 0,
+    stars: 1,
+  };
+}
+
+/** The sky `golden` of the way from dusk (0) to golden hour (1), written to `out`. */
+export function skyAt(golden: number, out: SkyState): SkyState {
+  const g = Math.min(1, Math.max(0, golden));
+  const mix = (a: number, b: number) => a + (b - a) * g;
+  for (let i = 0; i < SKY_STOPS.length; i++) out.stops[i] = mix(SKY_STOPS[i]!.h, GOLDEN.stops[i]!);
+  out.sunElevationDeg = mix(SUN.elevationDeg, GOLDEN.elevationDeg);
+  out.sunWidthDeg = mix(SUN.widthDeg, GOLDEN.widthDeg);
+  out.sunStrength = mix(SUN.strength, GOLDEN.strength);
+  out.golden = g;
+  out.stars = mix(1, GOLDEN.stars);
+  return out;
+}
+
 const RAD = Math.PI / 180;
 
 /** Unit vector from the camera toward the sun. */

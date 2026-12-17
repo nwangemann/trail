@@ -11,7 +11,19 @@ import {
   type ShaderMaterial,
 } from 'three';
 import { PALETTE } from '../core/palette.ts';
-import { SKY_RADIUS, SKY_STOPS, STARS, SUN, createStarfield, sunDirection } from '../core/sky.ts';
+import { afar } from '../core/layout.ts';
+import {
+  GOLDEN,
+  SKY_RADIUS,
+  SKY_STOPS,
+  STARS,
+  SUN,
+  createSkyState,
+  createStarfield,
+  skyAt,
+  sunDirection,
+  type SkyState,
+} from '../core/sky.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 
 const RAD = Math.PI / 180;
@@ -35,7 +47,40 @@ uniform float uSunElevation;
 uniform float uSunRadius;
 uniform float uSunSpread;
 uniform float uSunStrength;
+uniform float uGolden;
+uniform float uDiscRadius;
+uniform vec3 uDiscColour;
+uniform vec3 uCloudGold;
+uniform vec3 uCloudRose;
+uniform vec3 uCloudDusk;
+uniform vec3 uCloudBand;
+uniform float uTime;
 varying vec3 vDirection;
+
+float hash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+float fbm(vec2 p) {
+  float sum = 0.0;
+  float gain = 0.5;
+  for (int i = 0; i < 4; i++) {
+    sum += gain * noise(p);
+    p = p * 2.03 + 17.0;
+    gain *= 0.5;
+  }
+  return sum;
+}
 
 void main() {
   vec3 d = normalize(vDirection);
@@ -44,10 +89,32 @@ void main() {
     colour = mix(colour, uColours[i], smoothstep(uStops[i - 1], uStops[i], d.y));
   }
 
-  float bearing = atan(d.x, -d.z) / uSunSpread;
-  float elevation = asin(clamp(d.y, -1.0, 1.0)) - uSunElevation;
+  float around = atan(d.x, -d.z);
+  float bearing = around / uSunSpread;
+  float up = asin(clamp(d.y, -1.0, 1.0));
+  float elevation = up - uSunElevation;
   float away = length(vec2(bearing, elevation)) / uSunRadius;
   colour = mix(colour, uSunColour, uSunStrength * exp(-4.0 * away * away));
+
+  if (uGolden > 0.0) {
+    // Long clouds, lit from beneath: gold near the sun, rose further round, dusk at the top.
+    vec2 at = vec2(around * 2.6 + uTime * 0.004, up * 21.0);
+    float streaks = fbm(at + 3.0 * fbm(at * 0.5 + 9.0));
+    float band = smoothstep(uCloudBand.x, uCloudBand.x + 0.07, d.y) *
+                 (1.0 - smoothstep(uCloudBand.y * 0.55, uCloudBand.y, d.y));
+    float cloud = smoothstep(1.0 - uCloudBand.z, 1.0 - uCloudBand.z + 0.2, streaks) * band;
+    vec3 lit = mix(uCloudGold, uCloudRose, smoothstep(0.1, 0.9, abs(around)));
+    lit = mix(lit, uCloudDusk, smoothstep(0.1, 0.4, d.y));
+    // Brighter along each cloud's lower edge.
+    float under = smoothstep(0.0, 0.25, streaks - fbm(at + vec2(0.0, 0.45) + 3.0 * fbm(at * 0.5 + 9.0)));
+    colour = mix(colour, lit + 0.12 * under, cloud * 0.9 * uGolden);
+
+    // The sun's disc, with the faintest band of cloud across it.
+    float off = length(vec2(around, elevation));
+    float disc = 1.0 - smoothstep(uDiscRadius * 0.94, uDiscRadius, off);
+    colour = mix(colour, uDiscColour, disc * uGolden * (1.0 - 0.35 * cloud));
+    colour += uSunColour * 0.22 * uGolden * exp(-off * off / (uDiscRadius * uDiscRadius * 6.0));
+  }
 
   gl_FragColor = vec4(colour, 1.0);
   #include <colorspace_fragment>
@@ -67,12 +134,13 @@ uniform float uFloor;
 uniform float uFull;
 uniform float uTwinkleRate;
 uniform float uTwinkleDepth;
+uniform float uDim;
 varying float vAlpha;
 
 void main() {
   float height = smoothstep(uFloor, uFull, position.y);
   float twinkle = 1.0 - uTwinkleDepth * (0.5 + 0.5 * sin(uTime * uTwinkleRate + aPhase));
-  vAlpha = height * twinkle;
+  vAlpha = height * twinkle * uDim;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   gl_PointSize = aSize * uPixelRatio;
 }
@@ -99,6 +167,14 @@ function skyMaterial() {
       uSunRadius: { value: (SUN.widthDeg / 2) * RAD },
       uSunSpread: { value: SUN.spread },
       uSunStrength: { value: SUN.strength },
+      uGolden: { value: 0 },
+      uDiscRadius: { value: GOLDEN.discDeg * RAD },
+      uDiscColour: { value: new Color(PALETTE.sunDisc) },
+      uCloudGold: { value: new Color(PALETTE.cloudGold) },
+      uCloudRose: { value: new Color(PALETTE.cloudRose) },
+      uCloudDusk: { value: new Color(PALETTE.cloudDusk) },
+      uCloudBand: { value: new Vector3(GOLDEN.cloudFloor, GOLDEN.cloudCeiling, GOLDEN.cloudCover) },
+      uTime: { value: 0 },
     },
     vertexShader: SKY_VERTEX,
     fragmentShader: SKY_FRAGMENT,
@@ -121,6 +197,7 @@ function starMaterial() {
       uFull: { value: Math.sin(STARS.fullElevationDeg * RAD) },
       uTwinkleRate: { value: (2 * Math.PI) / STARS.twinklePeriod },
       uTwinkleDepth: { value: STARS.twinkleDepth },
+      uDim: { value: 1 },
     },
     vertexShader: STAR_VERTEX,
     fragmentShader: STAR_FRAGMENT,
@@ -130,6 +207,17 @@ function starMaterial() {
     fog: false,
     toneMapped: false,
   };
+}
+
+/** Writes the hour of the sky (`skyAt`) to the sky's uniforms, and moves its clouds on. */
+function setSky(uniforms: ShaderMaterial['uniforms'], state: SkyState, dt: number): void {
+  const stops = uniforms.uStops!.value as number[];
+  for (let i = 0; i < stops.length; i++) stops[i] = state.stops[i]!;
+  uniforms.uSunElevation!.value = state.sunElevationDeg * RAD;
+  uniforms.uSunRadius!.value = (state.sunWidthDeg / 2) * RAD;
+  uniforms.uSunStrength!.value = state.sunStrength;
+  uniforms.uGolden!.value = state.golden;
+  uniforms.uTime!.value += dt;
 }
 
 function starGeometry() {
@@ -156,19 +244,27 @@ export function Sky() {
   useEffect(() => () => stars.dispose(), [stars]);
   const scratch = useMemo(() => new Vector3(), []);
 
+  const skyMaterialRef = useRef<ShaderMaterial>(null);
+  const state = useMemo(() => createSkyState(), []);
+
   useFrame(({ camera, gl }, delta) => {
     root.current?.position.copy(camera.getWorldPosition(scratch));
+    const still = prefersReducedMotion();
+    skyAt(afar(Math.hypot(scratch.x, scratch.z)), state);
+    const above = skyMaterialRef.current?.uniforms;
+    if (above) setSky(above, state, still ? 0 : delta);
     const uniforms = starsMaterial.current?.uniforms;
     if (!uniforms) return;
     uniforms.uPixelRatio!.value = gl.getPixelRatio();
-    if (!prefersReducedMotion()) uniforms.uTime!.value += delta;
+    uniforms.uDim!.value = state.stars;
+    if (!still) uniforms.uTime!.value += delta;
   });
 
   return (
     <group ref={root}>
       <mesh renderOrder={-2} frustumCulled={false}>
         <sphereGeometry args={[SKY_RADIUS, 32, 16]} />
-        <shaderMaterial args={[sky]} />
+        <shaderMaterial ref={skyMaterialRef} args={[sky]} />
       </mesh>
       <points geometry={stars} scale={SKY_RADIUS * 0.98} renderOrder={-1} frustumCulled={false}>
         <shaderMaterial ref={starsMaterial} args={[star]} />

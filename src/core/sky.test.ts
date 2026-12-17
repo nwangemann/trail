@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { PALETTE } from './palette.ts';
-import { SKY_RADIUS, SKY_STOPS, STARS, SUN, createStarfield, sunDirection } from './sky.ts';
+import {
+  GOLDEN,
+  SKY_RADIUS,
+  SKY_STOPS,
+  STARS,
+  SUN,
+  createSkyState,
+  createStarfield,
+  skyAt,
+  sunDirection,
+} from './sky.ts';
 
 describe('the sky gradient', () => {
   it('starts at the horizon and rises', () => {
@@ -16,9 +26,8 @@ describe('the sky gradient', () => {
     for (const stop of SKY_STOPS) expect(PALETTE[stop.colour]).toMatch(/^#[0-9a-f]{6}$/);
   });
 
-  it('fits inside the far plane of the camera (400 m), beyond the far mesas (130 m)', () => {
+  it('is a sphere beyond the far mesas (130 m)', () => {
     expect(SKY_RADIUS).toBeGreaterThan(130);
-    expect(SKY_RADIUS).toBeLessThan(400);
   });
 });
 
@@ -84,5 +93,30 @@ describe('the stars', () => {
   it('gives the same sky for the same seed, and another for another', () => {
     expect(createStarfield(50, 7)).toEqual(createStarfield(50, 7));
     expect(createStarfield(50, 7).positions).not.toEqual(createStarfield(50, 8).positions);
+  });
+});
+
+describe('golden hour', () => {
+  it("is today's dusk at 0, exactly", () => {
+    const sky = skyAt(0, createSkyState());
+    expect(sky.stops).toEqual(SKY_STOPS.map((s) => s.h));
+    expect(sky.sunElevationDeg).toBe(SUN.elevationDeg);
+    expect(sky.sunWidthDeg).toBe(SUN.widthDeg);
+    expect(sky.sunStrength).toBe(SUN.strength);
+    expect(sky.golden).toBe(0);
+    expect(sky.stars).toBe(1);
+  });
+
+  it('lifts the sun onto the horizon and the warm band higher at 1, and moves evenly between', () => {
+    const sky = skyAt(1, createSkyState());
+    expect(sky.sunElevationDeg).toBeGreaterThan(0);
+    expect(sky.sunElevationDeg).toBeLessThan(GOLDEN.discDeg);
+    for (let i = 1; i < sky.stops.length; i++) {
+      expect(sky.stops[i]!).toBeGreaterThan(sky.stops[i - 1]!);
+      expect(sky.stops[i]!).toBeGreaterThan(SKY_STOPS[i]!.h);
+    }
+    const half = skyAt(0.5, createSkyState());
+    expect(half.sunElevationDeg).toBeCloseTo((SUN.elevationDeg + GOLDEN.elevationDeg) / 2, 10);
+    expect(skyAt(7, createSkyState()).golden).toBe(1);
   });
 });

@@ -13,6 +13,11 @@ export const PALETTE = {
   /** The light the sky casts on the ground: a pale tint of the upper sky. */
   skyLight: '#a99ad6',
   star: '#fff4e0',
+  /** Golden hour, seen from the rim: the sun's own disc, and clouds lit from beneath. */
+  sunDisc: '#fff3cf',
+  cloudGold: '#ffc66e',
+  cloudRose: '#ff7d68',
+  cloudDusk: '#a04f86',
 
   /** Ground and far scenery. Mesas are flat silhouettes, darker when nearer. */
   sand: '#5a3b33',
