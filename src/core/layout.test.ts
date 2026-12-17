@@ -9,6 +9,7 @@ import {
   NAME,
   OVERLOOK,
   nameFit,
+  nameLetters,
   CAMP,
   DOCK,
   FOG,
@@ -554,6 +555,25 @@ describe('camp props and the cameras', () => {
       const fit = nameFit(words, aspect);
       expect(fit.height).toBeGreaterThan(5);
       expect(fit.height).toBeLessThanOrEqual(NAME.maxHeight);
+    }
+  });
+
+  it('centres every line of the name and keeps its letters inside the fitted width', () => {
+    const words = ['NATHAN', 'WANGEMANN'];
+    for (const aspect of [16 / 9, 375 / 812]) {
+      const fit = nameFit(words, aspect);
+      const letters = nameLetters(fit);
+      expect(letters.map((l) => l.character).join('')).toBe('NATHANWANGEMANN');
+      fit.lines.forEach((_, line) => {
+        const on = letters.filter((l) => l.line === line);
+        const left = on[0]!.x;
+        const right = on.at(-1)!.x + on.at(-1)!.glyph.width * fit.height;
+        expect(left + right).toBeCloseTo(0);
+        expect(right - left).toBeLessThanOrEqual(fit.width + 1e-9);
+      });
+      // The last line stands on the mesa; a line above it is higher.
+      expect(letters.at(-1)!.y).toBe(0);
+      expect(letters[0]!.y).toBe(fit.lines.length > 1 ? fit.height * (1 + NAME.lineGap) : 0);
     }
   });
 

@@ -1,3 +1,4 @@
+import { lineWidth, setLine, type Glyph } from './glyphs.ts';
 import type { Route } from './route.ts';
 
 /**
@@ -230,7 +231,7 @@ export const MESA_SIDES: readonly MesaBand[] = [
 
 /** Lone buttes on the basin floor: they frame the view from the rim. */
 export const BUTTES = [
-  { x: 50, z: -32, radius: 12, height: 31, seed: 3 },
+  { x: 84, z: -30, radius: 12, height: 31, seed: 3 },
   { x: -96, z: -58, radius: 15, height: 25, seed: 5 },
   { x: 98, z: 30, radius: 14, height: 22, seed: 9 },
 ] as const;
@@ -349,9 +350,6 @@ export const NAME = {
   minHeight: 9,
   /** Two lines are capped lower, so the stack does not tower. */
   maxStackedHeight: 13,
-  /** Width a letter takes for each metre of its height, and the same for a space. */
-  advance: 0.82,
-  space: 0.55,
   /** Gap between two lines, per metre of letter height. */
   lineGap: 0.28,
   /** The share of the window's width one line, and the wider of two lines, may take. */
@@ -383,9 +381,8 @@ export interface NameFit {
   width: number;
 }
 
-const lineUnits = (words: readonly string[]) =>
-  words.reduce((n, w) => n + w.length * NAME.advance, 0) +
-  Math.max(words.length - 1, 0) * NAME.space;
+/** Width of the words set on one line, for each metre of letter height (`core/glyphs.ts`). */
+const lineUnits = (words: readonly string[]) => lineWidth(words.join(' '));
 
 /**
  * How the name is set for a window of this shape: on one line where that leaves the letters
@@ -403,6 +400,41 @@ export function nameFit(words: readonly string[], aspect: number): NameFit {
   const widest = Math.max(...words.map((w) => lineUnits([w])));
   const height = Math.min(NAME.maxStackedHeight, (NAME.stackedFill * visible) / widest);
   return { lines: words.map((w) => [w]), height, width: height * widest };
+}
+
+export interface NameLetter {
+  character: string;
+  glyph: Glyph;
+  /** The letter's lower left corner, as metres right of `NAME.x` and above the line's foot. */
+  x: number;
+  y: number;
+  /** Which line it is on, counted from the top, and which letter of the whole name. */
+  line: number;
+  index: number;
+}
+
+/**
+ * Every letter of the name as `fit` sets it: each line centred on `NAME.x`, the last line's
+ * foot at 0 and the lines above it `NAME.lineGap` apart. Positions are in metres.
+ */
+export function nameLetters(fit: NameFit): NameLetter[] {
+  const out: NameLetter[] = [];
+  fit.lines.forEach((words, line) => {
+    const text = words.join(' ');
+    const left = (-lineWidth(text) * fit.height) / 2;
+    const y = (fit.lines.length - 1 - line) * fit.height * (1 + NAME.lineGap);
+    for (const set of setLine(text)) {
+      out.push({
+        character: set.character,
+        glyph: set.glyph,
+        x: left + set.x * fit.height,
+        y,
+        line,
+        index: out.length,
+      });
+    }
+  });
+  return out;
 }
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
