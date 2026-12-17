@@ -3,7 +3,8 @@ import { useRef } from 'react';
 import type { BufferGeometry, Group, Material, Mesh } from 'three';
 import type { FigureStage } from '../content/types.ts';
 import { STAGES, kitFor } from '../core/stages.ts';
-import { box, cone, cyl, merge, ring, shell, type Part } from './build.ts';
+import { prefersReducedMotion } from '../state/motion.ts';
+import { box, cone, cyl, merge, prism, ring, shell, type Part } from './build.ts';
 import { FIGURE_FRAME_PRIORITY } from './Figure.tsx';
 import type { FigureMaterials } from './figureMaterials.ts';
 import { Halo } from './Halo.tsx';
@@ -36,6 +37,8 @@ function bodyParts(stage: FigureStage): Part[] {
     );
   }
   if (kit.vest) parts.push(shell(0.209, 0.25, 1.1, [0, -0.03, 0], 'mesaNear'));
+  // The neckerchief's band; its knot and tail hang behind and move (`Neckerchief`).
+  if (kit.lantern) parts.push(ring(0.196, 0.022, [0, 0.135, 0], 'skyLow'));
   if (kit.rope) parts.push(ring(0.065, 0.016, [0.228, -0.17, 0.02], 'canvas', [0, 0, Math.PI / 2]));
   return parts;
 }
@@ -83,6 +86,34 @@ export function BodyKit({ look, materials }: { look: FigureLook; materials: Figu
 /** A boot over one foot, from the stage that brings boots. */
 export function Boot({ look, materials }: { look: FigureLook; materials: FigureMaterials }) {
   return <StageMesh look={look} shapes={BOOTS} material={materials.kit} />;
+}
+
+const KERCHIEF = merge([
+  box([0.07, 0.05, 0.04], [0, -0.01, -0.01], 'skyLow'),
+  // A point of cloth, its tip down.
+  prism(0.15, 0.17, 0.012, [0, -0.03, -0.02], 'skyLow', [Math.PI, 0, 0]),
+]);
+/** Where the knot sits: at the back of the neck, under the hat's brim. */
+const KNOT_AT = [0, 0.135, -0.205] as const;
+/** The tail lifts and falls in the air: this far out at rest, this much each way, this often. */
+const FLUTTER = { rest: -0.35, sway: 0.22, period: 2.3 } as const;
+
+/**
+ * The tail of the neckerchief of the last stage: a knot and a point of cloth at the back of
+ * his neck, stirring in the air. Still under reduced motion.
+ */
+export function Neckerchief({ look, materials }: { look: FigureLook; materials: FigureMaterials }) {
+  const mesh = useRef<Mesh>(null);
+  useFrame(({ clock }) => {
+    const m = mesh.current;
+    if (!m) return;
+    m.visible = kitFor(look.stage).lantern;
+    const t = prefersReducedMotion() ? 0 : clock.elapsedTime;
+    const wave = Math.sin((2 * Math.PI * t) / FLUTTER.period);
+    m.rotation.x = FLUTTER.rest + FLUTTER.sway * wave * Math.abs(wave);
+    m.rotation.z = 0.12 * Math.sin((2 * Math.PI * t) / (FLUTTER.period * 1.7));
+  }, FIGURE_FRAME_PRIORITY);
+  return <mesh ref={mesh} geometry={KERCHIEF} material={materials.kit} position={KNOT_AT} />;
 }
 
 /** Where the lantern hangs from the shoulder: just below the hand (figure units). */

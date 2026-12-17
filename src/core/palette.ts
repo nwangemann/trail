@@ -28,6 +28,8 @@ export const PALETTE = {
   mesaTop: '#8c4a4e',
   /** The rim rock under the overlook, the darkest thing in its view. */
   rimRock: '#1f1524',
+  /** Its top and the tops of its ledges and blocks, which hold a little of the last light. */
+  rimTop: '#33213a',
   /**
    * The name on the horizon: rock that holds the sunset, amber at a letter's foot, rose (`nameSide`,
    * also its sides) above it and dusk at its head, and the light on and round its edges.

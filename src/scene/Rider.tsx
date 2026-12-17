@@ -29,7 +29,7 @@ import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { TRAVELLER, leaveStreet, reachStreet, setRide } from '../state/traveller.ts';
 import { BlobShadow } from './BlobShadow.tsx';
 import { FIGURE_FRAME_PRIORITY, Figure } from './Figure.tsx';
-import { BodyKit, Boot, Lantern, type FigureLook } from './FigureKit.tsx';
+import { BodyKit, Boot, Lantern, Neckerchief, type FigureLook } from './FigureKit.tsx';
 import { setOpacity, useFigureMaterials } from './figureMaterials.ts';
 import { Horse, SEAT_HEIGHT, type HorseMotion } from './Horse.tsx';
 
@@ -65,7 +65,8 @@ function warmHands(motion: FigureMotion, time: number, amount: number): void {
   motion.pose.rightArm -= amount * (WARM.raise + WARM.drift * Math.sin(drift + 1.3));
 }
 
-function carry(horse: HorseMotion, gait: GaitState, dt: number): void {
+function carry(horse: HorseMotion, gait: GaitState, dt: number, ridden: boolean): void {
+  horse.ridden = ridden;
   horse.time += dt;
   horse.phase = gait.phase;
   horse.blend = gait.blend;
@@ -198,7 +199,7 @@ export function Rider() {
       dt,
       CONFIG.character,
     );
-    carry(horse, horseGait, reduced ? 0 : dt);
+    carry(horse, horseGait, reduced ? 0 : dt, up >= 0.5);
   }, FIGURE_FRAME_PRIORITY - 0.5);
 
   return (
@@ -211,7 +212,12 @@ export function Rider() {
           motion={state.motion}
           materials={materials}
           kit={{
-            body: <BodyKit look={TODAY} materials={materials} />,
+            body: (
+              <>
+                <BodyKit look={TODAY} materials={materials} />
+                <Neckerchief look={TODAY} materials={materials} />
+              </>
+            ),
             rightArm: (
               <group ref={inHand}>
                 <Lantern look={TODAY} materials={materials} />

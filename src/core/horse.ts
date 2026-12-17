@@ -8,7 +8,7 @@ export const HORSE = {
   dipSeconds: 1.8,
   dipAngle: (15 * Math.PI) / 180,
   /** The tail sways this far each way, radians, over `tailPeriod` seconds… */
-  tailSway: (4 * Math.PI) / 180,
+  tailSway: (7 * Math.PI) / 180,
   tailPeriod: 3.1,
   /** …and flicks out to this angle once in `flickEvery` seconds. */
   tailFlick: (10 * Math.PI) / 180,
