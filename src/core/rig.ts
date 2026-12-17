@@ -26,6 +26,19 @@ export interface Rig {
 export const RIG_OMEGA = 3.5;
 
 /**
+ * A far move, such as the descent from the rim into the camp and the way back up, is slower,
+ * so the basin is crossed and not jumped: a move longer than `from` metres over the ground
+ * slows evenly to `omega` at `to` metres and beyond, which is about three seconds.
+ */
+export const RIG_FAR = { from: 25, to: 60, omega: 2.1 } as const;
+
+/** The springs' rate for a move that was `span` metres over the ground when it began. */
+export function rigOmega(span: number): number {
+  const t = Math.min(1, Math.max(0, (span - RIG_FAR.from) / (RIG_FAR.to - RIG_FAR.from)));
+  return RIG_OMEGA + (RIG_FAR.omega - RIG_OMEGA) * t;
+}
+
+/**
  * Travelling with the rider (docs/world.md, "The rider's path"). While he rides, the camera
  * looks at him, a little above the saddle, and moves at a pace set by how long his ride takes,
  * so the two arrive together; over the last part of the ride its look goes over to the station.
@@ -142,7 +155,7 @@ export function stepRig(
   // there. `onHim` is how much of the look is his: all of it early on, none at the end.
   const omega = follow
     ? Math.max(RIG_FOLLOW.slowest, Math.min(RIG_OMEGA, RIG_FOLLOW.settle / follow.duration))
-    : RIG_OMEGA;
+    : rigOmega(rig.span);
   const late = follow
     ? Math.min(
         1,

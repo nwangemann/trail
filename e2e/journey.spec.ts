@@ -104,7 +104,8 @@ test('no horse is drawn in Projects', async ({ page }) => {
   await ready(page, '/?perf&quality=off#/');
   await page.waitForTimeout(4000);
   await page.evaluate("location.hash = '#/projects/fore'");
-  await page.waitForTimeout(4000);
+  // He rides in from the rim and gets down before the horse goes: well under this long.
+  await page.waitForTimeout(7000);
   const without = await drawCalls(page);
   // The same view opened cold has no horse to fade: the two counts agree.
   await ready(page, '/?perf&quality=off#/projects/fore');

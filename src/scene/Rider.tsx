@@ -147,7 +147,7 @@ export function Rider() {
     // No horse in Projects, once he has got down from it: it goes when he is on his feet,
     // and it is back, quickly, before he is in the saddle again.
     const withHorse = horseDrawn(journey, horseShown(route));
-    dampValue(state.horseShown, withHorse ? 1 : 0, withHorse ? 14 : 4, dt, first || reduced);
+    dampValue(state.horseShown, withHorse ? 1 : 0, withHorse ? 14 : 7, dt, first || reduced);
 
     const hidden = TRAVELLER.onStreet || shown.value * journey.fade < 0.01;
     const m = man.current;

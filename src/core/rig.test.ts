@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { Station } from './layout.ts';
 import {
   ARRIVAL,
+  RIG_FAR,
   RIG_FOLLOW,
+  RIG_OMEGA,
   arriveRig,
   createRig,
+  rigOmega,
   rigSettled,
   snapRig,
   stepRig,
@@ -160,5 +163,45 @@ describe('camera rig', () => {
     stepRig(rig, b, 1 / 60, true, { x: -6, z: -4, progress: 0.2, duration: 3 });
     expect(rigSettled(rig, b)).toBe(true);
     expect(RIG_FOLLOW.settle / 1.2).toBeGreaterThan(3.5);
+  });
+
+  it('takes a far move slowly: the descent from the rim is still on its way a second in', () => {
+    expect(rigOmega(10)).toBe(RIG_OMEGA);
+    expect(rigOmega(RIG_FAR.from)).toBe(RIG_OMEGA);
+    expect(rigOmega(42.5)).toBeCloseTo((RIG_OMEGA + RIG_FAR.omega) / 2);
+    expect(rigOmega(200)).toBe(RIG_FAR.omega);
+    const rim: Station = { position: [-5, 25, 84], target: [-3, 20, -165], focus: [-3, 23, -165] };
+    const camp: Station = { position: [0, 9, 18], target: [0, 1, 0], focus: [0, 1, 0] };
+    for (const [from, to] of [
+      [rim, camp],
+      [camp, rim],
+    ] as const) {
+      const rig = createRig();
+      snapRig(rig, from);
+      const left = () => Math.hypot(at(rig)[0]! - to.position[0], at(rig)[2]! - to.position[2]);
+      const whole = left();
+      for (let i = 0; i < 60; i++) stepRig(rig, to, 1 / 60);
+      // A second in: between a third and two thirds of the way.
+      expect(left() / whole).toBeGreaterThan(0.33);
+      expect(left() / whole).toBeLessThan(0.67);
+      for (let i = 0; i < 60 * 1.6; i++) stepRig(rig, to, 1 / 60);
+      // 2.6 s in it has all but arrived, and it settles without passing the station.
+      expect(left() / whole).toBeLessThan(0.04);
+      for (let i = 0; i < 60 * 4; i++) stepRig(rig, to, 1 / 60);
+      expect(rigSettled(rig, to, 0.02)).toBe(true);
+    }
+  });
+
+  it('can be turned part-way down: a new choice bends the move, with no jump', () => {
+    const rim: Station = { position: [-5, 25, 84], target: [-3, 20, -165], focus: [-3, 23, -165] };
+    const rig = createRig();
+    snapRig(rig, rim);
+    for (let i = 0; i < 45; i++) stepRig(rig, a, 1 / 60);
+    const before = at(rig);
+    stepRig(rig, b, 1 / 60);
+    const step = Math.hypot(...at(rig).map((v, i) => v - before[i]!));
+    expect(step).toBeLessThan(1.2);
+    for (let i = 0; i < 60 * 8; i++) stepRig(rig, b, 1 / 60);
+    expect(rigSettled(rig, b, 0.02)).toBe(true);
   });
 });

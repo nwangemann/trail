@@ -41,6 +41,7 @@ import {
   type StationContext,
   type Vec3,
 } from './layout.ts';
+import { createRig, snapRig, stepRig } from './rig.ts';
 import type { Route } from './route.ts';
 
 const dist = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -473,6 +474,27 @@ describe('camp props and the cameras', () => {
     }
   });
 
+  it('carries the camera clear of the rim rock on the way down to every station and back up', () => {
+    for (const { label, station } of stations) {
+      const [w, h] = label.split(' at ')[1]!.split('×').map(Number) as [number, number];
+      const home = stationFor({ space: 'home' }, ctx({ aspect: w / h, dock: dockInset(h) }));
+      if (station === home || label.startsWith('home')) continue;
+      for (const [from, to] of [
+        [home, station],
+        [station, home],
+      ] as const) {
+        const rig = createRig();
+        snapRig(rig, from);
+        for (let i = 0; i < 60 * 6; i++) {
+          stepRig(rig, to, 1 / 60);
+          const [x, y, z] = rig.position.map((s) => s.value) as [number, number, number];
+          if (overRock(x, z))
+            expect(y + rig.lift, `${label}, frame ${i}`).toBeGreaterThan(OVERLOOK.height + 0.6);
+        }
+      }
+    }
+  });
+
   it('keeps the telegraph office and the horse behind every career camera', () => {
     // The office is 2.8 m deep with a porch, its poles lead east: nothing of it may stand
     // between a stop's camera and the street, at any window size.
@@ -723,3 +745,16 @@ describe('dockInset', () => {
     expect(dockInset(0)).toBe(DOCK.maxFraction);
   });
 });
+
+/** Whether a point on the ground is under the rim: the plateau or its spur. */
+function overRock(x: number, z: number) {
+  if (z >= OVERLOOK.edgeZ) return true;
+  let inside = false;
+  const spur = OVERLOOK.spur;
+  for (let i = 0, j = spur.length - 1; i < spur.length; j = i++) {
+    const [xi, zi] = spur[i]!;
+    const [xj, zj] = spur[j]!;
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
