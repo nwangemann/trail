@@ -9,11 +9,13 @@ import {
   setSceneDrawn,
   subscribeVisibility,
 } from '../state/visibility.ts';
+import { OVERLOOK_ON } from '../state/flags.ts';
 import { Ambient } from './Ambient.tsx';
 import { Cactus } from './Cactus.tsx';
 import { CameraRig } from './CameraRig.tsx';
 import { Campfire } from './Campfire.tsx';
 import { Lights } from './Lights.tsx';
+import { Overlook } from './Overlook.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
 import { Rider } from './Rider.tsx';
@@ -68,6 +70,7 @@ export default function Scene() {
         <color attach="background" args={[PALETTE.skyMid]} />
         <Lights />
         <Terrain />
+        {OVERLOOK_ON && <Overlook />}
         <Campfire />
         <Street />
         <WagonCircle />

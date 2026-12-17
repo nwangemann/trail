@@ -83,6 +83,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `hover.ts`: which dock item the pointer or keyboard focus is on, read by the cactus each frame.
 - `input.ts`: whether the last input was the keyboard, so a panel opened from it takes focus.
 - `visibility.ts`: whether the page is hidden, whether the WebGL context is lost, and whether the scene has drawn yet.
+- `flags.ts`: switches read once from the address's query. `?overlook` makes home the overlook, a view from a rim of rock south of the camp (`OVERLOOK`, `NAME` and `overlookStation` in `core/layout.ts`; drawn by `scene/Overlook.tsx`).
 
 ## Scene modules
 

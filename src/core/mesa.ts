@@ -116,3 +116,23 @@ export function mesaTriangles(bands: readonly MesaBand[]): Float32Array {
     bands.flatMap((b) => outlineTriangles(mesaOutline(b.width, b.maxHeight, b.seed), b.z)),
   );
 }
+
+/**
+ * A slab of rock `height` tall whose top is the convex outline `corners` ([x, z] pairs, in
+ * order): the top as a fan and a wall under every edge, as triangles (xyz per corner). Both
+ * faces of a wall are meant to be drawn, so the order of the corners does not matter.
+ */
+export function slabTriangles(
+  corners: readonly (readonly [number, number])[],
+  height: number,
+): number[] {
+  const out: number[] = [];
+  const [x0, z0] = corners[0]!;
+  for (let i = 0; i < corners.length; i++) {
+    const [ax, az] = corners[i]!;
+    const [bx, bz] = corners[(i + 1) % corners.length]!;
+    if (i > 0 && i < corners.length - 1) out.push(x0, height, z0, ax, height, az, bx, height, bz);
+    out.push(ax, 0, az, bx, 0, bz, bx, height, bz, ax, 0, az, bx, height, bz, ax, height, az);
+  }
+  return out;
+}

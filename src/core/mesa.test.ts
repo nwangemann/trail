@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MESA_BANDS } from './layout.ts';
-import { mesaOutline, mesaTriangles, outlineTriangles } from './mesa.ts';
+import { mesaOutline, mesaTriangles, outlineTriangles, slabTriangles } from './mesa.ts';
 
 const points = (outline: readonly number[]) =>
   Array.from({ length: outline.length / 2 }, (_, i) => [outline[i * 2]!, outline[i * 2 + 1]!]);
@@ -97,5 +97,20 @@ describe('mesaTriangles', () => {
 
   it('stays small: a few hundred triangles for the whole skyline', () => {
     expect(mesaTriangles(MESA_BANDS).length / 9).toBeLessThan(400);
+  });
+});
+
+describe('slabTriangles', () => {
+  it('gives a top and a wall under every edge, none above the height or below the ground', () => {
+    const square = [
+      [0, 0],
+      [4, 0],
+      [4, 4],
+      [0, 4],
+    ] as const;
+    const xyz = slabTriangles(square, 3);
+    // Two triangles of top, and two for each of four walls.
+    expect(xyz.length).toBe((2 + 8) * 9);
+    for (let i = 1; i < xyz.length; i += 3) expect([0, 3]).toContain(xyz[i]);
   });
 });

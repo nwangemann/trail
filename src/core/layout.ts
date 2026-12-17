@@ -9,6 +9,8 @@ export type Vec3 = readonly [x: number, y: number, z: number];
 
 /** Vertical field of view of the camera, in degrees. */
 export const FOV_DEG = 45;
+const HALF_FOV_TAN = Math.tan((FOV_DEG * Math.PI) / 360);
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** The camp at the centre of the world. */
 export const CAMP = {
@@ -230,6 +232,131 @@ export const LIGHTS = {
   glowBearingDeg: 30,
 } as const;
 
+// ── The overlook: a rim of rock south of the camp, looking into the sunset ──
+
+/**
+ * The rim. South of `edgeZ` the land stands `height` above the basin; a spur of rock runs out
+ * from the cliff toward the camp, and the rider sits his horse near its point.
+ */
+export const OVERLOOK = {
+  height: 22,
+  edgeZ: 84,
+  /**
+   * The spur's outline on the ground, as [x, z] corners from its left root round its point to
+   * its right root. Its right edge runs almost straight back from the point, so a camera
+   * behind the rider sees down into the basin just to his right.
+   */
+  spur: [
+    [-22, 84],
+    [-11.5, 73.5],
+    [-8.8, 71],
+    [-7.3, 71.8],
+    [-6.5, 84],
+  ],
+  /** Where the horse stands, and the way it faces: toward the sunset, a little to the right. */
+  rider: [-8.2, 22, 74.6],
+  riderFacing: Math.PI - 0.22,
+} as const satisfies {
+  height: number;
+  edgeZ: number;
+  spur: readonly (readonly [number, number])[];
+  rider: Vec3;
+  riderFacing: number;
+};
+
+/**
+ * The name on the horizon: monument letters on a mesa far behind the town. `x` and `z` are the
+ * middle of the line of letters and `baseY` the mesa's top, where they stand, about level
+ * with the eye of a camera on the rim, so the letters rise into the sky.
+ */
+export const NAME = {
+  x: -3,
+  z: -165,
+  baseY: 23,
+  /** A letter is never taller than this, metres… */
+  maxHeight: 16,
+  /** …nor a line narrower in letters than this before the name breaks into two lines. */
+  minHeight: 9,
+  /** Two lines are capped lower, so the stack does not tower. */
+  maxStackedHeight: 13,
+  /** Width a letter takes for each metre of its height, and the same for a space. */
+  advance: 0.82,
+  space: 0.55,
+  /** Gap between two lines, per metre of letter height. */
+  lineGap: 0.28,
+  /** The share of the window's width one line, and the wider of two lines, may take. */
+  fill: 0.6,
+  stackedFill: 0.86,
+  /** The mesa under the letters: its length along X and how far it runs past the line's ends. */
+  mesaWidth: 330,
+} as const;
+
+export interface NameFit {
+  /** The words on each line. */
+  lines: readonly (readonly string[])[];
+  /** Height of a letter, metres. */
+  height: number;
+  /** Width of the widest line, metres. */
+  width: number;
+}
+
+const lineUnits = (words: readonly string[]) =>
+  words.reduce((n, w) => n + w.length * NAME.advance, 0) +
+  Math.max(words.length - 1, 0) * NAME.space;
+
+/**
+ * How the name is set for a window of this shape: on one line where that leaves the letters
+ * tall enough, otherwise one word to a line. The letters are sized so the name takes a fixed
+ * share of the window's width as the overlook camera sees it.
+ */
+export function nameFit(words: readonly string[], aspect: number): NameFit {
+  const distance = overlookEye(aspect)[2] - NAME.z;
+  const visible = 2 * HALF_FOV_TAN * distance * Math.max(aspect, 0.1);
+  const one = lineUnits(words);
+  const single = Math.min(NAME.maxHeight, (NAME.fill * visible) / one);
+  if (single >= NAME.minHeight || words.length < 2) {
+    return { lines: [words], height: single, width: single * one };
+  }
+  const widest = Math.max(...words.map((w) => lineUnits([w])));
+  const height = Math.min(NAME.maxStackedHeight, (NAME.stackedFill * visible) / widest);
+  return { lines: words.map((w) => [w]), height, width: height * widest };
+}
+
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+/** 0 on a portrait phone, 1 from a 16:10 window up. */
+const wideness = (aspect: number) => clamp((aspect - 0.46) / 1.14, 0, 1);
+
+/**
+ * Where the overlook camera stands: behind the rider and to his right, a little above the rim.
+ * A wide window stands further to the side and nearer, so he is large at the left of the
+ * frame; a narrow one stands almost straight behind him.
+ */
+function overlookEye(aspect: number): Vec3 {
+  const w = wideness(aspect);
+  const [rx, ry, rz] = OVERLOOK.rider;
+  return [rx + mix(0.95, 4.4, w), ry + mix(3.3, 2.15, w), rz + mix(11.5, 7.6, w)];
+}
+
+/**
+ * The overlook: the rider on the rim at the left, the basin below, and the name on the horizon
+ * with the sun behind it. The horizon lies on the upper third of the window, and on a wide
+ * window the camera turns a little left, which puts the sun and the name right of centre.
+ */
+export function overlookStation(aspect: number): Station {
+  const w = wideness(aspect);
+  const position = overlookEye(aspect);
+  const distance = position[2] - NAME.z;
+  // The horizon this share of the way down the window, and the sun this share of the half
+  // width right of the middle.
+  const down = (1 - 2 * mix(0.3, 0.36, w)) * HALF_FOV_TAN;
+  const left = 0.2 * w * HALF_FOV_TAN * Math.max(aspect, 0.1);
+  return {
+    position,
+    target: [NAME.x - left * distance, position[1] - down * distance, NAME.z],
+    focus: [NAME.x, NAME.baseY, NAME.z],
+  };
+}
+
 // ── Camera stations ─────────────────────────────────────────────────────────
 
 export interface Station {
@@ -238,8 +365,6 @@ export interface Station {
   /** What the station is about: the middle of the thing being shown. */
   focus: Vec3;
 }
-
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /**
  * The part of the window a panel covers while one stop, one project or the contact card is
@@ -302,6 +427,8 @@ export interface StationContext {
   inset: Inset;
   /** The share of the window's height the dock covers (`dockInset`). Only home uses it. */
   dock: number;
+  /** Home is the overlook on the rim, not the fireside. */
+  overlook?: boolean;
 }
 
 /** A thing to frame: a box `width` × `height` round `centre`, seen from the `toward` side. */
@@ -318,8 +445,6 @@ interface Subject {
   max: number;
   inset: Inset;
 }
-
-const HALF_FOV_TAN = Math.tan((FOV_DEG * Math.PI) / 360);
 
 /**
  * Stands the camera so the subject fills the free part of the window (the part no panel
@@ -468,6 +593,8 @@ export function stationFor(route: Route, ctx: StationContext): Station {
       ctx.aspect,
     );
   }
+
+  if (ctx.overlook) return overlookStation(ctx.aspect);
 
   // Home: at the fireside, in the gap between the two nearest wagons, looking across the fire
   // and down the trail to the town and the sunset. The camera stands at eye level and aims a

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  NAME,
+  OVERLOOK,
+  nameFit,
   CAMP,
   DOCK,
   FOG,
@@ -503,6 +506,57 @@ describe('camp props and the cameras', () => {
         const apart = Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]);
         expect(apart, `${a.name}–${b.name}`).toBeGreaterThan(a.radius + b.radius + 0.5);
       }
+    }
+  });
+
+  it('holds the rider, the campfire, the street and the whole name in the overlook on every screen', () => {
+    const half = Math.tan((FOV_DEG * Math.PI) / 360);
+    const words = ['NATHAN', 'WANGEMANN'];
+    for (const [w, h] of SIZES) {
+      const aspect = w / h;
+      const s = stationFor({ space: 'home' }, ctx({ aspect, dock: dockInset(h), overlook: true }));
+      const fit = nameFit(words, aspect);
+      const top =
+        NAME.baseY + fit.height * (fit.lines.length + (fit.lines.length - 1) * NAME.lineGap);
+      const [rx, ry, rz] = OVERLOOK.rider;
+      const seen: [string, Vec3, number][] = [
+        ['rider, saddle', [rx, ry + 1.6, rz], 0.9],
+        ['rider, hat', [rx, ry + 2.6, rz], 0.95],
+        ['campfire', CAMP.fire, 0.9],
+        ['current role', [STREET.lastX, 0, STREET.z], 0.9],
+        ['name, left foot', [NAME.x - fit.width / 2, NAME.baseY, NAME.z], 0.96],
+        ['name, right top', [NAME.x + fit.width / 2, top, NAME.z], 0.96],
+      ];
+      for (const [what, p, within] of seen) {
+        const [sx, sy] = onScreen(s.position, s.target, p);
+        const where = `${what} at ${w}×${h}`;
+        expect(Math.abs(sx), where).toBeLessThan(half * aspect * within);
+        expect(Math.abs(sy), where).toBeLessThan(half * within);
+      }
+      // The fire stays above the dock, and the name is in the sky: above the far ground.
+      const [, fireY] = onScreen(s.position, s.target, CAMP.fire);
+      expect(fireY, `fire and dock at ${w}×${h}`).toBeGreaterThan(-half * (1 - 2 * dockInset(h)));
+      expect(top, `name against the sky at ${w}×${h}`).toBeGreaterThan(s.position[1] + 4);
+    }
+  });
+
+  it('sets the name on one line on a wide window and one word to a line on a narrow one', () => {
+    const words = ['NATHAN', 'WANGEMANN'];
+    expect(nameFit(words, 16 / 9).lines).toEqual([words]);
+    expect(nameFit(words, 375 / 812).lines).toEqual([['NATHAN'], ['WANGEMANN']]);
+    for (const aspect of [0.4, 0.46, 0.75, 1, 1.33, 16 / 9, 2.37, 3.5]) {
+      const fit = nameFit(words, aspect);
+      expect(fit.height).toBeGreaterThan(5);
+      expect(fit.height).toBeLessThanOrEqual(NAME.maxHeight);
+    }
+  });
+
+  it('stands the overlook camera behind the rider, above the rim and clear of him', () => {
+    for (const aspect of [0.4, 0.46, 1, 16 / 9, 3.5]) {
+      const s = stationFor({ space: 'home' }, ctx({ aspect, overlook: true }));
+      expect(s.position[1]).toBeGreaterThan(OVERLOOK.height + 1.5);
+      expect(s.position[2]).toBeGreaterThan(OVERLOOK.rider[2] + 5);
+      expect(s.position[0]).toBeGreaterThan(OVERLOOK.rider[0] + 0.8);
     }
   });
 });
