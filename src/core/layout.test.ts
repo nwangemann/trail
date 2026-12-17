@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BUTTES,
+  FOG_AFAR,
+  MESA_DEPTH,
+  MESA_SIDES,
+  RIVER,
+  hazeAt,
   NAME,
   OVERLOOK,
   nameFit,
@@ -641,6 +647,37 @@ describe('far scenery', () => {
     for (const band of MESA_BANDS) {
       expect(Math.abs(band.z)).toBeLessThan(GROUND_SIZE / 2);
       expect(Math.hypot(band.width / 2, band.z)).toBeLessThan(300 - 60);
+    }
+  });
+
+  it('closes the basin east and west, and opens the haze for a camera far from the camp', () => {
+    for (const side of ['east', 'west'] as const) {
+      const bands = MESA_SIDES.filter((b) => b.side === side);
+      expect(bands.length).toBe(2);
+      expect(bands[1]!.z).toBeGreaterThan(bands[0]!.z + MESA_DEPTH);
+      expect(bands[1]!.maxHeight).toBeGreaterThan(bands[0]!.maxHeight);
+    }
+    const haze = { near: 0, far: 0 };
+    hazeAt(12, haze);
+    expect(haze).toEqual({ near: FOG.near, far: FOG.far });
+    hazeAt(90, haze);
+    expect(haze).toEqual({ near: FOG_AFAR.near, far: FOG_AFAR.far });
+    // The name's mesa is still seen through it from the rim, and the land's edge is not.
+    const rim = stationFor({ space: 'home' }, ctx({ overlook: true }));
+    expect(dist(rim.position, [NAME.x, NAME.baseY, NAME.z])).toBeLessThan(FOG_AFAR.far - 60);
+    expect(FOG_AFAR.far).toBeLessThan(GROUND_SIZE / 2);
+  });
+
+  it('keeps the buttes and the river off the camp, the street and the trail between them', () => {
+    for (const b of BUTTES) {
+      expect(Math.hypot(b.x, b.z)).toBeGreaterThan(40 + b.radius * 1.6);
+      // Clear of the street, which runs from x = stopX(0, 7) to STREET.lastX.
+      const nearestX = Math.min(Math.max(b.x, stopX(0, 7)), STREET.lastX);
+      expect(Math.hypot(b.x - nearestX, b.z - STREET.z)).toBeGreaterThan(20 + b.radius * 1.6);
+    }
+    for (const [x, z] of RIVER.course) {
+      expect(Math.hypot(x, z)).toBeGreaterThan(40);
+      if (x > stopX(0, 7) - 6 && x < STREET.lastX + 12) expect(z).toBeLessThan(STREET.z - 12);
     }
   });
 

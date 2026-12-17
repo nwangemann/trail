@@ -104,6 +104,8 @@ function skyMaterial() {
     fragmentShader: SKY_FRAGMENT,
     side: BackSide,
     depthWrite: false,
+    // A backdrop: land beyond the sphere's radius is drawn over it.
+    depthTest: false,
     fog: false,
     toneMapped: false,
   };

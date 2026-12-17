@@ -201,6 +201,10 @@ export interface MesaBand {
   maxHeight: number;
   /** Chooses its outline (`core/mesa.ts`): the same seed always gives the same shapes. */
   seed: number;
+  /** Which side of the basin it closes; a band toward the sunset (`north`) when left out. */
+  side?: 'north' | 'east' | 'west';
+  /** Where its middle lies along its own length: x for a north band, z for a side band. */
+  along?: number;
 }
 
 /** Three bands of mesas behind the town, nearest first; each is taller and further away. */
@@ -210,11 +214,68 @@ export const MESA_BANDS: readonly MesaBand[] = [
   { z: -130, width: 300, maxHeight: 20, seed: 66 },
 ];
 
+/** How far back from its skyline each band's top runs, metres: seen only from above. */
+export const MESA_DEPTH = 34;
+
+/**
+ * The ranges that close the basin to the east and the west, two to a side, the outer taller.
+ * They run from behind the name's mesa to the rim, so no view sees where the land ends.
+ */
+export const MESA_SIDES: readonly MesaBand[] = [
+  { side: 'east', z: 128, along: -45, width: 260, maxHeight: 15, seed: 21 },
+  { side: 'east', z: 168, along: -45, width: 270, maxHeight: 27, seed: 88 },
+  { side: 'west', z: 128, along: -45, width: 260, maxHeight: 15, seed: 34 },
+  { side: 'west', z: 168, along: -45, width: 270, maxHeight: 27, seed: 55 },
+];
+
+/** Lone buttes on the basin floor: they frame the view from the rim. */
+export const BUTTES = [
+  { x: 50, z: -32, radius: 12, height: 31, seed: 3 },
+  { x: -96, z: -58, radius: 15, height: 25, seed: 5 },
+  { x: 98, z: 30, radius: 14, height: 22, seed: 9 },
+] as const;
+
+/**
+ * The river: it comes out of the eastern ranges, runs behind the town, turns round the old end
+ * of the street and leaves under the rim in the west. `[x, z]` points of its middle.
+ */
+export const RIVER = {
+  width: 5.5,
+  course: [
+    [150, -62],
+    [96, -50],
+    [48, -55],
+    [8, -43],
+    [-34, -45],
+    [-62, -36],
+    [-76, -14],
+    [-80, 12],
+    [-96, 36],
+    [-112, 62],
+    [-118, 92],
+  ],
+} as const satisfies { width: number; course: readonly (readonly [number, number])[] };
+
 /** The ground is one square plane this long on each side, centred on the fire. */
-export const GROUND_SIZE = 400;
+export const GROUND_SIZE = 1200;
 
 /** Distance haze: none nearer than `near`, complete from `far`, measured from the camera. */
 export const FOG = { near: 40, far: 200 } as const;
+
+/**
+ * From far outside the camp the haze stands further off, or the rim would look into a wall of
+ * it: between `from` and `to` metres from the fire, over the ground, it opens from `FOG` to
+ * this. Complete before the camera's far plane, so the land's edge is never seen.
+ */
+export const FOG_AFAR = { near: 95, far: 385, from: 50, to: 78 } as const;
+
+/** The haze for a camera `distance` metres from the fire, over the ground, written to `out`. */
+export function hazeAt(distance: number, out: { near: number; far: number }): void {
+  const t = clamp((distance - FOG_AFAR.from) / (FOG_AFAR.to - FOG_AFAR.from), 0, 1);
+  const ease = t * t * (3 - 2 * t);
+  out.near = FOG.near + (FOG_AFAR.near - FOG.near) * ease;
+  out.far = FOG.far + (FOG_AFAR.far - FOG.far) * ease;
+}
 
 /** Where the lights stand (the scene sets their colour and strength). */
 export const LIGHTS = {
@@ -287,8 +348,21 @@ export const NAME = {
   /** The share of the window's width one line, and the wider of two lines, may take. */
   fill: 0.6,
   stackedFill: 0.86,
-  /** The mesa under the letters: its length along X and how far it runs past the line's ends. */
-  mesaWidth: 330,
+  /**
+   * The mesa under the letters, as [x, z] corners: a long table whose front edge bows toward
+   * the camp. Its skirt is the same outline pushed `skirt` metres further forward, at
+   * `skirtHeight`.
+   */
+  mesa: [
+    [-170, -159],
+    [-84, -154],
+    [58, -153],
+    [164, -158],
+    [164, -205],
+    [-170, -205],
+  ],
+  skirt: 11,
+  skirtHeight: 9,
 } as const;
 
 export interface NameFit {

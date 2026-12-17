@@ -32,10 +32,9 @@ function rimGeometry() {
 }
 
 const RIM = rimGeometry();
-const ROCK = new MeshLambertMaterial({ color: PALETTE.mesaNear, side: DoubleSide });
+const ROCK = new MeshLambertMaterial({ color: PALETTE.rimRock, side: DoubleSide });
 const UNIT = new BoxGeometry(1, 1, 1);
 const SLAB = new MeshBasicMaterial({ color: PALETTE.mesaNear, fog: false });
-const MESA = new MeshBasicMaterial({ color: PALETTE.mesaNear });
 
 const WORDS = PROFILE.name.toUpperCase().split(/\s+/);
 
@@ -56,12 +55,6 @@ export function Overlook() {
         position={[rx, ry + 1.3, rz]}
         rotation={[0, OVERLOOK.riderFacing, 0]}
         scale={[0.8, 2.6, 2.4]}
-      />
-      <mesh
-        geometry={UNIT}
-        material={MESA}
-        position={[NAME.x, NAME.baseY / 2, NAME.z - 12]}
-        scale={[NAME.mesaWidth, NAME.baseY, 20]}
       />
       {slabs.map((s) => (
         <mesh

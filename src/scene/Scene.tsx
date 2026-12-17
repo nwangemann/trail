@@ -61,7 +61,7 @@ export default function Scene() {
         className="scene"
         dpr={[1, 2]}
         frameloop={pageHidden || contextLost ? 'never' : 'always'}
-        camera={{ fov: FOV_DEG, near: 0.1, far: 400 }}
+        camera={{ fov: FOV_DEG, near: 0.1, far: 1400 }}
         gl={RENDERER}
         onCreated={announceFirstFrames}
         role="img"

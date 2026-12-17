@@ -19,6 +19,12 @@ export const PALETTE = {
   sandLit: '#b8683f',
   mesaFar: '#6b3a55',
   mesaNear: '#3a2238',
+  /** The top of a mesa, seen from above: the last light lies along it. */
+  mesaTop: '#8c4a4e',
+  /** The rim rock under the overlook, the darkest thing in its view. */
+  rimRock: '#1f1524',
+  /** The river, holding the colour of the low sky. */
+  river: '#ffb877',
 
   /** Things: wood, canvas, plants, the figure. */
   wood: '#4a3028',
