@@ -29,10 +29,10 @@ export const PALETTE = {
   /** The rim rock under the overlook, the darkest thing in its view. */
   rimRock: '#1f1524',
   /**
-   * The name on the horizon: rock that holds the sunset, gold at a letter's foot and dusk at
-   * its head, its sides in the low light, and the light that spills round its edges.
+   * The name on the horizon: rock that holds the sunset, amber at a letter's foot, rose (`nameSide`,
+   * also its sides) above it and dusk at its head, and the light on and round its edges.
    */
-  nameFoot: '#ffc66e',
+  nameFoot: '#f5a04a',
   nameHead: '#a04f86',
   nameSide: '#ff7d68',
   nameRim: '#ffe3a3',

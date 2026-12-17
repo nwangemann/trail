@@ -24,6 +24,17 @@ const LETTER = {
   depth: 0.2,
   /** How far the light spills round a letter's edge. */
   rim: 0.085,
+  /** The lit edge: a bright line this wide round the face, set this far behind it. */
+  edge: 0.028,
+  edgeInset: 0.012,
+  /** Where up the face the gold has turned to rose. */
+  rose: 0.42,
+  /**
+   * The share of the land's haze the letters take: less from the rim, so their colour carries
+   * that far, and nearly all of it from the camp, where they are a landmark in the distance.
+   */
+  haze: 0.34,
+  hazeNear: 0.85,
 } as const;
 
 /** The shafts of light through the gaps between the letters. */
@@ -38,9 +49,12 @@ const SHAFTS = {
 const linear = (key: PaletteKey) => new Color(PALETTE[key]);
 
 interface Paint {
-  /** The face toward the camp, at a letter's foot and at its head. */
+  /** The face toward the camp: at a letter's foot, part-way up (`LETTER.rose`), at its head. */
   low: Color;
+  mid: Color;
   high: Color;
+  /** The lit edge round the face. */
+  edge: Color;
   /** The walls: those that face up, those that face down and the rest. */
   up: Color;
   down: Color;
@@ -49,7 +63,9 @@ interface Paint {
 
 const MONUMENT: Paint = {
   low: linear('nameFoot'),
+  mid: linear('nameSide'),
   high: linear('nameHead'),
+  edge: linear('nameRim'),
   up: linear('nameHead'),
   down: linear('nameRim'),
   side: linear('nameSide'),
@@ -90,7 +106,17 @@ function solidLetters(fit: NameFit, depth: number, paint: Paint): BufferGeometry
   const shade = new Color();
   for (const { letter, polygon, at } of pieces(nameLetters(fit), h)) {
     const points = polygon.map(at);
-    const tint = (y: number) => shade.lerpColors(paint.low, paint.high, (y - letter.y) / h);
+    const tint = (y: number) => {
+      const t = (y - letter.y) / h;
+      return t < LETTER.rose
+        ? shade.lerpColors(paint.low, paint.mid, t / LETTER.rose)
+        : shade.lerpColors(paint.mid, paint.high, (t - LETTER.rose) / (1 - LETTER.rose));
+    };
+    // The lit edge: the piece grown a little, just behind the face, so only its border shows.
+    const border = grow(polygon, LETTER.edge).map(at);
+    const zEdge = z - LETTER.edgeInset * h;
+    for (let i = 1; i + 1 < border.length; i++)
+      for (const j of [0, i, i + 1]) soup.corner(border[j]![0], border[j]![1], zEdge, paint.edge);
     for (let i = 1; i + 1 < points.length; i++) {
       for (const j of [0, i, i + 1])
         soup.corner(points[j]![0], points[j]![1], z, tint(points[j]![1]));
@@ -244,6 +270,16 @@ function lightMaterial() {
  * out.
  */
 const SLAB = new MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true });
+const HAZE = { value: LETTER.hazeNear as number };
+SLAB.onBeforeCompile = (shader) => {
+  shader.uniforms.uHaze = HAZE;
+  shader.fragmentShader = shader.fragmentShader
+    .replace('void main() {', 'uniform float uHaze;\nvoid main() {')
+    .replace(
+      '#include <fog_fragment>',
+      'gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, uHaze * smoothstep(fogNear, fogFar, vFogDepth));',
+    );
+};
 const RIM_LIGHT = lightMaterial();
 const BEAM = new ShaderMaterial({
   uniforms: {
@@ -286,6 +322,7 @@ function Monument({ fit }: { fit: NameFit }) {
   );
   useAfar((amount, dt) => {
     RIM_LIGHT.color.setScalar(amount);
+    HAZE.value = LETTER.hazeNear + (LETTER.haze - LETTER.hazeNear) * amount;
     BEAM.uniforms.uStrength!.value = SHAFTS.strength * amount;
     if (!prefersReducedMotion()) BEAM.uniforms.uTime!.value += dt;
     BEAM.visible = RIM_LIGHT.visible = amount > 0.003;
