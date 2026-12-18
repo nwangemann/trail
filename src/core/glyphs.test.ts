@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { PROFILE } from '../content/resume.ts';
-import { BLOCK, FACE, GLYPHS, KERNING, glyphFor, grow, lineWidth, setLine } from './glyphs.ts';
+import {
+  BLOCK,
+  FACE,
+  GLYPHS,
+  KERNING,
+  glyphFor,
+  grow,
+  linePath,
+  lineWidth,
+  setLine,
+} from './glyphs.ts';
 
 const cross = (a: readonly number[], b: readonly number[], c: readonly number[]) =>
   (b[0]! - a[0]!) * (c[1]! - a[1]!) - (b[1]! - a[1]!) * (c[0]! - a[0]!);
@@ -73,6 +83,33 @@ describe('setting a line', () => {
     expect(lineWidth('AN AN')).toBeCloseTo(2 * lineWidth('AN') + FACE.space);
     // No kerning across the space.
     expect(lineWidth('A T')).toBeCloseTo(lineWidth('A') + lineWidth('T') + FACE.space);
+  });
+});
+
+describe('a line as a flat path', () => {
+  it('closes one piece of path for every piece of every letter, heads up', () => {
+    const { d, width } = linePath('AT');
+    const pieces = GLYPHS.A!.polygons.length + GLYPHS.T!.polygons.length;
+    expect(d.match(/M/g)).toHaveLength(pieces);
+    expect(d.match(/Z/g)).toHaveLength(pieces);
+    expect(width).toBeCloseTo(lineWidth('AT'), 3);
+    // Every point is inside the line's box, and the baseline is at y = 1.
+    const points = [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1]!, +m[2]!]);
+    for (const [x, y] of points) {
+      expect(x).toBeGreaterThanOrEqual(-1e-9);
+      expect(x).toBeLessThanOrEqual(width + 1e-9);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y).toBeLessThanOrEqual(1);
+    }
+    expect(Math.max(...points.map((q) => q[1]!))).toBe(1);
+    expect(Math.min(...points.map((q) => q[1]!))).toBe(0);
+  });
+
+  it('draws both words of the name without a block', () => {
+    for (const word of PROFILE.name.split(' ')) {
+      expect(linePath(word).d.length).toBeGreaterThan(100);
+      expect(linePath(word).width).toBeCloseTo(lineWidth(word), 3);
+    }
   });
 });
 

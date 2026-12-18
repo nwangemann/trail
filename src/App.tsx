@@ -90,13 +90,25 @@ function usePrinting(): boolean {
 }
 
 /**
- * The page. Its first render is the plain resume and nothing else: that is what is built into
- * `index.html` (ADR 5), so the resume shows before any script runs and without scripts. Then
- * the scene loads over it, with a small mark at the foot of the window to say so (`Loader`),
- * and when the scene has drawn its first frame the resume and the mark fade out and leave the
- * page. It comes back whenever the scene cannot draw: no WebGL, a failed load,
- * or a lost graphics context, and while the page is being printed. With `?plain` the scene
- * never loads.
+ * While the scene loads, the script in `index.html` keeps the class `scene-loading` on the root
+ * element: the loading sky is shown and the resume is off the screen (`styles/page.css`). The
+ * class comes off when that is over, so the resume is in sight whenever it is on the page
+ * again: once the scene has faded in, and at once if the scene cannot draw.
+ */
+function useLoadingSkyEnds(over: boolean) {
+  useEffect(() => {
+    if (over) document.documentElement.classList.remove('scene-loading');
+  }, [over]);
+}
+
+/**
+ * The page. Its first render is the plain resume: that is what is built into `index.html`
+ * (ADR 5), so the resume is the page before any script runs and without scripts. Where the
+ * scene can load, what is shown meanwhile is a dusk sky with the name and a small mark at the
+ * foot of the window (`Loader`), and when the scene has drawn its first frame it fades in over
+ * them and they leave the page with the resume. The resume is shown whenever the scene cannot
+ * draw: no WebGL, a failed load, or a lost graphics context, and while the page is being
+ * printed. With `?plain` the scene never loads.
  */
 export function App() {
   const started = useStarted();
@@ -109,6 +121,7 @@ export function App() {
   const gone = useResumeGone(drawn);
   const printing = usePrinting();
   const stage = useLoadStage(drawn);
+  useLoadingSkyEnds(failed || gone || contextLost);
   const scene = started && !PLAIN && !failed;
   const resume = !scene || contextLost || !gone || printing;
   // Fading out under the scene: still drawn for a moment, but no longer there to focus or read.

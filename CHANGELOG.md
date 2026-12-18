@@ -14,6 +14,7 @@
 - The valley is the menu: from home the street, the camp and the telegraph office each open their section, with a name pinned beside each and a glow under the pointer (and when its item in the dock is pointed at). Scrolling down at home, or swiping up, opens Career at the current role. The first-visit hint says so.
 - Life seen from the rim: a flock of birds crosses the sky above the sun, dust lifts off the rim rock and drifts past the rider, and the camp's smoke stands as a tall column over the basin. All three are drawn only from outside the camp and hold still under reduced motion.
 - Measured again with the new home (`docs/performance.md`): a frame still costs under 4 ms, the busiest moment is the descent to the current role at 147 draw calls, and the opening's slowest frame is about 13 ms.
+- While the scene loads, the page shows a dusk sky with the name in the scene's letters, in place of the resume document, so the scene fades up out of a sky like its own. A "Plain resume" link is on it. Without JavaScript or WebGL, and at `?plain`, the resume is the page as before (ADR 5, amended).
 - The rider goes between the rim and the camp out of sight: he turns back from the edge and fades, and rides in on the last few metres from the south gap.
 
 ## 0.5.2 — 2026-12-01

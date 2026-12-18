@@ -313,3 +313,22 @@ export function grow(polygon: Polygon, by: number): Point[] {
     return [p[0] + nx * scale, p[1] + ny * scale] as const;
   });
 }
+
+/** To a thousandth of the letter height: far finer than a pixel at any size on a page. */
+const milli = (n: number) => Math.round(n * 1000) / 1000;
+
+/**
+ * `text` set on one line as an SVG path, for drawing the face flat on the page: every piece
+ * closed, the line's left edge on x = 0 and the letters' heads on y = 0 (SVG's y runs down).
+ * Pieces of a letter overlap, so the path is filled with the non-zero rule.
+ */
+export function linePath(text: string): { d: string; width: number } {
+  const d = setLine(text)
+    .flatMap(({ glyph, x }) =>
+      glyph.polygons.map(
+        (piece) => `M${piece.map(([px, py]) => `${milli(x + px)} ${milli(1 - py)}`).join('L')}Z`,
+      ),
+    )
+    .join('');
+  return { d, width: milli(lineWidth(text)) };
+}

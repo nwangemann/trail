@@ -15,6 +15,13 @@
   --fire-core: #fff1c2;
   --fire: #ff9a3c;
   --ember: #ff5a1f;
+  /* The sky from the top down (skyHigh, skyMid, skyLow, skyHorizon) and the lit edge of the
+     name's letters (nameRim), for the sky shown while the scene loads. */
+  --sky-high: #1c1f4a;
+  --sky-mid: #7d3f7a;
+  --sky-low: #f2674a;
+  --sky-horizon: #ffb25e;
+  --name-rim: #ffe3a3;
   /* SCRIM_ALPHA in palette.ts: the panel colour behind text laid straight over the scene. */
   --scrim: color-mix(in srgb, var(--panel) 80%, transparent);
   /* DOCK.clearPx in layout.ts: the strip at the foot of the window that belongs to the dock. */
@@ -182,6 +189,92 @@ a {
 }
 
 /*
+ * The first paint where the scene can load: a dusk sky with the name, in place of the resume.
+ * The script in index.html puts `scene-loading` on the root element before anything is painted,
+ * and only where the scene can load; the page takes it off when the scene has drawn or cannot.
+ * The gradient is the sky the scene opens on at home, which looks up from behind the rim.
+ */
+.first-sky {
+  display: none;
+}
+
+.scene-loading .first-sky {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  /* A little above the middle: the mark and the dock's strip take the foot of the window. */
+  padding: 0 0 12vh;
+  background: linear-gradient(
+    to bottom,
+    var(--sky-high) 0%,
+    var(--sky-mid) 46%,
+    var(--sky-low) 88%,
+    var(--sky-horizon) 100%
+  );
+}
+
+/* Off the screen, out of the tab order and unread, but still in the page. */
+.scene-loading .resume-layer {
+  display: none;
+}
+
+/* The name in the scene's slab face: on one line, each word as wide as its letters ask. */
+.first-name {
+  display: flex;
+  align-items: flex-start;
+  gap: 3%;
+  width: min(86vw, 68rem);
+  margin: 0;
+}
+
+.first-name svg {
+  flex: var(--wide) 1 0;
+  min-width: 0;
+  height: auto;
+  fill: var(--name-rim);
+}
+
+.first-title {
+  margin: 0;
+  font-size: clamp(0.9375rem, 0.8rem + 0.6vw, 1.25rem);
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.first-plain {
+  position: absolute;
+  top: calc(0.75rem + env(safe-area-inset-top));
+  right: calc(0.75rem + env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  background: var(--scrim);
+}
+
+/* An upright window: one word over the other, the wider one across the width. */
+@media (max-aspect-ratio: 1 / 1) {
+  .first-name {
+    flex-direction: column;
+    align-items: center;
+    gap: 3.5vw;
+  }
+
+  .first-name svg {
+    flex: none;
+    width: calc(100% * var(--wide) / var(--widest));
+  }
+}
+
+/*
  * The loading mark: an ember that breathes, at the foot of the window where the dock will be.
  * Hidden unless the script in index.html has found that the scene can load.
  */
@@ -281,11 +374,13 @@ a {
 
   .world,
   .loader,
+  .first-sky,
   .resume-nav {
     display: none !important;
   }
 
   .resume-layer {
+    display: block !important;
     opacity: 1 !important;
   }
 

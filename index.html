@@ -31,15 +31,34 @@
     <meta name="twitter:card" content="summary_large_image" />
     <!--person-ld-->
     <script>
-      // The scene's loading mark (src/ui/Loader.tsx) is shown only where the scene can load:
-      // a script is running, the address does not ask for the plain page, and WebGL 2 is
-      // there. Checked on the first frame, so it never holds up the first paint.
-      // On that same frame, where the address does not ask for the plain page, the scene's two
-      // scripts are asked for as well, so they download beside the first script and not
-      // after it has run. (After the first paint, so they never compete with the stylesheet.
-      // The list is filled in at build time.)
+      // Where the scene can load, the first paint is a dusk sky with the name and a loading
+      // mark (src/ui/Loader.tsx), not the resume: the class below shows the one and takes the
+      // other off the screen. "Can load" means a script is running, the address does not ask
+      // for the plain page, and WebGL 2 is there. It is settled here, before anything is
+      // painted, so the resume never flashes first; everywhere else the resume is the page.
+      // If one of the page's scripts then fails to arrive, the resume comes back.
+      // On the first frame the scene's two scripts are asked for as well, so they download
+      // beside the first script and not after it has run. (After the first paint, so they
+      // never compete with the stylesheet. The list is filled in at build time.)
       (function () {
         if (/[?&]plain(=|&|$)/.test(location.search)) return;
+        var root = document.documentElement;
+        try {
+          var gl = document.createElement('canvas').getContext('webgl2');
+          if (gl) {
+            var lose = gl.getExtension('WEBGL_lose_context');
+            if (lose) lose.loseContext();
+            root.classList.add('scene-loading');
+          }
+        } catch (e) {}
+        addEventListener(
+          'error',
+          function (event) {
+            if (event.target && event.target.tagName === 'SCRIPT')
+              root.classList.remove('scene-loading');
+          },
+          true,
+        );
         var early = /*scene-chunks*/ [];
         requestAnimationFrame(function () {
           for (var i = 0; i < early.length; i++) {
@@ -56,13 +75,6 @@
             link.href = early[i];
             document.head.appendChild(link);
           }
-          try {
-            var gl = document.createElement('canvas').getContext('webgl2');
-            if (!gl) return;
-            var lose = gl.getExtension('WEBGL_lose_context');
-            if (lose) lose.loseContext();
-            document.documentElement.classList.add('scene-loading');
-          } catch (e) {}
         });
       })();
     </script>
