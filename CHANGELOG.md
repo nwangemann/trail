@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The rider wears his neckerchief only on the rim, where he is seen from behind. Down in the basin and on the street, where he faces the visitor, it no longer covers his eyes.
+
 ## 0.6.0 — 2026-12-17
 
 - A new home: the overlook. The page opens on a rim of rock above the basin, where the rider sits his horse and looks out over the camp and the town to the name, which stands on the horizon in letters of rock against the setting sun (ADR 10). The letters are part of the land, so every other view has them in the distance.

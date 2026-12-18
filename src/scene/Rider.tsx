@@ -35,8 +35,11 @@ import { Horse, SEAT_HEIGHT, type HorseMotion } from './Horse.tsx';
 
 const MAX_DT = 0.1;
 const COUNT = CAREER.length;
-/** As he is today: the kit of the last stage. */
-const TODAY: FigureLook = { stage: 6 };
+/**
+ * As he is today: the kit of the last stage. The neckerchief is worn only on the rim leg, where
+ * the camera sees him from behind; elsewhere he faces the visitor and it would cover his eyes.
+ */
+const TODAY: FigureLook = { stage: 6, kerchief: true };
 /** Hands held out to the fire: how far the arms are raised, and a slow drift in it, radians. */
 const WARM = { raise: 1.05, drift: 0.07, period: 5.5 } as const;
 /** Where the lantern stands by the fire, on the ground beside him (figure units). */
@@ -156,6 +159,7 @@ export function Rider() {
     if (!m || !h) return;
     m.visible = !hidden;
     h.visible = !hidden && state.horseShown.value > 0.01;
+    TODAY.kerchief = onRimLeg(journey.at);
     sampleTrail(journey.at, point);
     // The camera travels with a ride it can see whole; to and from the rim it makes its own way.
     const apart = onRimLeg(journey.from) || onRimLeg(journey.to);
