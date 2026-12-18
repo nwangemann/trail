@@ -30,16 +30,18 @@ import { TRAVELLER, leaveStreet, reachStreet, setRide } from '../state/traveller
 import { BlobShadow } from './BlobShadow.tsx';
 import { FIGURE_FRAME_PRIORITY, Figure } from './Figure.tsx';
 import { BodyKit, Boot, Lantern, Neckerchief, type FigureLook } from './FigureKit.tsx';
-import { setOpacity, useFigureMaterials } from './figureMaterials.ts';
+import { setMaterialOpacity, setOpacity, useFigureMaterials } from './figureMaterials.ts';
 import { Horse, SEAT_HEIGHT, type HorseMotion } from './Horse.tsx';
 
 const MAX_DT = 0.1;
 const COUNT = CAREER.length;
 /**
- * As he is today: the kit of the last stage. The neckerchief is worn only on the rim leg, where
- * the camera sees him from behind; elsewhere he faces the visitor and it would cover his eyes.
+ * As he is today: the kit of the last stage. The neckerchief is worn only on the rim, where the
+ * camera sees him from behind; elsewhere he faces the visitor and it would cover his eyes.
  */
-const TODAY: FigureLook = { stage: 6, kerchief: true };
+const TODAY: FigureLook = { stage: 6, kerchief: 1 };
+/** How fast the neckerchief fades in or out, 1/s: about half a second either way. */
+const KERCHIEF_RATE = 6;
 /** Hands held out to the fire: how far the arms are raised, and a slow drift in it, radians. */
 const WARM = { raise: 1.05, drift: 0.07, period: 5.5 } as const;
 /** Where the lantern stands by the fire, on the ground beside him (figure units). */
@@ -58,6 +60,8 @@ interface RiderState {
   /** How much of him and of the horse is drawn, 0 to 1. */
   shown: { value: number };
   horseShown: { value: number };
+  /** How much of the neckerchief is shown, 0 to 1. */
+  kerchief: { value: number };
   point: TrailPoint;
 }
 
@@ -105,6 +109,7 @@ export function Rider() {
       horse: { time: 0, phase: 0, blend: 0, led: false },
       shown: { value: 1 },
       horseShown: { value: 1 },
+      kerchief: { value: 1 },
       point: { x: 0, y: 0, z: 0, heading: 0 },
     }),
     [],
@@ -152,6 +157,11 @@ export function Rider() {
     // and it is back, quickly, before he is in the saddle again.
     const withHorse = horseDrawn(journey, horseShown(route));
     dampValue(state.horseShown, withHorse ? 1 : 0, withHorse ? 14 : 7, dt, first || reduced);
+    // The neckerchief comes off as he sets off from the rim, seen from behind, and goes back on
+    // only once he is past the jump and arriving there: it never changes while he faces us.
+    const kerchiefOn = journey.mark === 'overlook' && (!isRiding(journey) || journey.jumped);
+    dampValue(state.kerchief, kerchiefOn ? 1 : 0, KERCHIEF_RATE, dt, first || reduced);
+    TODAY.kerchief = state.kerchief.value;
 
     const hidden = TRAVELLER.onStreet || shown.value * journey.fade < 0.01;
     const m = man.current;
@@ -159,7 +169,6 @@ export function Rider() {
     if (!m || !h) return;
     m.visible = !hidden;
     h.visible = !hidden && state.horseShown.value > 0.01;
-    TODAY.kerchief = onRimLeg(journey.at);
     sampleTrail(journey.at, point);
     // The camera travels with a ride it can see whole; to and from the rim it makes its own way.
     const apart = onRimLeg(journey.from) || onRimLeg(journey.to);
@@ -172,6 +181,7 @@ export function Rider() {
     );
     if (hidden) return;
     setOpacity(materials, shown.value * journey.fade);
+    setMaterialOpacity(materials.cloth, shown.value * journey.fade * state.kerchief.value);
     setOpacity(horseMaterials, shown.value * journey.fade * state.horseShown.value);
 
     // The horse is on the trail; he is in the saddle, on his feet at this mark's spot, or

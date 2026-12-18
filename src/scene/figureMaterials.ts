@@ -14,6 +14,11 @@ export interface FigureMaterials {
   kit: MeshLambertMaterial;
   /** Unlit, coloured per vertex: lantern glass. */
   glow: MeshBasicMaterial;
+  /**
+   * Lit, coloured per vertex, like `kit`, for what fades on its own (the neckerchief). Not in
+   * `all`: its owner sets it with `setMaterialOpacity`.
+   */
+  cloth: MeshLambertMaterial;
   all: readonly Material[];
 }
 
@@ -24,20 +29,27 @@ export function useFigureMaterials(): FigureMaterials {
     const ink = new MeshLambertMaterial({ color: f.ink.color });
     const kit = new MeshLambertMaterial({ vertexColors: true, flatShading: true });
     const glow = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
-    return { skin, ink, kit, glow, all: [skin, ink, kit, glow] };
+    const cloth = new MeshLambertMaterial({ vertexColors: true, flatShading: true });
+    return { skin, ink, kit, glow, cloth, all: [skin, ink, kit, glow] };
   }, []);
-  useEffect(() => () => materials.all.forEach((m) => m.dispose()), [materials]);
+  useEffect(
+    () => () => [...materials.all, materials.cloth].forEach((m) => m.dispose()),
+    [materials],
+  );
   return materials;
 }
 
 /** Shows the figure at `opacity` (0 to 1). Fully shown, its materials are plain opaque ones. */
 export function setOpacity(materials: FigureMaterials, opacity: number): void {
+  for (const m of materials.all) setMaterialOpacity(m, opacity);
+}
+
+/** Shows one material at `opacity` (0 to 1); fully shown, it is a plain opaque one. */
+export function setMaterialOpacity(m: Material, opacity: number): void {
   const solid = opacity > 0.995;
-  for (const m of materials.all) {
-    if (m.transparent === solid) {
-      m.transparent = !solid;
-      m.needsUpdate = true;
-    }
-    m.opacity = solid ? 1 : opacity;
+  if (m.transparent === solid) {
+    m.transparent = !solid;
+    m.needsUpdate = true;
   }
+  m.opacity = solid ? 1 : opacity;
 }

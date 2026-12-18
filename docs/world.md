@@ -253,7 +253,7 @@ There is one figure, and he goes where the visitor goes. Choosing a section send
 
 ### One figure, two parts of the world
 
-Off the street he is today's rider, in the full kit of the last stage. On the rim, where he is seen from behind, he also wears a neckerchief whose tail stirs; he takes it off once he rides down, so it never covers his eyes when he faces the visitor. On the street he is the figure of the stop being looked at: the same man, younger at each earlier stop, with less kit and, before the sixth stop, no horse. Only one of the two is ever drawn.
+Off the street he is today's rider, in the full kit of the last stage. On the rim, where he is seen from behind, he also wears a neckerchief whose tail stirs; it fades away as he sets off down and back on as he arrives, so it never covers his eyes when he faces the visitor. On the street he is the figure of the stop being looked at: the same man, younger at each earlier stop, with less kit and, before the sixth stop, no horse. Only one of the two is ever drawn.
 
 - **Arriving on the street:** the rider comes down the trail, turns onto the walk line and stops at the junction, in front of the current role. From that frame the street figure is drawn in his place, in the same saddle, and carries on along the street if an earlier stop was asked for.
 - **Leaving from the current role:** the rider is drawn in the street figure's place and rides away.

@@ -13,16 +13,16 @@ import { Halo } from './Halo.tsx';
 export interface FigureLook {
   stage: FigureStage;
   /**
-   * Whether he wears the neckerchief of the last stage. Only on the rim, where he is seen
-   * from behind: from the front its band sits across his eyes.
+   * How much of the neckerchief of the last stage is shown, 0 to 1 (`Neckerchief`). Worn only
+   * on the rim, where he is seen from behind: from the front its band sits across his eyes.
    */
-  kerchief?: boolean;
+  kerchief?: number;
 }
 
 // Sizes are in the figure's own units (0.7 from sole to crown, body radius 0.2), measured from
 // the middle of the body, the hand or the foot. The figure faces +Z; his left is +X.
 
-function bodyParts(stage: FigureStage, kerchief: boolean): Part[] {
+function bodyParts(stage: FigureStage): Part[] {
   const kit = kitFor(stage);
   const parts: Part[] = [];
   if (kit.book) parts.push(box([0.04, 0.17, 0.13], [0.235, -0.07, 0.03], 'canvas', [0, 0, -0.12]));
@@ -42,14 +42,11 @@ function bodyParts(stage: FigureStage, kerchief: boolean): Part[] {
     );
   }
   if (kit.vest) parts.push(shell(0.209, 0.25, 1.1, [0, -0.03, 0], 'mesaNear'));
-  // The neckerchief's band; its knot and tail hang behind and move (`Neckerchief`).
-  if (kit.lantern && kerchief) parts.push(ring(0.196, 0.022, [0, 0.135, 0], 'skyLow'));
   if (kit.rope) parts.push(ring(0.065, 0.016, [0.228, -0.17, 0.02], 'canvas', [0, 0, Math.PI / 2]));
   return parts;
 }
 
-const BODY_KIT = STAGES.map((stage) => merge(bodyParts(stage, false)));
-const BODY_KIT_KERCHIEF = STAGES.map((stage) => merge(bodyParts(stage, true)));
+const BODY_KIT = STAGES.map((stage) => merge(bodyParts(stage)));
 const BOOT = merge([
   cyl(0.07, 0.078, 0.1, [0, 0.03, -0.02], 'wood', undefined, 10),
   box([0.15, 0.03, 0.22], [0, -0.03, 0.005], 'wood'),
@@ -84,14 +81,10 @@ function StageMesh({
   return <mesh ref={mesh} material={material} visible={false} />;
 }
 
-const bodyKitFor = (look: FigureLook) =>
-  (look.kerchief ? BODY_KIT_KERCHIEF : BODY_KIT)[look.stage] ?? null;
+const bodyKitFor = (look: FigureLook) => BODY_KIT[look.stage] ?? null;
 const bootFor = (look: FigureLook) => BOOTS[look.stage] ?? null;
 
-/**
- * What he wears on his body at his stage: book, hat, satchel and strap, vest, rope, and the
- * neckerchief's band when `look.kerchief` is set.
- */
+/** What he wears on his body at his stage: book, hat, satchel and strap, vest, rope. */
 export function BodyKit({ look, materials }: { look: FigureLook; materials: FigureMaterials }) {
   return <StageMesh look={look} shapeFor={bodyKitFor} material={materials.kit} />;
 }
@@ -101,6 +94,8 @@ export function Boot({ look, materials }: { look: FigureLook; materials: FigureM
   return <StageMesh look={look} shapeFor={bootFor} material={materials.kit} />;
 }
 
+/** The neckerchief's band round the neck. */
+const BAND = merge([ring(0.196, 0.022, [0, 0.135, 0], 'skyLow')]);
 const KERCHIEF = merge([
   box([0.07, 0.05, 0.04], [0, -0.01, -0.01], 'skyLow'),
   // A point of cloth, its tip down.
@@ -112,21 +107,28 @@ const KNOT_AT = [0, 0.135, -0.205] as const;
 const FLUTTER = { rest: -0.35, sway: 0.22, period: 2.3 } as const;
 
 /**
- * The tail of the neckerchief of the last stage: a knot and a point of cloth at the back of
- * his neck, stirring in the air, drawn while `look.kerchief` is set. Still under reduced motion.
+ * The neckerchief of the last stage: a band round his neck, and a knot and a point of cloth at
+ * the back of it, stirring in the air. Drawn in its own material (`materials.cloth`), whose
+ * opacity the owner sets from `look.kerchief` so it fades in and out. Still under reduced motion.
  */
 export function Neckerchief({ look, materials }: { look: FigureLook; materials: FigureMaterials }) {
   const mesh = useRef<Mesh>(null);
+  const band = useRef<Mesh>(null);
   useFrame(({ clock }) => {
     const m = mesh.current;
-    if (!m) return;
-    m.visible = kitFor(look.stage).lantern && look.kerchief === true;
+    if (!m || !band.current) return;
+    m.visible = band.current.visible = kitFor(look.stage).lantern && (look.kerchief ?? 0) > 0.01;
     const t = prefersReducedMotion() ? 0 : clock.elapsedTime;
     const wave = Math.sin((2 * Math.PI * t) / FLUTTER.period);
     m.rotation.x = FLUTTER.rest + FLUTTER.sway * wave * Math.abs(wave);
     m.rotation.z = 0.12 * Math.sin((2 * Math.PI * t) / (FLUTTER.period * 1.7));
   }, FIGURE_FRAME_PRIORITY);
-  return <mesh ref={mesh} geometry={KERCHIEF} material={materials.kit} position={KNOT_AT} />;
+  return (
+    <>
+      <mesh ref={band} geometry={BAND} material={materials.cloth} />
+      <mesh ref={mesh} geometry={KERCHIEF} material={materials.cloth} position={KNOT_AT} />
+    </>
+  );
 }
 
 /** Where the lantern hangs from the shoulder: just below the hand (figure units). */
