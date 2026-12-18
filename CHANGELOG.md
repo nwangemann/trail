@@ -5,7 +5,7 @@
 - A new home: the overlook. The page opens on a rim of rock above the basin, where the rider sits his horse and looks out over the camp and the town to the name, which stands on the horizon in letters of rock against the setting sun (ADR 10). The letters are part of the land, so every other view has them in the distance.
 - The land has depth: mesas with tops, side ranges, lone buttes and a river, and haze that stands further off for a distant camera.
 - Out on the rim it is golden hour (a sun on the horizon, lit clouds); the sun goes down as the camera comes in to the camp.
-- Home's words are a lower third (title, place and the headline facts) in place of the title block; the name is in the scene and in the page's heading.
+- Home's words are a lower third (title, place and the headline facts) in place of the title block, small and without a box, at the foot of the window where the rim rock is dark; the name is in the scene and in the page's heading. The summary now opens the current role's panel.
 - Seen close on the rim: the horse has reins, a mane, taller ears and a fuller tail that sways; the rider wears a neckerchief whose tail stirs; the rim has a lit top, ledges down its flank and blocks of rock.
 - Choosing a section from home is a descent: the camera comes down off the rim and across the basin in about three seconds, the sun setting on the way, and goes back up the same way. A new choice part-way turns it.
 - Coming into Projects, the horse stays until the rider has got down by the fire; before, it vanished at once and left him riding on nothing.

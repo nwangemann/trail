@@ -213,9 +213,34 @@ test('text over the scene meets AA contrast in every kind of view', async ({ pag
     '/#/contact',
   ]) {
     await ready(page, path);
-    // Let the arrival and the cross-fade finish: a half-faded layer is not what is read.
-    await page.waitForTimeout(2500);
+    // Let the reveal and the cross-fade finish: a half-faded layer is not what is read.
+    await page.waitForTimeout(path === '/' ? 5000 : 2500);
     expect(await contrastFailures(page), path).toEqual([]);
+  }
+});
+
+test("home's words, which have no box, meet AA contrast over the overlook at three sizes", async ({
+  page,
+}) => {
+  for (const size of [
+    { width: 1280, height: 720 },
+    { width: 375, height: 812 },
+    { width: 812, height: 375 },
+  ]) {
+    await page.setViewportSize(size);
+    // Reduced motion: no reveal, and a scene that holds still while it is measured.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await ready(page, '/?quality=off');
+    const words = page.locator('.lower-third');
+    await expect(words).toBeVisible();
+    await expect(words.locator('.title')).toHaveCSS('opacity', '1');
+    // The cross-fade from the resume has finished: a half-faded layer is not what is read.
+    await expect(page.locator('.resume-layer')).toHaveCount(0);
+    expect(await contrastFailures(page), `${size.width} × ${size.height}`).toEqual([]);
+    // A window with room has no backdrop behind the words; only a short one keeps it.
+    const clear = 'rgba(0, 0, 0, 0)';
+    if (size.height < 480) await expect(words).not.toHaveCSS('background-color', clear);
+    else await expect(words).toHaveCSS('background-color', clear);
   }
 });
 

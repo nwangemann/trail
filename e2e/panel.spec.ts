@@ -53,6 +53,11 @@ test('Career in the dock opens the current role, and Close shows the whole stree
   const panel = page.getByRole('complementary', { name: 'Career stop' });
   await expect(panel.getByRole('heading', { level: 2 })).toContainText('Development Lead');
   await expect(dock.getByRole('link', { name: 'Career' })).toHaveAttribute('aria-current', 'page');
+  // The profile's summary introduces the current role's panel, and no other.
+  await expect(panel).toContainText(PROFILE.summary);
+  await panel.getByRole('link', { name: 'Previous' }).click();
+  await expect(panel).toContainText('Stop 6 of 7');
+  await expect(panel).not.toContainText(PROFILE.summary);
   await panel.getByRole('link', { name: 'Close' }).click();
   await expect(page).toHaveURL(/#\/career$/);
   await expect(page.getByRole('navigation', { name: 'Career stops' })).toBeVisible();

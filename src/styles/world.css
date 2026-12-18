@@ -304,20 +304,20 @@ kbd {
 }
 
 /*
- * Home's lower third: the title and the facts above the dock, over the dark rim rock where
- * there is room. Its backdrop is the scrim with a blurred edge, so it reads as a soft dark
- * patch, not a card, and the text keeps its contrast over anything in the scene.
+ * Home's lower third: the title and the facts, small, at the foot of the window on the left,
+ * where the dark rim rock lies under them. No box: a soft shadow lifts the letters, and the
+ * place keeps their contrast. They stand above the dock and its hint; a wide window has room
+ * for them beside the dock.
  */
 .lower-third {
   position: fixed;
   left: calc(1.5rem + env(safe-area-inset-left));
-  bottom: calc(var(--dock-clear) + 2.5rem);
-  max-width: calc(100% - 3rem);
-  padding: 0.4rem 0.6rem;
-  border-radius: 0.75rem;
-  background: var(--scrim);
-  box-shadow: 0 0 1rem 0.5rem var(--scrim);
+  bottom: calc(var(--dock-clear) + 2rem);
+  max-width: min(24rem, 100% - 3rem);
   pointer-events: none;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.9),
+    0 0 0.75rem rgb(0 0 0 / 0.7);
 }
 
 .lower-third .title {
@@ -329,8 +329,8 @@ kbd {
 
 .lower-third ul {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem 1.25rem;
+  flex-direction: column;
+  gap: 0.1rem;
   margin: 0.3rem 0 0;
   padding: 0;
   list-style: none;
@@ -342,11 +342,16 @@ kbd {
   color: var(--accent);
 }
 
+@media (min-width: 80rem) {
+  .lower-third {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}
+
 @media (max-width: 40rem), (max-height: 30rem) {
   .lower-third {
     left: calc(1rem + env(safe-area-inset-left));
     max-width: calc(100% - 2rem);
-    bottom: calc(var(--dock-clear) + 2rem);
   }
 
   .lower-third .title {
@@ -355,6 +360,23 @@ kbd {
 
   .lower-third ul {
     font-size: 0.75rem;
+  }
+}
+
+/*
+ * Short and wide (a phone on its side): the dock and its hint leave only a narrow column on
+ * the left, taller than the rock there, so the words keep a soft dark backdrop: the scrim with
+ * a blurred edge.
+ */
+@media (max-height: 30rem) {
+  .lower-third {
+    bottom: calc(var(--dock-clear) - 0.5rem);
+    max-width: min(12rem, 100% - 2rem);
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.75rem;
+    background: var(--scrim);
+    box-shadow: 0 0 0.75rem 0.4rem var(--scrim);
+    text-shadow: none;
   }
 }
 
@@ -465,6 +487,12 @@ kbd {
 
 .panel-meta {
   color: var(--text-muted);
+}
+
+/* The profile's summary, at the head of the current role's panel. */
+.panel-summary {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--panel-edge);
 }
 
 .panel-growth {

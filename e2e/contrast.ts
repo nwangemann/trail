@@ -17,7 +17,8 @@ export interface ContrastResult {
  * that sits over the 3D scene, which axe reports as "incomplete" because it cannot see behind a
  * canvas. It screenshots the scene with the interface hidden, then, for each element, composites
  * its own and its ancestors' background colours over the lightest and the darkest scene pixel
- * behind it and keeps the worse of the two ratios. Returns the elements below WCAG AA (4.5:1, or
+ * behind it and keeps the worse of the two ratios. While a modal dialog is open only its own
+ * text is measured. Returns the elements below WCAG AA (4.5:1, or
  * 3:1 for large text).
  */
 export async function contrastFailures(page: Page): Promise<ContrastResult[]> {
@@ -81,8 +82,12 @@ export async function contrastFailures(page: Page): Promise<ContrastResult[]> {
       (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
 
     const failures: ContrastResult[] = [];
+    // An open modal dialog is all there is to read: the page behind it is inert and under its
+    // backdrop, and the dialog itself is in the screenshot, over whatever lies behind.
+    const modal = document.querySelector('dialog:modal');
 
     for (const el of document.querySelectorAll<HTMLElement>('body *')) {
+      if (modal && !modal.contains(el)) continue;
       const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim());
       if (!own || el.closest('[inert], [aria-hidden="true"], .visually-hidden, canvas')) continue;
       const box = el.getBoundingClientRect();

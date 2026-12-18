@@ -139,7 +139,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `ProjectList.tsx`: the legend of the projects overview: one link per wagon.
 - `Timeline.tsx`: the legend of the career overview: the seven stops as links with their years, role and organisation, in a strip above the dock that scrolls sideways on a narrow window.
 - `useWindowSize.ts`: the window's size, kept current.
-- `TitleBlock.tsx`: the page's heading. At home it shows the name, title, summary and headline facts over the scene, clear of the campfire; elsewhere only the heading remains, for screen readers.
+- `TitleBlock.tsx`: the page's heading, for screen readers, since the scene shows the name. At home it also draws the lower third over the scene: the title, the place and the headline facts, without a box. The summary is in the current role's panel (`StopPanel.tsx`).
 
 ## Testing
 
