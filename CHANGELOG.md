@@ -11,6 +11,7 @@
 - Coming into Projects, the horse stays until the rider has got down by the fire; before, it vanished at once and left him riding on nothing.
 - An opening shot at home: the camera starts on the sky behind the rim and crests it, the name's letters light one after another, then the words come in and a glow passes over the street, the camp and the telegraph office. It plays once, any input ends it, and reduced motion skips it.
 - Small detail (names on boards, the models on the wagons, mileposts) is drawn only for a camera near it, so the view from the rim, which holds the whole world, draws about 85 things in place of about 130.
+- Measured again with the new home (`docs/performance.md`): a frame still costs under 4 ms, the busiest moment is the descent to the current role at 147 draw calls, and the opening's slowest frame is about 13 ms.
 - The rider goes between the rim and the camp out of sight: he turns back from the edge and fades, and rides in on the last few metres from the south gap.
 
 ## 0.5.2 — 2026-12-01
