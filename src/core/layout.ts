@@ -417,6 +417,16 @@ export const OVERLOOK = {
 };
 
 /**
+ * The windward corner of the box of dust blown off the rim (`RIM_DUST` in `core/ambient.ts`):
+ * on the rock left of the rider, so the dust crosses in front of him and out over the basin.
+ */
+export const RIM_DUST_FROM: Vec3 = [
+  OVERLOOK.rider[0] - 13,
+  OVERLOOK.height + 0.1,
+  OVERLOOK.rider[2] + 1,
+];
+
+/**
  * The name on the horizon: monument letters on a mesa far behind the town. `x` and `z` are the
  * middle of the line of letters and `baseY` the mesa's top, where they stand, about level
  * with the eye of a camera on the rim, so the letters rise into the sky.

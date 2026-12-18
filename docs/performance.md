@@ -27,7 +27,7 @@ The page asks for the scene's two chunks itself, one frame after the first paint
 
 | View                  | Frame work, 95th percentile | Draw calls |
 | --------------------- | --------------------------- | ---------- |
-| Home (the overlook)   | 3.1 to 3.6 ms               | 83         |
+| Home (the overlook)   | 3.1 to 3.6 ms               | 86         |
 | Career overview       | 2.5 to 3.4 ms               | 85         |
 | A career stop (seven) | 2.0 to 3.4 ms               | 37 to 57   |
 | Projects overview     | 3.2 to 3.5 ms               | 118        |
@@ -36,7 +36,7 @@ The page asks for the scene's two chunks itself, one frame after the first paint
 
 Budget: 8 ms at the 95th percentile and 150 draw calls, in any view. On this machine a view's frame work sits near 0.5 ms in some runs and near 3 ms in others, with little in between, which points at the browser's own scheduling and not the scene.
 
-Home is the widest view: the whole basin, the town and the name on the horizon. It stays at 83 draw calls because small detail (names on boards, the models on the wagons, mileposts) is drawn only for a camera within 70 m of it.
+Home is the widest view: the whole basin, the town and the name on the horizon. It stays at 86 draw calls because small detail (names on boards, the models on the wagons, mileposts) is drawn only for a camera within 70 m of it.
 
 ### Frames during a move
 
@@ -44,7 +44,7 @@ Each of these includes the rider's ride and the camera following him. The moves 
 
 | Move                                           | Frame work, 95th percentile | Slowest frame                  | Most draw calls |
 | ---------------------------------------------- | --------------------------- | ------------------------------ | --------------- |
-| The reveal at home (after the first 20 frames) | 3.1 to 3.7 ms               | 12 to 14 ms (the first frames) | 86              |
+| The reveal at home (after the first 20 frames) | 3.1 to 3.7 ms               | 12 to 14 ms (the first frames) | 89              |
 | Home down to the current role                  | 2.7 to 3.5 ms               | 11 to 16 ms                    | 147             |
 | Along the whole street                         | 1.9 to 3.2 ms               | 5.7 to 9.5 ms                  | 58              |
 | To the projects overview                       | 2.7 to 2.8 ms               | 4.1 to 5.0 ms                  | 113             |
