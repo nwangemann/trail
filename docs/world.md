@@ -262,7 +262,9 @@ Off the street he is today's rider, in the full kit of the last stage. On the st
 
 ## Known limits
 
-- On a short, wide window (a phone on its side) the home title and facts lie over the camp.
+- On a short, wide window (a phone on its side) the home title and facts stand in a narrow column over the rim, beside the rider, and the Projects name lies over the front wagons.
+- On an upright phone the telegraph office is outside the home view, so it has no name there and no place to press; Contact is in the dock.
+- While the scene loads, the name on the loading sky is not where the scene's name will stand: the scene's opening shot starts on empty sky and brings its own name up over the rim.
 - On a portrait phone with a stop's panel open, the three-storey building is shown up to its top windows; its cornice and flag are cut.
 - A ride cannot be held in view on a portrait phone for its whole length: the camera looks at him as he leaves and lets him go as it settles on the station.
 - Looking around is for a mouse; on a touch screen a drag is a swipe between items.

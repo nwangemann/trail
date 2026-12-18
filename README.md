@@ -1,6 +1,6 @@
 # trail
 
-An interactive 3D resume for the browser. A desert basin at sunset, seen first from a rim above it, with the name standing on the horizon; below is a camp round a fire: the career is a main street to walk, the six projects pinned on GitHub are wagons circled round the fire, and contact details are at the telegraph office. The resume (profile, career, skills and contact) is always there as a plain page, which is what loads first and what prints; the pinned projects are shown only in the scene.
+An interactive 3D resume for the browser. A desert basin at sunset, seen first from a rim above it, with the name standing on the horizon; below is a camp round a fire: the career is a main street to walk, the six projects pinned on GitHub are wagons circled round the fire, and contact details are at the telegraph office. The resume (profile, career, skills and contact) is always there as a plain page, which is what shows wherever the scene cannot and what prints; the pinned projects are shown only in the scene.
 
 **Live:** https://nwangemann.github.io/trail/
 
@@ -29,10 +29,10 @@ An interactive 3D resume for the browser. A desert basin at sunset, seen first f
 ## How it is made
 
 - **Everything in the scene is built in code** from boxes, cylinders and cones. No models, textures or fonts are downloaded, and the page makes no requests to anyone else. There are no trackers. The only files it asks for after loading are a project's own screenshots, when that project's panel is open.
-- **The resume is in the HTML.** It is rendered into the page at build time, so it shows before any script runs and the page is the whole resume with JavaScript off. The scene loads over it and they cross-fade.
+- **The resume is in the HTML.** It is rendered into the page at build time, so the page is the whole resume with JavaScript off or without WebGL. Where the scene can load, the first thing on screen is a dusk sky with the name, and the scene fades in over it.
 - **The address is the source of truth.** Controls change the route; the camera follows the route to a fixed station for each place, framed for any screen shape and kept clear of the panel and the dock.
 - **It degrades on purpose.** Without WebGL, or if the graphics context is lost, the plain resume stands in. With reduced motion the camera cuts and the scene holds still.
-- **It is measured.** On a recent laptop a frame costs under 4 ms and the busiest moment is 147 draw calls; the scene is on screen 0.4 s after a cold load on a fast connection; all the JavaScript is 300 kB gzipped. See [performance](docs/performance.md).
+- **It is measured.** On a recent laptop a frame costs about 4 ms or less and the busiest moment is 147 draw calls; the scene is on screen 0.4 s after a cold load on a fast connection; all the JavaScript is 303 kB gzipped. See [performance](docs/performance.md).
 
 ## Stack
 
@@ -45,7 +45,8 @@ An interactive 3D resume for the browser. A desert basin at sunset, seen first f
 
 - It has not yet been tried on a real phone, in Firefox or with a screen reader.
 - Looking around is for a mouse; on a touch screen a drag steps to the next item instead.
-- On a portrait phone some buildings are cut at the top, and the scenery ends at the sides when the view faces east or west.
+- On a portrait phone some buildings are cut at the top, and the telegraph office is outside the opening view, so Contact is reached from the dock there.
+- On a phone held on its side the opening view is crowded: the title and facts stand in a narrow column beside the rider.
 
 ## Run it
 

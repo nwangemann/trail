@@ -37,4 +37,4 @@ With the overlook as home (ADR 10), a page of text that showed for a few tenths 
 - The class comes off, and the resume is the page again, when the scene has faded in (the resume is then removed as before), when the scene fails or loses its graphics context, and when one of the page's scripts fails to arrive (the inline script listens for that). Print always shows the resume.
 - A reader on a slow connection sees the sky, the name and the mark for as long as the scene's code takes (about two seconds at 1.6 Mbps), not the resume. The "Plain resume" link on the sky is there for them; it is an ordinary link and works before any script has run.
 - Without JavaScript, without WebGL 2 and with `?plain`, nothing changed: the class is never set and the resume is the first paint. Tests hold each of those, and that the sky's heading is the only one while it shows.
-- The name's letters come into the entry chunk with this (about 1 kB gzipped); the size ceiling for it was already at 73 kB and holds.
+- The name's letters come into the entry chunk with this (about 1 kB gzipped), which is now 73 kB; its ceiling is 74 kB, under the budget of 80.
