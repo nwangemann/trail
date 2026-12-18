@@ -28,22 +28,24 @@ async function drawCalls(page: Page): Promise<number> {
 }
 
 /**
- * The draw calls once the view has come to rest: readings are taken until two in a row agree
+ * The draw calls once the view has come to rest: readings are taken until three in a row agree
  * to within one call. A ride and the camera's move are stepped by the frame, so on a machine
  * that draws a few frames a second (a test runner without a GPU) they take several times
  * longer than a fixed wait allows, and a count read part-way up to the rim still has the
  * camp's small detail in it.
  */
 async function drawCallsAtRest(page: Page): Promise<number> {
-  let before = await drawCalls(page);
-  for (let i = 0; i < 20; i++) {
+  let readings = [await drawCalls(page)];
+  for (let i = 0; i < 30 && readings.length < 3; i++) {
     await page.waitForTimeout(1000);
     const now = await drawCalls(page);
-    if (Math.abs(now - before) <= 1) return Math.min(now, before);
-    before = now;
+    readings = Math.abs(now - readings.at(-1)!) <= 1 ? [...readings, now] : [now];
   }
-  return before;
+  return Math.min(...readings);
 }
+
+/** How long a ride and the camera's move may take on a machine that draws a few frames a second. */
+const RIDE = { timeout: 90_000, intervals: [1000] };
 
 test('the address, the panel and the status change at once, before he arrives', async ({
   page,
@@ -96,18 +98,17 @@ test('only one figure is ever drawn: the rider gives way to the street figure an
   page,
 }) => {
   // Several rides, each given time to finish.
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   // Draw calls stand in for what is on screen: a second figure and horse would add about twenty.
   await ready(page, '/?perf&quality=off#/career/extra-space-lead');
   await page.waitForTimeout(3000);
   const onStreet = await drawCallsAtRest(page);
-  // He rides away to the fire and back to the street: the same count as before.
+  // He rides away to the rim and back to the street: the same count as before, once he is there.
   await page.keyboard.press('1');
   await page.waitForTimeout(5000);
   await drawCallsAtRest(page);
   await page.keyboard.press('2');
-  await page.waitForTimeout(6000);
-  expect(await drawCallsAtRest(page)).toBe(onStreet);
+  await expect.poll(() => drawCalls(page), RIDE).toBe(onStreet);
   // A link from outside to an early stop, and out again from it.
   await page.keyboard.press('1');
   await page.waitForTimeout(5000);
@@ -116,22 +117,24 @@ test('only one figure is ever drawn: the rider gives way to the street figure an
   await page.waitForTimeout(5000);
   await drawCallsAtRest(page);
   await page.keyboard.press('1');
-  await page.waitForTimeout(6000);
   // At home the flock of birds comes and goes, which is one draw call either way.
-  expect(Math.abs((await drawCallsAtRest(page)) - atHome)).toBeLessThanOrEqual(1);
+  await expect
+    .poll(async () => Math.abs((await drawCalls(page)) - atHome), RIDE)
+    .toBeLessThanOrEqual(1);
 });
 
 test('no horse is drawn in Projects', async ({ page }) => {
+  test.setTimeout(240_000);
+  // The view opened cold has no horse to fade.
+  await ready(page, '/?perf&quality=off#/projects/fore');
+  await page.waitForTimeout(4000);
+  const without = await drawCallsAtRest(page);
+  // From home he rides in from the rim and gets down before the horse goes: once that is over,
+  // the count is the cold one. A horse left standing would keep it above.
   await ready(page, '/?perf&quality=off#/');
   await page.waitForTimeout(4000);
   await page.evaluate("location.hash = '#/projects/fore'");
-  // He rides in from the rim and gets down before the horse goes: well under this long.
-  await page.waitForTimeout(7000);
-  const without = await drawCalls(page);
-  // The same view opened cold has no horse to fade: the two counts agree.
-  await ready(page, '/?perf&quality=off#/projects/fore');
-  await page.waitForTimeout(4000);
-  expect(await drawCalls(page)).toBe(without);
+  await expect.poll(() => drawCalls(page), RIDE).toBe(without);
 });
 
 test('under reduced motion there is no ride: the picture is still at once', async ({ page }) => {
