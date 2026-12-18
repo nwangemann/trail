@@ -1,15 +1,17 @@
 import { useSyncExternalStore } from 'react';
 import { PROFILE } from '../content/resume.ts';
+import { revealWords, subscribeReveal } from '../state/reveal.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 
 /**
  * The page's heading. At home the scene shows the name itself, on the horizon, so the heading
  * is for screen readers and what is drawn over the scene is a lower third: the title and place
- * on one line and the headline facts on the next, on a soft dark backdrop. Elsewhere only the
- * heading remains.
+ * on one line and the headline facts on the next, on a soft dark backdrop; on a first visit it
+ * fades in when the reveal reaches the words. Elsewhere only the heading remains.
  */
 export function TitleBlock() {
   const route = useSyncExternalStore(subscribeRoute, currentRoute);
+  const shown = useSyncExternalStore(subscribeReveal, revealWords);
   if (route.space !== 'home') {
     return (
       <h1 className="visually-hidden">
@@ -18,7 +20,7 @@ export function TitleBlock() {
     );
   }
   return (
-    <header className="lower-third">
+    <header className={shown ? 'lower-third' : 'lower-third before-reveal'}>
       <h1 className="visually-hidden">{PROFILE.name}</h1>
       <p className="title">
         {PROFILE.title} · {PROFILE.location}

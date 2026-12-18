@@ -13,8 +13,10 @@ import { PROFILE } from '../content/resume.ts';
 import { grow } from '../core/glyphs.ts';
 import { NAME, afar, nameFit, nameLetters, type NameFit, type NameLetter } from '../core/layout.ts';
 import { PALETTE, type PaletteKey } from '../core/palette.ts';
+import { REVEAL, lettersClock, shaftLight } from '../core/reveal.ts';
 import { GOLDEN, sunDirection } from '../core/sky.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { revealSeconds } from '../state/reveal.ts';
 
 const WORDS = PROFILE.name.toUpperCase().split(/\s+/);
 
@@ -75,23 +77,29 @@ const MONUMENT: Paint = {
 class Soup {
   readonly xyz: number[] = [];
   readonly rgb: number[] = [];
+  readonly order: number[] = [];
+  /** Which letter the corners that follow belong to, counted in reading order. */
+  letter = 0;
   corner(x: number, y: number, z: number, c: Color, gain = 1): void {
     this.xyz.push(x, y, z);
     this.rgb.push(c.r * gain, c.g * gain, c.b * gain);
+    this.order.push(this.letter);
   }
   geometry(): BufferGeometry {
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array(this.xyz), 3));
     g.setAttribute('color', new BufferAttribute(new Float32Array(this.rgb), 3));
+    g.setAttribute('aOrder', new BufferAttribute(new Float32Array(this.order), 1));
     return g;
   }
 }
 
 /** Every piece of every letter, in metres from the middle of the last line's foot. */
 function pieces(letters: readonly NameLetter[], h: number) {
-  return letters.flatMap((l) =>
+  return letters.flatMap((l, order) =>
     l.glyph.polygons.map((polygon) => ({
       letter: l,
+      order,
       polygon,
       at: (p: readonly [number, number]) => [l.x + p[0] * h, l.y + p[1] * h] as const,
     })),
@@ -104,7 +112,8 @@ function solidLetters(fit: NameFit, depth: number, paint: Paint): BufferGeometry
   const soup = new Soup();
   const z = (depth * h) / 2;
   const shade = new Color();
-  for (const { letter, polygon, at } of pieces(nameLetters(fit), h)) {
+  for (const { letter, order, polygon, at } of pieces(nameLetters(fit), h)) {
+    soup.letter = order;
     const points = polygon.map(at);
     const tint = (y: number) => {
       const t = (y - letter.y) / h;
@@ -147,7 +156,8 @@ function solidLetters(fit: NameFit, depth: number, paint: Paint): BufferGeometry
 function rimLight(fit: NameFit, colour: Color): BufferGeometry {
   const h = fit.height;
   const soup = new Soup();
-  for (const { polygon, at } of pieces(nameLetters(fit), h)) {
+  for (const { order, polygon, at } of pieces(nameLetters(fit), h)) {
+    soup.letter = order;
     const inner = polygon.map(at);
     const outer = grow(polygon, LETTER.rim).map(at);
     inner.forEach((a, i) => {
@@ -251,6 +261,25 @@ void main() {
 }
 `;
 
+/**
+ * The reveal (`core/reveal.ts`): seconds since the letters began to light. Each letter comes
+ * up from `unlit` of its colour in its turn (`aOrder`), in the vertex shader of both the slabs
+ * and the light round them; at any other time the number is large and every letter is lit.
+ */
+const LIT = { value: lettersClock(Infinity) };
+const lit =
+  (unlit: number) => (shader: { uniforms: Record<string, unknown>; vertexShader: string }) => {
+    shader.uniforms.uLit = LIT;
+    shader.vertexShader = shader.vertexShader
+      .replace('void main() {', 'uniform float uLit;\nattribute float aOrder;\nvoid main() {')
+      .replace(
+        '#include <color_vertex>',
+        `#include <color_vertex>
+      float lit = clamp((uLit - aOrder * ${REVEAL.letters.each.toFixed(3)}) / ${REVEAL.letters.rise.toFixed(3)}, 0.0, 1.0);
+      vColor.rgb *= mix(${unlit.toFixed(3)}, 1.0, lit * lit * (3.0 - 2.0 * lit));`,
+      );
+  };
+
 /** Light added to what is behind it; its `color` is its strength. */
 function lightMaterial() {
   return new MeshBasicMaterial({
@@ -272,6 +301,7 @@ function lightMaterial() {
 const SLAB = new MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true });
 const HAZE = { value: LETTER.hazeNear as number };
 SLAB.onBeforeCompile = (shader) => {
+  lit(REVEAL.unlit)(shader);
   shader.uniforms.uHaze = HAZE;
   shader.fragmentShader = shader.fragmentShader
     .replace('void main() {', 'uniform float uHaze;\nvoid main() {')
@@ -281,6 +311,7 @@ SLAB.onBeforeCompile = (shader) => {
     );
 };
 const RIM_LIGHT = lightMaterial();
+RIM_LIGHT.onBeforeCompile = lit(0);
 const BEAM = new ShaderMaterial({
   uniforms: {
     uColour: { value: linear('sun') },
@@ -320,10 +351,13 @@ function Monument({ fit }: { fit: NameFit }) {
     },
     [solid, rim, shafts],
   );
+  const count = useMemo(() => nameLetters(fit).length, [fit]);
   useAfar((amount, dt) => {
+    const seconds = revealSeconds();
+    LIT.value = lettersClock(seconds);
     RIM_LIGHT.color.setScalar(amount);
     HAZE.value = LETTER.hazeNear + (LETTER.haze - LETTER.hazeNear) * amount;
-    BEAM.uniforms.uStrength!.value = SHAFTS.strength * amount;
+    BEAM.uniforms.uStrength!.value = SHAFTS.strength * amount * shaftLight(seconds, count);
     if (!prefersReducedMotion()) BEAM.uniforms.uTime!.value += dt;
     BEAM.visible = RIM_LIGHT.visible = amount > 0.003;
   });

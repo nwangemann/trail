@@ -17,6 +17,7 @@ import { Lights } from './Lights.tsx';
 import { Overlook } from './Overlook.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
+import { RevealGlow } from './RevealGlow.tsx';
 import { Rider } from './Rider.tsx';
 import { Signpost } from './Signpost.tsx';
 import { Sky } from './Sky.tsx';
@@ -77,6 +78,7 @@ export default function Scene() {
         <Signpost />
         <Cactus />
         <Ambient />
+        <RevealGlow />
         <Walker />
         <Rider />
         <CameraRig />

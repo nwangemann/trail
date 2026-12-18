@@ -179,6 +179,37 @@ kbd {
   }
 }
 
+/*
+ * The reveal: on a first visit to home the words wait while the camera crests the rim, then
+ * fade in, and the dock rises into place. They are only clear, never hidden: a link can still
+ * be reached and pressed, and any key or press ends the wait at once.
+ */
+.dock,
+.lower-third,
+.corner-links {
+  transition:
+    opacity 0.7s ease-out,
+    translate 0.7s ease-out;
+}
+
+.dock.before-reveal,
+.lower-third.before-reveal,
+.corner-links.before-reveal {
+  opacity: 0;
+}
+
+.dock.before-reveal {
+  translate: 0 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock,
+  .lower-third,
+  .corner-links {
+    transition: none;
+  }
+}
+
 .about {
   width: min(34rem, 100% - 2rem);
   max-height: calc(100% - 2rem);

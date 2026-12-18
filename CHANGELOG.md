@@ -9,6 +9,7 @@
 - Seen close on the rim: the horse has reins, a mane, taller ears and a fuller tail that sways; the rider wears a neckerchief whose tail stirs; the rim has a lit top, ledges down its flank and blocks of rock.
 - Choosing a section from home is a descent: the camera comes down off the rim and across the basin in about three seconds, the sun setting on the way, and goes back up the same way. A new choice part-way turns it.
 - Coming into Projects, the horse stays until the rider has got down by the fire; before, it vanished at once and left him riding on nothing.
+- An opening shot at home: the camera starts on the sky behind the rim and crests it, the name's letters light one after another, then the words come in and a glow passes over the street, the camp and the telegraph office. It plays once, any input ends it, and reduced motion skips it.
 - The rider goes between the rim and the camp out of sight: he turns back from the edge and fades, and rides in on the last few metres from the south gap.
 
 ## 0.5.2 — 2026-12-01
