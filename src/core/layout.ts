@@ -287,6 +287,23 @@ export function hazeAt(distance: number, out: { near: number; far: number }): vo
   out.far = FOG.far + (FOG_AFAR.far - FOG.far) * t;
 }
 
+/**
+ * Small detail (lettering, the models on the wagons, the mileposts) is drawn only for a camera
+ * within this many metres of it, over the ground. Every section's camera stands nearer than
+ * that to what it shows (the career overview on a portrait phone is the furthest, 66 m from
+ * the street); from the rim, 75 m and more from the nearest wagon, where each would be a few
+ * pixels, none of it is drawn. The finest detail (the models on the wagons, the lettering and
+ * glow of the mileposts) is drawn only within `fine` metres: a stop's or a project's own
+ * camera, and the projects overview. So a camera crossing the basin never draws everything
+ * at once.
+ */
+export const DETAIL = { within: 70, fine: 55 } as const;
+
+/** Whether detail `distance` metres from the camera, over the ground, is drawn. */
+export function detailShown(distance: number, fine = false): boolean {
+  return distance < (fine ? DETAIL.fine : DETAIL.within);
+}
+
 /** Where the lights stand (the scene sets their colour and strength). */
 export const LIGHTS = {
   /** The fire's light is this high above `CAMP.fire`… */

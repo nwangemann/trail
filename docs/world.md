@@ -206,6 +206,7 @@ A small office with a porch, a signboard reading "Contact", three telegraph pole
 - Resolution adapts to frame rate (`core/quality.ts`, copied from solar): the device pixel ratio steps down when frames run slow and back up when there is room.
 - If WebGL cannot start, or the graphics context is lost and does not come back, the plain resume is shown instead and nothing else breaks.
 - The frame loop stops while the tab is hidden, so a background tab uses no GPU.
+- Small detail is drawn only for a camera near it (`DETAIL` in `layout.ts`): names on boards and mileposts within 70 m, the models on the wagons and the mileposts' lettering within 55 m. Every section's camera stands inside those distances from what it shows, and the rim stands outside them, so the view of the whole world is also one of the cheapest.
 
 ## The rider's path
 

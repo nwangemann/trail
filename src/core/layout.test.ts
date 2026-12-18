@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   BUTTES,
+  DETAIL,
+  detailShown,
   FOG_AFAR,
   MESA_DEPTH,
   MESA_SIDES,
@@ -314,6 +316,10 @@ describe('camera stations', () => {
  * sizes, phone to ultrawide, each with the panel inset that size gets, because a panel shifts
  * the camera sideways off the line from the fire to the wagon.
  */
+/** Distance over the ground from a station's camera to a place. */
+const away = (station: { position: readonly number[] }, at: readonly number[]) =>
+  Math.hypot(station.position[0]! - at[0]!, station.position[2]! - at[2]!);
+
 describe('camp props and the cameras', () => {
   const SIZES = [
     [360, 640],
@@ -371,9 +377,36 @@ describe('camp props and the cameras', () => {
         label: `${route.space} ${stopIndex}/${projectIndex} at ${w}×${h}`,
         station,
         projectIndex,
+        stopIndex,
+        space: route.space,
       };
     }),
   );
+
+  it('draws small detail for every camera that shows it, and none of it from the rim', () => {
+    const office = TELEGRAPH.position;
+    const town = Array.from({ length: 7 }, (_, i) => stopPlacement(i, 7).position);
+    const camp = wagons.map((i) => wagonPlacement(i).position);
+    for (const { label, station, space, stopIndex, projectIndex } of stations) {
+      if (space === 'home') {
+        // Out on the rim nothing small is drawn, with room to spare.
+        for (const at of [...town, ...camp, office, CAMP.signpost])
+          expect(away(station, at), label).toBeGreaterThan(DETAIL.within + 4);
+      } else if (stopIndex >= 0) {
+        expect(detailShown(away(station, town[stopIndex]!), true), label).toBe(true);
+      } else if (projectIndex >= 0) {
+        expect(detailShown(away(station, camp[projectIndex]!), true), label).toBe(true);
+      } else if (space === 'contact') {
+        expect(detailShown(away(station, office)), label).toBe(true);
+      } else if (space === 'projects') {
+        // The overview shows every wagon's model and name.
+        for (const at of camp) expect(detailShown(away(station, at), true), label).toBe(true);
+      } else {
+        // The career overview shows every building's name and posts.
+        for (const at of town) expect(detailShown(away(station, at)), label).toBe(true);
+      }
+    }
+  });
 
   it('never stands a camera inside or against a prop', () => {
     for (const { label, station } of stations) {

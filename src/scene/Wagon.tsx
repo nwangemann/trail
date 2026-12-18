@@ -3,6 +3,7 @@ import type { Route } from '../core/route.ts';
 import { DARK, GLOW, HIT_BOX, LIT } from './build.ts';
 import { opens } from './clickable.ts';
 import { Halo } from './Halo.tsx';
+import { Near } from './Near.tsx';
 import { SignText } from './SignText.tsx';
 import {
   BED_TOP,
@@ -34,12 +35,14 @@ export function Wagon({
       <mesh geometry={WAGON_GLASS} material={lit ? GLOW : DARK} />
       {lit && <Halo size={0.6} opacity={0.5} position={LANTERN_AT} />}
       {lit && (
-        <SignText
-          text={title}
-          width={NAME_BOARD.width}
-          height={NAME_BOARD.height}
-          position={[NAME_BOARD.at[0], NAME_BOARD.at[1], NAME_BOARD.at[2] + 0.01]}
-        />
+        <Near>
+          <SignText
+            text={title}
+            width={NAME_BOARD.width}
+            height={NAME_BOARD.height}
+            position={[NAME_BOARD.at[0], NAME_BOARD.at[1], NAME_BOARD.at[2] + 0.01]}
+          />
+        </Near>
       )}
       <group position={[0, BED_TOP, 0]}>{children}</group>
       <mesh
