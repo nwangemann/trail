@@ -40,6 +40,7 @@ import {
   streetCentreX,
   wagonBearing,
   wagonPlacement,
+  waypoints,
   type StationContext,
   type Vec3,
 } from './layout.ts';
@@ -791,3 +792,66 @@ function overRock(x: number, z: number) {
   }
   return inside;
 }
+
+describe('the valley as the menu', () => {
+  const places = waypoints(7);
+
+  it("has the three sections in the dock's order", () => {
+    expect(places.map((p) => p.space)).toEqual(['career', 'projects', 'contact']);
+  });
+
+  it('gives each place a target that holds it and stands on the ground', () => {
+    const [street, camp, office] = places;
+    for (const p of places) expect(p.centre[1] - p.size[1] / 2).toBeCloseTo(0, 10);
+    // Every stop on the street, every wagon, and the office.
+    for (let i = 0; i < 7; i++) {
+      expect(Math.abs(stopX(i, 7) - street!.centre[0])).toBeLessThan(street!.size[0] / 2);
+    }
+    expect(WAGON_RING_RADIUS).toBeLessThan(camp!.size[0] / 2);
+    expect(office!.centre[0]).toBe(TELEGRAPH.position[0]);
+    expect(office!.centre[2]).toBe(TELEGRAPH.position[2]);
+  });
+
+  it('keeps the targets apart on the ground', () => {
+    const apart = (a: (typeof places)[number], b: (typeof places)[number]) =>
+      Math.abs(a.centre[0] - b.centre[0]) >= (a.size[0] + b.size[0]) / 2 ||
+      Math.abs(a.centre[2] - b.centre[2]) >= (a.size[2] + b.size[2]) / 2;
+    expect(apart(places[0]!, places[1]!)).toBe(true);
+    expect(apart(places[1]!, places[2]!)).toBe(true);
+    expect(apart(places[0]!, places[2]!)).toBe(true);
+  });
+
+  it('pins each label where the home camera sees it, clear of the dock', () => {
+    const half = Math.tan((FOV_DEG * Math.PI) / 360);
+    const sizes = [
+      [360, 640],
+      [375, 812],
+      [768, 1024],
+      [1024, 768],
+      [1280, 720],
+      [1920, 1080],
+      [2560, 1080],
+      [812, 375],
+      [667, 375],
+    ] as const;
+    for (const [width, height] of sizes) {
+      const aspect = width / height;
+      const dock = dockInset(height);
+      const home = stationFor({ space: 'home' }, ctx({ aspect, dock }));
+      for (const p of places) {
+        const [sx, sy] = onScreen(home.position, home.target, p.label);
+        const across = (sx / (half * aspect) + 1) / 2;
+        const down = (1 - sy / half) / 2;
+        const where = `${p.space} at ${width}x${height}`;
+        // On an upright phone the office stands past the window's right edge, and its label is
+        // not shown; the dock still leads there.
+        if (p.space !== 'contact' || aspect > 1) {
+          expect(across, where).toBeGreaterThan(0.05);
+          expect(across, where).toBeLessThan(0.95);
+        }
+        expect(down, where).toBeGreaterThan(0.1);
+        expect(down, where).toBeLessThan(1 - dock);
+      }
+    }
+  });
+});

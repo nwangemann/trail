@@ -304,6 +304,70 @@ export function detailShown(distance: number, fine = false): boolean {
   return distance < (fine ? DETAIL.fine : DETAIL.within);
 }
 
+// ── The valley as the menu ──────────────────────────────────────────────────
+
+/**
+ * A place seen from the rim that opens a section: from home, the street, the camp and the
+ * telegraph office are each one large click target with a label pinned beside it.
+ */
+export interface Waypoint {
+  space: 'career' | 'projects' | 'contact';
+  /** The click target: a box round the whole place, by its centre and its size. */
+  centre: Vec3;
+  size: Vec3;
+  /** Where the glow that answers the pointer hangs. */
+  glow: Vec3;
+  /** The point the label is pinned to, and whether the label hangs below it or sits above. */
+  label: Vec3;
+  below: boolean;
+}
+
+/** How far the street's target reaches past its end buildings, its height and its depth, metres. */
+const STREET_TARGET = { past: 4, height: 9, depth: 8 } as const;
+/** The camp's target stands this far outside the wagon ring; the office's is this wide and tall. */
+const CAMP_TARGET = { outside: 2, height: 5 } as const;
+const OFFICE_TARGET = { width: 7, height: 6 } as const;
+
+/**
+ * The three places in the dock's order, for a street of `stops` buildings. The targets do not
+ * overlap on the ground, and each label is pinned clear of the other two places: the street's
+ * above its current role, the camp's in front of the wagons, the office's above its roof.
+ */
+export function waypoints(stops: number): readonly Waypoint[] {
+  const camp = (WAGON_RING_RADIUS + CAMP_TARGET.outside) * 2;
+  const [ox, , oz] = TELEGRAPH.position;
+  return [
+    {
+      space: 'career',
+      centre: [streetCentreX(stops), STREET_TARGET.height / 2, STREET.z],
+      size: [
+        Math.max(stops - 1, 0) * STREET.spacing + STREET_TARGET.past * 2,
+        STREET_TARGET.height,
+        STREET_TARGET.depth,
+      ],
+      glow: [STREET.lastX, 2, STREET.z],
+      label: [STREET.lastX, STREET_TARGET.height, STREET.z],
+      below: false,
+    },
+    {
+      space: 'projects',
+      centre: [CAMP.fire[0], CAMP_TARGET.height / 2, CAMP.fire[2]],
+      size: [camp, CAMP_TARGET.height, camp],
+      glow: [CAMP.fire[0], 2, CAMP.fire[2]],
+      label: [CAMP.fire[0], 0, CAMP.fire[2] + camp / 2 + 1],
+      below: true,
+    },
+    {
+      space: 'contact',
+      centre: [ox, OFFICE_TARGET.height / 2, oz],
+      size: [OFFICE_TARGET.width, OFFICE_TARGET.height, OFFICE_TARGET.width],
+      glow: [ox, 2, oz],
+      label: [ox, OFFICE_TARGET.height - 1, oz],
+      below: false,
+    },
+  ];
+}
+
 /** Where the lights stand (the scene sets their colour and strength). */
 export const LIGHTS = {
   /** The fire's light is this high above `CAMP.fire`… */

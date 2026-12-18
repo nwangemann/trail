@@ -233,7 +233,9 @@ test('the first-visit hint shows at home and goes at the first move', async ({
   await page.goto('/');
   // A touch screen gets the touch wording, and moves with the dock.
   const hint = page.getByText(
-    isMobile ? 'Use the dock, or swipe' : 'Press 1 to 4 for a section, and ← → to step through it',
+    isMobile
+      ? 'Tap a place in the valley, or swipe up to begin'
+      : 'Click a place in the valley, or scroll down to begin',
   );
   await expect(hint).toBeVisible();
   const dock = page.getByRole('navigation', { name: 'Sections' });

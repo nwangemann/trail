@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { createGesture, swipeStep, wheelPixels, wheelStep, type Step } from '../core/gesture.ts';
 import { stepRoute } from '../core/route.ts';
-import { KNOWN } from '../state/known.ts';
+import { KNOWN, entryRoute } from '../state/known.ts';
 import { currentRoute, go } from '../state/route.ts';
 
 const gesture = createGesture();
@@ -10,10 +10,17 @@ const gesture = createGesture();
 const onScene = (target: EventTarget | null) =>
   target instanceof Element && target.closest('.scene') !== null;
 
-/** Steps the route, only in the spaces that have items to step through. */
+/**
+ * Steps the route in the spaces that have items to step through. At home a step forward
+ * (scrolling down, swiping up) rides down into the career at the current role.
+ */
 function step(dir: Step) {
   if (dir === 0) return;
   const route = currentRoute();
+  if (route.space === 'home') {
+    if (dir === 1) go(entryRoute('career'));
+    return;
+  }
   if (route.space !== 'career' && route.space !== 'projects') return;
   go(stepRoute(route, dir, KNOWN));
 }
@@ -45,7 +52,7 @@ function onPointerCancel() {
 
 /**
  * Scroll wheel, trackpad and swipe step through career stops and projects, one step per
- * gesture (`core/gesture.ts`). Only input that lands on the 3D view counts, so scrolling a
+ * gesture (`core/gesture.ts`), and from home a step forward opens the career. Only input that lands on the 3D view counts, so scrolling a
  * panel or the dock never changes the route.
  */
 export function useGestures(): void {

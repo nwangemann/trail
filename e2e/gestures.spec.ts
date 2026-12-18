@@ -38,22 +38,30 @@ test(
   },
 );
 
-test('the wheel does nothing over the dock, or at home', { tag: '@desktop' }, async ({ page }) => {
-  await page.goto('/#/career/origins');
-  const dock = page.getByRole('navigation', { name: 'Sections' });
-  await dock.hover();
-  await page.mouse.wheel(0, 200);
-  await page.waitForTimeout(400);
-  await expect(page).toHaveURL(/#\/career\/origins$/);
+test(
+  'the wheel does nothing over the dock; at home, down opens the current role',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.goto('/#/career/origins');
+    const dock = page.getByRole('navigation', { name: 'Sections' });
+    await dock.hover();
+    await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(400);
+    await expect(page).toHaveURL(/#\/career\/origins$/);
 
-  await page.goto('/#/');
-  await expect(page.locator('canvas')).toBeVisible();
-  const box = (await page.locator('canvas').boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
-  await page.mouse.wheel(0, 200);
-  await page.waitForTimeout(400);
-  await expect(page).toHaveURL(/#\/$/);
-});
+    await page.goto('/#/');
+    await expect(page.locator('canvas')).toBeVisible();
+    const box = (await page.locator('canvas').boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
+    // Up is not a way in.
+    await page.mouse.wheel(0, -200);
+    await page.waitForTimeout(600);
+    await expect(page).toHaveURL(/#\/$/);
+    // Down rides down into the career, at the current role.
+    await page.mouse.wheel(0, 200);
+    await expect(page).toHaveURL(/#\/career\/extra-space-lead$/);
+  },
+);
 
 test(
   'a drag turns the view without opening what it started on; a click opens it',

@@ -82,6 +82,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `motion.ts`: the reduced-motion setting.
 - `traveller.ts`: what the rider and the street figure tell each other (who is on show, and how the street was reached), and the ride in progress for the camera to follow.
 - `hover.ts`: which dock item the pointer or keyboard focus is on, read by the cactus each frame.
+- `waypoints.ts`: which place in the valley the pointer is on, and the elements of the three names, which the scene moves each frame.
 - `input.ts`: whether the last input was the keyboard, so a panel opened from it takes focus.
 - `visibility.ts`: whether the page is hidden, whether the WebGL context is lost, and whether the scene has drawn yet.
 - `reveal.ts`: the reveal's clock: it starts when the scene has drawn on a first visit to home, and is ended by any input, by leaving home, or by its own length. The scene reads its seconds each frame; the dock, the lower third, the corner links and the hint subscribe to the one moment the words come in.
@@ -108,6 +109,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `Signpost.tsx`: the signpost by the fire (`signpostModel.ts`): three arms that point at main street, the wagon circle and the telegraph office (`signpostYaw` in `core/layout.ts`), each opening its space when clicked.
 - `Ambient.tsx`: ambient life in three draw calls: dust motes in the firelight and a wisp of smoke over the fire (both moved on the GPU from the time), and a rare shooting star over the town (`core/ambient.ts`).
 - `RevealGlow.tsx`: the reveal's last beat: a glow that swells once over the street, the camp and the telegraph office (`core/reveal.ts`). Nothing is drawn before or after. The letters' lighting is in `NameMonument.tsx`: each letter's corners carry its place in reading order, and one number from the reveal's clock lights them in turn in the vertex shader.
+- `Waypoints.tsx`: the valley as the menu, mounted only at home: three unseen boxes (`waypoints` in `core/layout.ts`) that open Career, Projects and Contact, a glow over the place under the pointer or under its dock item, and each frame the place on screen of each name, written to `state/waypoints.ts`. `clickable.ts` (`opens`) tells it when the pointer comes and goes.
 - `Cactus.tsx`: the cactus guide (`cactusModel.ts`): it sways, waves when the visitor arrives home, and turns toward the place whose dock item is hovered or focused (`core/guide.ts`, `state/hover.ts`).
 - `Near.tsx`: a group drawn only while the camera is near it (`DETAIL` and `detailShown` in `core/layout.ts`): names on boards, the signpost's lettering and each stop's mileposts within 70 m, the models on the wagons and the mileposts' lettering within 55 m. From the rim none of it is drawn, which keeps the widest view to about 85 draw calls, and a camera crossing the basin never draws everything at once.
 - `clickable.ts`: `opens(route)`, the props that make an object open a place: the click (unless the press moved more than 6 px) and the pointer cursor.
@@ -128,7 +130,8 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `Dock.tsx`: four links to the spaces, always on screen, each showing its number key; the current one is marked.
 - `KeyCap.tsx`: the small key shown beside a control's label (`1`, `←`, `Esc`), hidden from assistive technology (the control names its key with `aria-keyshortcuts`) and on touch-only screens.
 - `useKeys.ts`: the keyboard controls: `1`–`4`, the arrows or `A` / `D`, `Esc` and `H`.
-- `useGestures.ts`: wheel, trackpad and swipe stepping. It counts only input that lands on the 3D view.
+- `useGestures.ts`: wheel, trackpad and swipe stepping. It counts only input that lands on the 3D view. At home a step forward opens Career at the current role.
+- `WaypointLabels.tsx`: the three names pinned to the places in the valley at home. The scene moves the elements directly through `state/waypoints.ts`; nothing re-renders. Hidden from assistive technology: the dock has the links.
 - `StatusLine.tsx`: a visually hidden line that announces each move to a screen reader.
 - `Panel.tsx`: the shell of a panel: a side panel on a wide window, a sheet above the dock on a narrow one, sized from `panelInset` in `core/layout.ts` so it covers what the camera left free. Previous, Next and Close are links to routes, each showing its key (`←`, `→`, `Esc`). Opened from the keyboard it takes focus on its heading (`state/input.ts` knows the last kind of input); closing hands focus to the dock. Only its body scrolls, so the arrow keys keep stepping.
 - `StopPanel.tsx`: the panel's content for a career stop.
@@ -167,4 +170,5 @@ Every object is built in code from simple shapes; nothing is downloaded.
   - `e2e/loading.spec.ts`: the loading mark shows while the scene loads (with the scene's chunk held back), its line fills by real steps, and it is gone once the scene has drawn; it never shows without JavaScript, without WebGL or on the plain page; it holds still under reduced motion; the page does not shift because of it.
   - `e2e/journey.spec.ts`: the rider's path: the address, panel and status change at once, before he arrives; quick choices one after another end at the last; only one figure is ever drawn (by draw calls); no horse in Projects; no ride under reduced motion.
   - `e2e/reveal.spec.ts`: the reveal: at home the words wait and then come in; a key or a press ends it at once, and a section chosen during it opens; no reveal on a link to another place, on coming back home, or under reduced motion (the picture holds still from the first frame).
+  - `e2e/waypoints.spec.ts`: the valley as the menu: the names at home and none elsewhere, a press on the street and on the camp, the name lit by the pointer and by the dock, and no pointer hand left behind.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.

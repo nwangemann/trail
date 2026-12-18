@@ -90,20 +90,28 @@ Every control changes the route; the camera and the panels follow the route.
 
 Every on-screen control that has a key shows it in a small key cap beside its label: `1` to `4` on the dock, `←` `→` on Previous and Next, `Esc` on Close and `?` on Keys. So the keys are learned by looking, with no separate list needed. Each control also names its key with `aria-keyshortcuts`, and the caps are hidden from assistive technology, on a touch-only screen, and on the dock below 480 px wide, where the labels need the room.
 
-| Input                                 | Effect                                                                                                             |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Dock: Home, Career, Projects, Contact | Opens that space; Career opens at the current role. Always on screen; real links, so they work without the scene   |
-| `1` `2` `3` `4`                       | Home, Career (the current role), Projects, Contact                                                                 |
-| `→` / `←` (also `D` / `A`)            | Next / previous stop or project (`stepRoute`). In career, previous is back in time, to the role before this one    |
-| Scroll wheel, trackpad, swipe         | The same as the arrows, one step per gesture; swipe left or up for the next                                        |
-| `Esc`                                 | Up one level: item → its space → home (`parentRoute`)                                                              |
-| `H`                                   | Home                                                                                                               |
-| `?`                                   | Shows the key list                                                                                                 |
-| Click or tap in the scene             | Signpost arm → that space. Wagon → that project. Building → that stop. Telegraph office → contact. Campfire → home |
-| Drag                                  | Look around a little                                                                                               |
-| Browser Back                          | The previous place                                                                                                 |
+| Input                                 | Effect                                                                                                                                                                                      |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dock: Home, Career, Projects, Contact | Opens that space; Career opens at the current role. Always on screen; real links, so they work without the scene                                                                            |
+| `1` `2` `3` `4`                       | Home, Career (the current role), Projects, Contact                                                                                                                                          |
+| `→` / `←` (also `D` / `A`)            | Next / previous stop or project (`stepRoute`). In career, previous is back in time, to the role before this one                                                                             |
+| Scroll wheel, trackpad, swipe         | The same as the arrows, one step per gesture; swipe left or up for the next. At home, scrolling down (or swiping up) opens Career at the current role                                       |
+| `Esc`                                 | Up one level: item → its space → home (`parentRoute`)                                                                                                                                       |
+| `H`                                   | Home                                                                                                                                                                                        |
+| `?`                                   | Shows the key list                                                                                                                                                                          |
+| Click or tap in the scene             | Signpost arm → that space. Wagon → that project. Building → that stop. Telegraph office → contact. Campfire → home. At home: the street → Career, the camp → Projects, the office → Contact |
+| Drag                                  | Look around a little                                                                                                                                                                        |
+| Browser Back                          | The previous place                                                                                                                                                                          |
 
 Projects wrap round the circle. Career is a line with two ends.
+
+### The valley is the menu
+
+At home the three places below the rim are the sections, and each is one large target: the whole street opens Career at the current role, the camp opens Projects and the telegraph office opens Contact, the same places the dock leads to (`waypoints` in `layout.ts`, `scene/Waypoints.tsx`). A small name is pinned beside each: Career above the current role's building, Projects in front of the wagons, Contact above the office roof. The names follow their places as the view turns, keep inside the window and above the dock, and are left out when their place is outside the window (the office on an upright phone). A place glows while the pointer is on it, and also while the pointer or the keyboard focus is on its item in the dock, so the dock and the valley are read as one menu. The names repeat the dock's links, so they are hidden from assistive technology and take no focus; a press goes through a name to the place.
+
+Scrolling down at home, or swiping up, opens Career at the current role (most recent first). Scrolling up does nothing. The first-visit hint says both: "Click a place in the valley, or scroll down to begin", and on a touch screen "Tap a place in the valley, or swipe up to begin".
+
+The targets and names exist only at home. In every other view each building, wagon and signpost arm answers for itself.
 
 ### The order of the career visit
 

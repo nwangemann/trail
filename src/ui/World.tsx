@@ -12,6 +12,7 @@ import { StopPanel } from './StopPanel.tsx';
 import { revealWords, subscribeReveal } from '../state/reveal.ts';
 import { Timeline } from './Timeline.tsx';
 import { TitleBlock } from './TitleBlock.tsx';
+import { WaypointLabels } from './WaypointLabels.tsx';
 import { useGestures } from './useGestures.ts';
 import { useKeys } from './useKeys.ts';
 
@@ -30,6 +31,7 @@ export default function World() {
       <Suspense>
         <Scene />
       </Suspense>
+      <WaypointLabels />
       <TitleBlock />
       <div className={shown ? 'corner-links' : 'corner-links before-reveal'}>
         <KeyHelp />

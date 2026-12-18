@@ -180,6 +180,75 @@ kbd {
 }
 
 /*
+ * The valley's labels at home: a name pinned beside each place that opens a section. The scene
+ * moves each one to its place every frame; a press goes through to the place itself.
+ */
+.waypoints {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: waypoints-in 0.8s ease-out 0.9s both;
+}
+
+.waypoints.before-reveal {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes waypoints-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.waypoint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.waypoint > span {
+  position: absolute;
+  left: 50%;
+  bottom: 0.25rem;
+  translate: -50% 0;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 1rem;
+  background: var(--scrim);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.waypoint.below > span {
+  top: 0.25rem;
+  bottom: auto;
+}
+
+.waypoint[data-lit] > span {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waypoints {
+    animation: none;
+  }
+
+  .waypoint > span {
+    transition: none;
+  }
+}
+
+/*
  * The reveal: on a first visit to home the words wait while the camera crests the rim, then
  * fade in, and the dock rises into place. They are only clear, never hidden: a link can still
  * be reached and pressed, and any key or press ends the wait at once.
