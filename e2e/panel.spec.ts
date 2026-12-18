@@ -237,7 +237,9 @@ test('the first-visit hint shows at home and goes at the first move', async ({
       ? 'Tap a place in the valley, or swipe up to begin'
       : 'Click a place in the valley, or scroll down to begin',
   );
-  await expect(hint).toBeVisible();
+  // It comes in with the words, 2.8 s into the opening shot, which starts at the scene's first
+  // frame: on a machine without a GPU that is well past the usual five seconds.
+  await expect(hint).toBeVisible({ timeout: 30_000 });
   const dock = page.getByRole('navigation', { name: 'Sections' });
   if (isMobile) await dock.getByRole('link', { name: 'Career' }).tap();
   else await page.keyboard.press('2');
