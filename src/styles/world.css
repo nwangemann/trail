@@ -223,9 +223,29 @@ kbd {
   letter-spacing: 0.04em;
   color: var(--text-muted);
   white-space: nowrap;
+  /* The name is a target of its own: the pill takes the pointer, the rest of the layer does not. */
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
   transition:
     color 0.2s ease,
     border-color 0.2s ease;
+}
+
+/* A finger is wider than the pill: the target reaches a little past its edge. */
+@media (pointer: coarse) {
+  .waypoint > span::before {
+    content: '';
+    position: absolute;
+    inset: -0.6rem -0.4rem;
+  }
+}
+
+/* Not pressable while the names are still waiting to fade in. */
+.waypoints.before-reveal .waypoint > span {
+  pointer-events: none;
 }
 
 .waypoint.below > span {
@@ -233,7 +253,8 @@ kbd {
   bottom: auto;
 }
 
-.waypoint[data-lit] > span {
+.waypoint[data-lit] > span,
+.waypoint > span:hover {
   border-color: var(--accent);
   color: var(--text);
 }

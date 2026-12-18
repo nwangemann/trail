@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The names in the valley (Career, Projects, Contact) can be clicked or tapped themselves: the pointer on a name shows a hand and lights it and its place, and a press opens that section.
 - The rider wears his neckerchief only on the rim, where he is seen from behind. Down in the basin and on the street, where he faces the visitor, it no longer covers his eyes.
 
 ## 0.6.0 — 2026-12-17

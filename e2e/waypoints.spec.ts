@@ -88,3 +88,27 @@ test(
     await expect(page.locator('body')).not.toHaveCSS('cursor', 'pointer');
   },
 );
+
+test('a press on a name opens its place', async ({ page, isMobile }) => {
+  await home(page);
+  await place(page, 'projects', 0);
+  const name = page.locator('.waypoint[data-space="projects"] > span');
+  if (isMobile) await name.tap();
+  else await name.click();
+  await expect(page).toHaveURL(/#\/projects$/);
+});
+
+test(
+  'the pointer on a name lights it and its place, with a hand',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await home(page);
+    await place(page, 'career', 0);
+    const name = page.locator('.waypoint[data-space="career"] > span');
+    await name.hover();
+    await expect(page.locator('.waypoint[data-lit]')).toHaveText('Career');
+    await expect(name).toHaveCSS('cursor', 'pointer');
+    await name.click();
+    await expect(page).toHaveURL(/#\/career\/extra-space-lead$/);
+  },
+);
