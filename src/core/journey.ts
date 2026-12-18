@@ -1,5 +1,13 @@
 import { damp } from './damp.ts';
-import { MARKS, ON_FOOT, sampleTrail, type Mark, type TrailPoint } from './trail.ts';
+import {
+  MARKS,
+  ON_FOOT,
+  rideEnds,
+  sampleTrail,
+  type Mark,
+  type RideEnds,
+  type TrailPoint,
+} from './trail.ts';
 
 /**
  * A journey: today's rider going along the trail from where he is to a mark. Time decides
@@ -44,6 +52,10 @@ export interface JourneyState {
   /** Whether this ride leaves out its middle, and whether it has made the jump yet. */
   jump: boolean;
   jumped: boolean;
+  /** The way along the line he leaves and arrives (+1 or −1), and the way he is going now. */
+  leave: number;
+  arrive: number;
+  way: number;
   /** The horse's heading, rotation about +Y. */
   heading: number;
   /** Metres per second along the trail, for the gait; 0 at rest. */
@@ -66,6 +78,9 @@ export function createJourney(): JourneyState {
     elapsed: 0,
     jump: false,
     jumped: false,
+    leave: 1,
+    arrive: 1,
+    way: 1,
     heading: 0,
     speed: 0,
     mount: 0,
@@ -89,11 +104,21 @@ export function needsJump(distance: number, limits: JourneyLimits = JOURNEY): bo
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
-const scratch: TrailPoint = { x: 0, z: 0, heading: 0 };
+const scratch: TrailPoint = { x: 0, y: 0, z: 0, heading: 0 };
+const ends: RideEnds = { from: 0, to: 0, leave: 1, arrive: 1, apart: false };
 
 /** Whether he is on the way (true) or at his mark (false). */
 export function isRiding(state: JourneyState): boolean {
   return state.duration > 0 && state.elapsed < state.duration;
+}
+
+/**
+ * Whether the horse is drawn. Where the place has no horse (`wanted` false: Projects) it is
+ * still there for as long as he is on it: for the ride in and until he has got down. A rider
+ * is never drawn in the saddle without it.
+ */
+export function horseDrawn(state: JourneyState, wanted: boolean): boolean {
+  return wanted || isRiding(state) || state.mount > 0.02;
 }
 
 /** How far through the ride he is, 0 to 1; 1 at rest. */
@@ -119,12 +144,14 @@ function place(state: JourneyState, mark: Mark): void {
 
 /** Where along the trail a ride with a jump is at `elapsed` seconds, and whether it is past the gap. */
 function jumpAt(state: JourneyState, limits: JourneyLimits): number {
-  const way = Math.sign(state.to - state.from);
   if (state.elapsed < limits.leaveFor + 1 / limits.fadeRate && !state.jumped) {
-    return state.from + way * limits.leaveOver * smooth(clamp01(state.elapsed / limits.leaveFor));
+    state.way = state.leave;
+    const gone = limits.leaveOver * smooth(clamp01(state.elapsed / limits.leaveFor));
+    return state.from + state.leave * gone;
   }
+  state.way = state.arrive;
   const left = clamp01((state.duration - state.elapsed) / limits.arriveFor);
-  return state.to - way * limits.arriveOver * smooth(left);
+  return state.to - state.arrive * limits.arriveOver * smooth(left);
 }
 
 /**
@@ -144,13 +171,17 @@ export function stepJourney(
   }
   if (mark !== state.mark) {
     // A new mark: a new ride from wherever he is, at rest or part-way.
-    const to = MARKS[mark].at;
-    const distance = Math.abs(to - state.at);
+    rideEnds(state.at, mark, ends);
+    const distance = Math.abs(ends.to - ends.from);
     state.mark = mark;
-    state.from = state.at;
-    state.to = to;
+    state.from = ends.from;
+    state.to = ends.to;
+    state.leave = ends.leave;
+    state.arrive = ends.arrive;
+    state.way = ends.leave;
     state.elapsed = 0;
-    state.jump = needsJump(distance, limits);
+    // To or from the rim is always too far to show whole.
+    state.jump = ends.apart || needsJump(distance, limits);
     state.jumped = false;
     state.duration = state.jump
       ? limits.leaveFor + 2 / limits.fadeRate + limits.arriveFor
@@ -172,7 +203,8 @@ export function stepJourney(
       const t = state.elapsed / state.duration;
       state.at = state.from + (state.to - state.from) * smooth(t);
     }
-    if (!isRiding(state)) state.at = state.to;
+    // The ride's end is the mark's own place (the fire has a second position, on the rim leg).
+    if (!isRiding(state)) state.at = state.to = MARKS[state.mark].at;
   } else {
     state.at = state.to;
     state.fade = damp(state.fade, 1, limits.fadeRate, dt);
@@ -185,7 +217,7 @@ export function stepJourney(
   let facing = MARKS[state.mark].facing;
   if (isRiding(state)) {
     sampleTrail(state.at, scratch);
-    facing = state.to >= state.from ? scratch.heading : scratch.heading + Math.PI;
+    facing = state.way > 0 ? scratch.heading : scratch.heading + Math.PI;
   }
   const turn = Math.atan2(Math.sin(facing - state.heading), Math.cos(facing - state.heading));
   state.heading = damp(state.heading, state.heading + turn, limits.turnRate, dt);

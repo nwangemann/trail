@@ -11,7 +11,7 @@ export const KEY_LIST: readonly { keys: readonly string[]; does: string }[] = [
 
 /** The other ways to move, listed under the keys. */
 export const OTHER_WAYS: readonly string[] = [
-  'Scroll, or swipe, to step through stops and projects.',
+  'Scroll, or swipe, to step through stops and projects. At home, scroll down to open the career.',
   'Click or tap a building, a wagon, a signpost arm or the telegraph office to open it.',
   'Drag with the mouse to look around a little.',
 ];

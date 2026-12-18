@@ -1,5 +1,6 @@
 import { stepSpring, type Spring } from './damp.ts';
 import type { Station } from './layout.ts';
+import { REVEAL } from './reveal.ts';
 
 /**
  * The camera rig's motion: six critically damped springs, three for where the camera is and
@@ -24,6 +25,19 @@ export interface Rig {
 
 /** Natural frequency of the springs, in 1/seconds. A move settles in a little over a second. */
 export const RIG_OMEGA = 3.5;
+
+/**
+ * A far move, such as the descent from the rim into the camp and the way back up, is slower,
+ * so the basin is crossed and not jumped: a move longer than `from` metres over the ground
+ * slows evenly to `omega` at `to` metres and beyond, which is about three seconds.
+ */
+export const RIG_FAR = { from: 25, to: 60, omega: 2.1 } as const;
+
+/** The springs' rate for a move that was `span` metres over the ground when it began. */
+export function rigOmega(span: number): number {
+  const t = Math.min(1, Math.max(0, (span - RIG_FAR.from) / (RIG_FAR.to - RIG_FAR.from)));
+  return RIG_OMEGA + (RIG_FAR.omega - RIG_OMEGA) * t;
+}
 
 /**
  * Travelling with the rider (docs/world.md, "The rider's path"). While he rides, the camera
@@ -91,22 +105,20 @@ export function snapRig(rig: Rig, station: Station): void {
   rig.span = 0;
 }
 
-/** The opening move: the camera starts this far behind the station and this far above it. */
-export const ARRIVAL = { back: 6, up: 2 } as const;
-
 /**
- * Starts the camera behind and above the station, looking where the station looks, so the
- * next steps ease it in: the arrival at the camp when the page opens. "Behind" is away from
- * what the station looks at, over the ground. No arc is added to this move.
+ * Starts the camera for the reveal (`core/reveal.ts`): low and behind the station, looking up
+ * past where the station looks, so the next steps bring it up and over to the station. "Behind"
+ * is away from what the station looks at, over the ground. No arc is added to this move.
  */
-export function arriveRig(rig: Rig, station: Station): void {
+export function crestRig(rig: Rig, station: Station): void {
   snapRig(rig, station);
   const dx = station.position[0] - station.target[0];
   const dz = station.position[2] - station.target[2];
   const length = Math.hypot(dx, dz) || 1;
-  rig.position[0].value += (dx / length) * ARRIVAL.back;
-  rig.position[1].value += ARRIVAL.up;
-  rig.position[2].value += (dz / length) * ARRIVAL.back;
+  rig.position[0].value += (dx / length) * REVEAL.back;
+  rig.position[1].value -= REVEAL.down;
+  rig.position[2].value += (dz / length) * REVEAL.back;
+  rig.target[1].value += REVEAL.lookUp * (length + REVEAL.back);
 }
 
 /** Distance over the ground from the camera to the station. */
@@ -120,7 +132,8 @@ function groundDistance(rig: Rig, station: Station): number {
 /**
  * Advances the rig toward the station by `dt` seconds. The first call, and every call with
  * `cut` set (reduced motion), goes straight there. With `follow` (the rider is on his way) it
- * keeps pace with him and looks at him. Allocation-free.
+ * keeps pace with him and looks at him. With `pace` the springs run at that rate whatever the
+ * move, and 0 holds the camera where it is: the reveal's slow crest. Allocation-free.
  */
 export function stepRig(
   rig: Rig,
@@ -128,11 +141,13 @@ export function stepRig(
   dt: number,
   cut = false,
   follow: Follow | null = null,
+  pace: number | null = null,
 ): void {
   if (!rig.placed || cut) {
     snapRig(rig, station);
     return;
   }
+  if (pace === 0) return;
   if (station !== rig.goal) {
     rig.goal = station;
     rig.span = groundDistance(rig, station);
@@ -142,7 +157,7 @@ export function stepRig(
   // there. `onHim` is how much of the look is his: all of it early on, none at the end.
   const omega = follow
     ? Math.max(RIG_FOLLOW.slowest, Math.min(RIG_OMEGA, RIG_FOLLOW.settle / follow.duration))
-    : RIG_OMEGA;
+    : (pace ?? rigOmega(rig.span));
   const late = follow
     ? Math.min(
         1,

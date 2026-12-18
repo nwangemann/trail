@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PROJECTS } from '../../src/content/projects.ts';
 import { CAREER } from '../../src/content/resume.ts';
+import { REVEAL } from '../../src/core/reveal.ts';
 
 // `npm run perf`: load and frame-time numbers for the production build (docs/performance.md).
 // Not part of `npm run test:e2e`; run it before and after work that could cost load or frame time.
@@ -15,6 +16,10 @@ const FRAME_WORK_BUDGET_MS = 8;
 const DRAW_CALL_BUDGET = 150;
 /** Cold-cache loads per run; the report gives each and the medians. */
 const RUNS = 3;
+/** Long enough for the whole reveal at home, and a little more. */
+const REVEAL_MS = REVEAL.end * 1000 + 300;
+/** Long enough for the descent from the rim, or the way back up, with the ride. */
+const FAR_MOVE_MS = 4500;
 /** Fast connection: 20 Mbps down, 5 Mbps up, 40 ms round trip. Held to the budget. */
 const FAST = { latency: 40, downloadThroughput: (20e6 / 8) | 0, uploadThroughput: (5e6 / 8) | 0 };
 /** Slow connection, Lighthouse's mobile profile. Reported only. */
@@ -151,12 +156,12 @@ async function timeFrames(page: Page, label: string, act: () => Promise<void>) {
   return result;
 }
 
-/** Opens a place with the pixel ratio pinned, and waits for the scene and the camera. */
+/** Opens a place with the pixel ratio pinned, and waits for the scene, the camera and the reveal. */
 async function open(page: Page, hash: string) {
   await page.addInitScript(INIT);
   await page.goto(`/?quality=off${hash}`);
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(REVEAL_MS);
 }
 
 const goTo = (page: Page, hash: string) =>
@@ -187,12 +192,13 @@ test('frame work and draw calls at every station', async ({ page }) => {
 });
 
 test('frame work during moves', async ({ page }) => {
+  test.setTimeout(120_000);
   await open(page, '#/');
   const last = CAREER[CAREER.length - 1]!.id;
-  // The longest move: from the camp to the far end of the street, the figure walking it.
+  // The longest move: down from the rim to the current role, the rider going ahead.
   await timeFrames(page, 'perf:move home to last stop', async () => {
     await goTo(page, `#/career/${last}`);
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(FAR_MOVE_MS);
   });
   await timeFrames(page, 'perf:move along the street', async () => {
     await goTo(page, `#/career/${CAREER[0]!.id}`);
@@ -208,13 +214,24 @@ test('frame work during moves', async ({ page }) => {
     await goTo(page, `#/projects/${PROJECTS[3]!.name}`);
     await page.waitForTimeout(2000);
   });
+  // The way back up to the rim, from a project and from the far end of the street.
   await timeFrames(page, 'perf:move home', async () => {
     await goTo(page, '#/');
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(FAR_MOVE_MS);
+  });
+  await timeFrames(page, 'perf:move home to a project', async () => {
+    await goTo(page, `#/projects/${PROJECTS[0]!.name}`);
+    await page.waitForTimeout(FAR_MOVE_MS);
+  });
+  await goTo(page, `#/career/${last}`);
+  await page.waitForTimeout(FAR_MOVE_MS);
+  await timeFrames(page, 'perf:move last stop to home', async () => {
+    await goTo(page, '#/');
+    await page.waitForTimeout(FAR_MOVE_MS);
   });
 });
 
-test('frame work during the arrival', async ({ page }) => {
+test('frame work during the reveal', async ({ page }) => {
   await page.addInitScript(INIT);
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
@@ -223,7 +240,8 @@ test('frame work during the arrival', async ({ page }) => {
   });
   await page.goto('/?quality=off#/');
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
-  await page.waitForTimeout(2500);
+  // The whole reveal: the crest, the letters lighting, the words and the three glows.
+  await page.waitForTimeout(REVEAL_MS);
   const { frames, calls } = await page.evaluate(() => {
     const w = window as unknown as { perfFrames: number[]; perfCalls: number[] };
     return { frames: w.perfFrames, calls: w.perfCalls };
@@ -238,7 +256,7 @@ test('frame work during the arrival', async ({ page }) => {
     p95AfterWarmUpMs: +quantile(steady, 0.95).toFixed(2),
     drawCalls: Math.max(...calls),
   };
-  console.log(`perf:arrival ${JSON.stringify(result)}`);
+  console.log(`perf:reveal ${JSON.stringify(result)}`);
   expect(result.drawCalls).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
   expect(result.p95AfterWarmUpMs).toBeLessThan(FRAME_WORK_BUDGET_MS);
 });

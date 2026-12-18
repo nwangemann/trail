@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useSyncExternalStore } from 'react';
 import '../styles/world.css';
 import { AboutPanel } from './AboutPanel.tsx';
 import { ContactCard } from './ContactCard.tsx';
@@ -9,8 +9,10 @@ import { ProjectList } from './ProjectList.tsx';
 import { ProjectPanel } from './ProjectPanel.tsx';
 import { StatusLine } from './StatusLine.tsx';
 import { StopPanel } from './StopPanel.tsx';
+import { revealWords, subscribeReveal } from '../state/reveal.ts';
 import { Timeline } from './Timeline.tsx';
 import { TitleBlock } from './TitleBlock.tsx';
+import { WaypointLabels } from './WaypointLabels.tsx';
 import { useGestures } from './useGestures.ts';
 import { useKeys } from './useKeys.ts';
 
@@ -23,13 +25,15 @@ const Scene = lazy(() => import('../scene/Scene.tsx'));
 export default function World() {
   useKeys();
   useGestures();
+  const shown = useSyncExternalStore(subscribeReveal, revealWords);
   return (
     <>
       <Suspense>
         <Scene />
       </Suspense>
+      <WaypointLabels />
       <TitleBlock />
-      <div className="corner-links">
+      <div className={shown ? 'corner-links' : 'corner-links before-reveal'}>
         <KeyHelp />
         <AboutPanel />
         <a className="plain-link" href="?plain">

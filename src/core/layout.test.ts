@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BUTTES,
+  DETAIL,
+  detailShown,
+  FOG_AFAR,
+  MESA_DEPTH,
+  MESA_SIDES,
+  RIVER,
+  hazeAt,
+  NAME,
+  OVERLOOK,
+  nameFit,
+  nameLetters,
+  overlookStation,
   CAMP,
   DOCK,
   FOG,
@@ -27,9 +40,11 @@ import {
   streetCentreX,
   wagonBearing,
   wagonPlacement,
+  waypoints,
   type StationContext,
   type Vec3,
 } from './layout.ts';
+import { createRig, snapRig, stepRig } from './rig.ts';
 import type { Route } from './route.ts';
 
 const dist = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -274,7 +289,7 @@ describe('camera stations', () => {
     }
   });
 
-  it('are about the telegraph office for contact, and the camp for home', () => {
+  it('are about the telegraph office for contact, and the view from the rim for home', () => {
     const contact = stationFor({ space: 'contact' }, ctx());
     expect(
       dist(contact.focus, [TELEGRAPH.position[0], contact.focus[1], TELEGRAPH.position[2]]),
@@ -289,11 +304,11 @@ describe('camera stations', () => {
       (toCamera[0]! * toHorse[0]! + toCamera[1]! * toHorse[1]!) / Math.hypot(...toCamera);
     expect(Math.abs(along)).toBeLessThan(2.5);
     const home = stationFor({ space: 'home' }, ctx());
-    expect(home.position[0]).toBe(0);
-    // At the fireside: between the two nearest wagons, with the fire a few metres ahead.
-    expect(home.position[2]).toBeGreaterThan(4);
-    expect(home.position[2]).toBeLessThan(WAGON_RING_RADIUS + 2);
-    expect(home.target[2]).toBeLessThan(0);
+    expect(home).toEqual(overlookStation(16 / 9));
+    // On the rim, south of the camp and above it, looking over it to the name.
+    expect(home.position[2]).toBeGreaterThan(OVERLOOK.edgeZ - 6);
+    expect(home.position[1]).toBeGreaterThan(OVERLOOK.height);
+    expect(home.focus).toEqual([NAME.x, NAME.baseY, NAME.z]);
   });
 });
 
@@ -302,6 +317,10 @@ describe('camera stations', () => {
  * sizes, phone to ultrawide, each with the panel inset that size gets, because a panel shifts
  * the camera sideways off the line from the fire to the wagon.
  */
+/** Distance over the ground from a station's camera to a place. */
+const away = (station: { position: readonly number[] }, at: readonly number[]) =>
+  Math.hypot(station.position[0]! - at[0]!, station.position[2]! - at[2]!);
+
 describe('camp props and the cameras', () => {
   const SIZES = [
     [360, 640],
@@ -359,9 +378,36 @@ describe('camp props and the cameras', () => {
         label: `${route.space} ${stopIndex}/${projectIndex} at ${w}×${h}`,
         station,
         projectIndex,
+        stopIndex,
+        space: route.space,
       };
     }),
   );
+
+  it('draws small detail for every camera that shows it, and none of it from the rim', () => {
+    const office = TELEGRAPH.position;
+    const town = Array.from({ length: 7 }, (_, i) => stopPlacement(i, 7).position);
+    const camp = wagons.map((i) => wagonPlacement(i).position);
+    for (const { label, station, space, stopIndex, projectIndex } of stations) {
+      if (space === 'home') {
+        // Out on the rim nothing small is drawn, with room to spare.
+        for (const at of [...town, ...camp, office, CAMP.signpost])
+          expect(away(station, at), label).toBeGreaterThan(DETAIL.within + 4);
+      } else if (stopIndex >= 0) {
+        expect(detailShown(away(station, town[stopIndex]!), true), label).toBe(true);
+      } else if (projectIndex >= 0) {
+        expect(detailShown(away(station, camp[projectIndex]!), true), label).toBe(true);
+      } else if (space === 'contact') {
+        expect(detailShown(away(station, office)), label).toBe(true);
+      } else if (space === 'projects') {
+        // The overview shows every wagon's model and name.
+        for (const at of camp) expect(detailShown(away(station, at), true), label).toBe(true);
+      } else {
+        // The career overview shows every building's name and posts.
+        for (const at of town) expect(detailShown(away(station, at)), label).toBe(true);
+      }
+    }
+  });
 
   it('never stands a camera inside or against a prop', () => {
     for (const { label, station } of stations) {
@@ -462,19 +508,24 @@ describe('camp props and the cameras', () => {
     }
   });
 
-  it('puts the current role straight behind the fire in the home view, on every screen', () => {
-    const half = Math.tan((FOV_DEG * Math.PI) / 360);
-    for (const [w, h] of SIZES) {
-      const aspect = w / h;
-      const home = stationFor({ space: 'home' }, ctx({ aspect, dock: dockInset(h) }));
-      // The middle of the three-storey building, and its roof line (7.8 m).
-      const [sx] = onScreen(home.position, home.target, [stopX(6, 7), 4, STREET.z]);
-      const [, top] = onScreen(home.position, home.target, [stopX(6, 7), 7.8, STREET.z]);
-      const [fx] = onScreen(home.position, home.target, CAMP.fire);
-      expect(Math.abs(sx - fx), `${w}×${h}`).toBeLessThan(0.02);
-      expect(Math.abs(sx), `${w}×${h}`).toBeLessThan(half * aspect * 0.1);
-      // Its roof is inside the view, below the top edge.
-      expect(top, `${w}×${h}`).toBeLessThan(half * 0.95);
+  it('carries the camera clear of the rim rock on the way down to every station and back up', () => {
+    for (const { label, station } of stations) {
+      const [w, h] = label.split(' at ')[1]!.split('×').map(Number) as [number, number];
+      const home = stationFor({ space: 'home' }, ctx({ aspect: w / h, dock: dockInset(h) }));
+      if (station === home || label.startsWith('home')) continue;
+      for (const [from, to] of [
+        [home, station],
+        [station, home],
+      ] as const) {
+        const rig = createRig();
+        snapRig(rig, from);
+        for (let i = 0; i < 60 * 6; i++) {
+          stepRig(rig, to, 1 / 60);
+          const [x, y, z] = rig.position.map((s) => s.value) as [number, number, number];
+          if (overRock(x, z))
+            expect(y + rig.lift, `${label}, frame ${i}`).toBeGreaterThan(OVERLOOK.height + 0.6);
+        }
+      }
     }
   });
 
@@ -503,6 +554,76 @@ describe('camp props and the cameras', () => {
         const apart = Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]);
         expect(apart, `${a.name}–${b.name}`).toBeGreaterThan(a.radius + b.radius + 0.5);
       }
+    }
+  });
+
+  it('holds the rider, the campfire, the street and the whole name in the overlook on every screen', () => {
+    const half = Math.tan((FOV_DEG * Math.PI) / 360);
+    const words = ['NATHAN', 'WANGEMANN'];
+    for (const [w, h] of SIZES) {
+      const aspect = w / h;
+      const s = stationFor({ space: 'home' }, ctx({ aspect, dock: dockInset(h) }));
+      const fit = nameFit(words, aspect);
+      const top =
+        NAME.baseY + fit.height * (fit.lines.length + (fit.lines.length - 1) * NAME.lineGap);
+      const [rx, ry, rz] = OVERLOOK.rider;
+      const seen: [string, Vec3, number][] = [
+        ['rider, saddle', [rx, ry + 1.6, rz], 0.9],
+        ['rider, hat', [rx, ry + 2.6, rz], 0.95],
+        ['campfire', CAMP.fire, 0.9],
+        ['current role', [STREET.lastX, 0, STREET.z], 0.9],
+        ['name, left foot', [NAME.x - fit.width / 2, NAME.baseY, NAME.z], 0.96],
+        ['name, right top', [NAME.x + fit.width / 2, top, NAME.z], 0.96],
+      ];
+      for (const [what, p, within] of seen) {
+        const [sx, sy] = onScreen(s.position, s.target, p);
+        const where = `${what} at ${w}×${h}`;
+        expect(Math.abs(sx), where).toBeLessThan(half * aspect * within);
+        expect(Math.abs(sy), where).toBeLessThan(half * within);
+      }
+      // The fire stays above the dock, and the name is in the sky: above the far ground.
+      const [, fireY] = onScreen(s.position, s.target, CAMP.fire);
+      expect(fireY, `fire and dock at ${w}×${h}`).toBeGreaterThan(-half * (1 - 2 * dockInset(h)));
+      expect(top, `name against the sky at ${w}×${h}`).toBeGreaterThan(s.position[1] + 4);
+    }
+  });
+
+  it('sets the name on one line on a wide window and one word to a line on a narrow one', () => {
+    const words = ['NATHAN', 'WANGEMANN'];
+    expect(nameFit(words, 16 / 9).lines).toEqual([words]);
+    expect(nameFit(words, 375 / 812).lines).toEqual([['NATHAN'], ['WANGEMANN']]);
+    for (const aspect of [0.4, 0.46, 0.75, 1, 1.33, 16 / 9, 2.37, 3.5]) {
+      const fit = nameFit(words, aspect);
+      expect(fit.height).toBeGreaterThan(5);
+      expect(fit.height).toBeLessThanOrEqual(NAME.maxHeight);
+    }
+  });
+
+  it('centres every line of the name and keeps its letters inside the fitted width', () => {
+    const words = ['NATHAN', 'WANGEMANN'];
+    for (const aspect of [16 / 9, 375 / 812]) {
+      const fit = nameFit(words, aspect);
+      const letters = nameLetters(fit);
+      expect(letters.map((l) => l.character).join('')).toBe('NATHANWANGEMANN');
+      fit.lines.forEach((_, line) => {
+        const on = letters.filter((l) => l.line === line);
+        const left = on[0]!.x;
+        const right = on.at(-1)!.x + on.at(-1)!.glyph.width * fit.height;
+        expect(left + right).toBeCloseTo(0);
+        expect(right - left).toBeLessThanOrEqual(fit.width + 1e-9);
+      });
+      // The last line stands on the mesa; a line above it is higher.
+      expect(letters.at(-1)!.y).toBe(0);
+      expect(letters[0]!.y).toBe(fit.lines.length > 1 ? fit.height * (1 + NAME.lineGap) : 0);
+    }
+  });
+
+  it('stands the overlook camera behind the rider, above the rim and clear of him', () => {
+    for (const aspect of [0.4, 0.46, 1, 16 / 9, 3.5]) {
+      const s = stationFor({ space: 'home' }, ctx({ aspect }));
+      expect(s.position[1]).toBeGreaterThan(OVERLOOK.height + 1.5);
+      expect(s.position[2]).toBeGreaterThan(OVERLOOK.rider[2] + 5);
+      expect(s.position[0]).toBeGreaterThan(OVERLOOK.rider[0] + 0.8);
     }
   });
 });
@@ -590,6 +711,37 @@ describe('far scenery', () => {
     }
   });
 
+  it('closes the basin east and west, and opens the haze for a camera far from the camp', () => {
+    for (const side of ['east', 'west'] as const) {
+      const bands = MESA_SIDES.filter((b) => b.side === side);
+      expect(bands.length).toBe(2);
+      expect(bands[1]!.z).toBeGreaterThan(bands[0]!.z + MESA_DEPTH);
+      expect(bands[1]!.maxHeight).toBeGreaterThan(bands[0]!.maxHeight);
+    }
+    const haze = { near: 0, far: 0 };
+    hazeAt(12, haze);
+    expect(haze).toEqual({ near: FOG.near, far: FOG.far });
+    hazeAt(90, haze);
+    expect(haze).toEqual({ near: FOG_AFAR.near, far: FOG_AFAR.far });
+    // The name's mesa is still seen through it from the rim, and the land's edge is not.
+    const rim = stationFor({ space: 'home' }, ctx());
+    expect(dist(rim.position, [NAME.x, NAME.baseY, NAME.z])).toBeLessThan(FOG_AFAR.far - 60);
+    expect(FOG_AFAR.far).toBeLessThan(GROUND_SIZE / 2);
+  });
+
+  it('keeps the buttes and the river off the camp, the street and the trail between them', () => {
+    for (const b of BUTTES) {
+      expect(Math.hypot(b.x, b.z)).toBeGreaterThan(40 + b.radius * 1.6);
+      // Clear of the street, which runs from x = stopX(0, 7) to STREET.lastX.
+      const nearestX = Math.min(Math.max(b.x, stopX(0, 7)), STREET.lastX);
+      expect(Math.hypot(b.x - nearestX, b.z - STREET.z)).toBeGreaterThan(20 + b.radius * 1.6);
+    }
+    for (const [x, z] of RIVER.course) {
+      expect(Math.hypot(x, z)).toBeGreaterThan(40);
+      if (x > stopX(0, 7) - 6 && x < STREET.lastX + 12) expect(z).toBeLessThan(STREET.z - 12);
+    }
+  });
+
   it('gives each band its own outline', () => {
     expect(new Set(MESA_BANDS.map((b) => b.seed)).size).toBe(MESA_BANDS.length);
   });
@@ -597,8 +749,8 @@ describe('far scenery', () => {
   it('hides the edge of the ground in the haze, and keeps the camp and the street clear', () => {
     expect(FOG.far).toBeLessThanOrEqual(GROUND_SIZE / 2);
     expect(FOG.near).toBeGreaterThan(WAGON_RING_RADIUS * 2);
-    const home = stationFor({ space: 'home' }, ctx({ aspect: 16 / 9 }));
-    expect(dist(home.position, [0, 0, STREET.z])).toBeLessThan(FOG.near);
+    const camp = stationFor({ space: 'projects', project: null }, ctx({ aspect: 16 / 9 }));
+    expect(dist(camp.position, [0, 0, STREET.z])).toBeLessThan(FOG.near + 8);
   });
 });
 
@@ -625,5 +777,81 @@ describe('dockInset', () => {
     expect(dockInset(1080)).toBeLessThan(dockInset(720));
     expect(dockInset(100)).toBe(DOCK.maxFraction);
     expect(dockInset(0)).toBe(DOCK.maxFraction);
+  });
+});
+
+/** Whether a point on the ground is under the rim: the plateau or its spur. */
+function overRock(x: number, z: number) {
+  if (z >= OVERLOOK.edgeZ) return true;
+  let inside = false;
+  const spur = OVERLOOK.spur;
+  for (let i = 0, j = spur.length - 1; i < spur.length; j = i++) {
+    const [xi, zi] = spur[i]!;
+    const [xj, zj] = spur[j]!;
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+describe('the valley as the menu', () => {
+  const places = waypoints(7);
+
+  it("has the three sections in the dock's order", () => {
+    expect(places.map((p) => p.space)).toEqual(['career', 'projects', 'contact']);
+  });
+
+  it('gives each place a target that holds it and stands on the ground', () => {
+    const [street, camp, office] = places;
+    for (const p of places) expect(p.centre[1] - p.size[1] / 2).toBeCloseTo(0, 10);
+    // Every stop on the street, every wagon, and the office.
+    for (let i = 0; i < 7; i++) {
+      expect(Math.abs(stopX(i, 7) - street!.centre[0])).toBeLessThan(street!.size[0] / 2);
+    }
+    expect(WAGON_RING_RADIUS).toBeLessThan(camp!.size[0] / 2);
+    expect(office!.centre[0]).toBe(TELEGRAPH.position[0]);
+    expect(office!.centre[2]).toBe(TELEGRAPH.position[2]);
+  });
+
+  it('keeps the targets apart on the ground', () => {
+    const apart = (a: (typeof places)[number], b: (typeof places)[number]) =>
+      Math.abs(a.centre[0] - b.centre[0]) >= (a.size[0] + b.size[0]) / 2 ||
+      Math.abs(a.centre[2] - b.centre[2]) >= (a.size[2] + b.size[2]) / 2;
+    expect(apart(places[0]!, places[1]!)).toBe(true);
+    expect(apart(places[1]!, places[2]!)).toBe(true);
+    expect(apart(places[0]!, places[2]!)).toBe(true);
+  });
+
+  it('pins each label where the home camera sees it, clear of the dock', () => {
+    const half = Math.tan((FOV_DEG * Math.PI) / 360);
+    const sizes = [
+      [360, 640],
+      [375, 812],
+      [768, 1024],
+      [1024, 768],
+      [1280, 720],
+      [1920, 1080],
+      [2560, 1080],
+      [812, 375],
+      [667, 375],
+    ] as const;
+    for (const [width, height] of sizes) {
+      const aspect = width / height;
+      const dock = dockInset(height);
+      const home = stationFor({ space: 'home' }, ctx({ aspect, dock }));
+      for (const p of places) {
+        const [sx, sy] = onScreen(home.position, home.target, p.label);
+        const across = (sx / (half * aspect) + 1) / 2;
+        const down = (1 - sy / half) / 2;
+        const where = `${p.space} at ${width}x${height}`;
+        // On an upright phone the office stands past the window's right edge, and its label is
+        // not shown; the dock still leads there.
+        if (p.space !== 'contact' || aspect > 1) {
+          expect(across, where).toBeGreaterThan(0.05);
+          expect(across, where).toBeLessThan(0.95);
+        }
+        expect(down, where).toBeGreaterThan(0.1);
+        expect(down, where).toBeLessThan(1 - dock);
+      }
+    }
   });
 });

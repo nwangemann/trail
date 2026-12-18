@@ -14,9 +14,9 @@ const onPointerOut = () => {
 /**
  * The props that make an object in the scene open a place: a click goes to `to`, and the
  * pointer shows a hand over it. Spread them on a mesh or a group. With no `to` the object
- * does nothing.
+ * does nothing. `hover` is told when the pointer comes onto the object and when it leaves.
  */
-export function opens(to: Route | undefined) {
+export function opens(to: Route | undefined, hover?: (over: boolean) => void) {
   if (!to) return {};
   return {
     onClick: (e: ThreeEvent<MouseEvent>) => {
@@ -26,7 +26,17 @@ export function opens(to: Route | undefined) {
       if (e.delta > LOOK.clickSlopPx) return;
       go(to);
     },
-    onPointerOver,
-    onPointerOut,
+    onPointerOver: hover
+      ? (e: ThreeEvent<PointerEvent>) => {
+          onPointerOver(e);
+          hover(true);
+        }
+      : onPointerOver,
+    onPointerOut: hover
+      ? () => {
+          onPointerOut();
+          hover(false);
+        }
+      : onPointerOut,
   };
 }

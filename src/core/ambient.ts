@@ -2,8 +2,10 @@ import { seededRandom } from './sky.ts';
 
 /**
  * Small motion that makes the place feel alive: dust motes drifting in the firelight, a thin
- * wisp of smoke over the fire, and now and then a shooting star. Here as data and pure
- * functions of time; the scene draws them, and holds them still under reduced motion.
+ * wisp of smoke over the fire, and now and then a shooting star. Seen from the rim there is
+ * more: a flock of birds crossing the sky by the sun, dust blown off the rim rock, and the
+ * camp's smoke standing tall over the basin. Here as data and pure functions of time; the
+ * scene draws them, and holds them still under reduced motion.
  */
 
 export const MOTES = {
@@ -124,3 +126,123 @@ export function streakDirection(
   out[2] = -Math.cos(elevation) * Math.cos(bearing);
   return out;
 }
+
+/**
+ * The flock: a few large birds, far off, crossing the sky above the sun from left to right.
+ * They are placed by direction from the viewer, as the shooting star is, so they cross the
+ * same part of the sky whatever the window's shape.
+ */
+export const BIRDS = {
+  count: 7,
+  /** How far off they are drawn, and a bird's wingspan at that distance, metres. */
+  distance: 300,
+  span: 4.6,
+  /** A wing is this thick at the body, as a share of the span. */
+  body: 0.07,
+  /** Wing tips rise and fall by this share of the span, this many beats a second. */
+  flap: 0.26,
+  flapRate: 0.75,
+  /** Each bird is this far behind and beside the one in front, metres: a loose V. */
+  behind: 7.5,
+  beside: 3.6,
+  /** A crossing takes `crossing` seconds and one begins every `every` seconds. */
+  crossing: 46,
+  every: 64,
+  /** At time 0 the flock is this far through a crossing, so a still picture has it in view. */
+  lead: 0.42,
+  /** The leader's path: bearing right of the sunset and elevation, degrees. */
+  path: { from: [-21, 5.6], to: [19, 8.4] },
+} as const satisfies Record<string, number | StreakPath>;
+
+export interface Flock {
+  /** xyz per bird in the flock's own frame: x along the flight, y up; the leader is at 0. */
+  offsets: Float32Array;
+  /** Where each bird is in its wing beat, radians, and how fast it beats (0.85 to 1.15). */
+  phases: Float32Array;
+  speeds: Float32Array;
+}
+
+/** The flock as a loose V behind its leader. The same seed gives the same flock. */
+export function createFlock(count: number = BIRDS.count, seed = 23): Flock {
+  const rand = seededRandom(seed);
+  const offsets = new Float32Array(count * 3);
+  const phases = new Float32Array(count);
+  const speeds = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const row = Math.ceil(i / 2);
+    const side = i % 2 === 0 ? 1 : -1;
+    const loose = i === 0 ? 0 : 1;
+    offsets[i * 3] = -row * BIRDS.behind + loose * (rand() - 0.5) * 3;
+    offsets[i * 3 + 1] = side * row * BIRDS.beside + loose * (rand() - 0.5) * 2.4;
+    offsets[i * 3 + 2] = 0;
+    phases[i] = 2 * Math.PI * rand();
+    speeds[i] = 0.85 + 0.3 * rand();
+  }
+  return { offsets, phases, speeds };
+}
+
+/** How far through its crossing the flock is at `time` seconds (0 to 1), or `null` between crossings. */
+export function flockProgress(time: number): number | null {
+  const into = (Math.max(time, 0) + BIRDS.lead * BIRDS.crossing) % BIRDS.every;
+  return into < BIRDS.crossing ? into / BIRDS.crossing : null;
+}
+
+/** How clearly the flock shows at `progress`: it comes out of the haze and goes back into it. */
+export function flockShown(progress: number): number {
+  if (progress <= 0 || progress >= 1) return 0;
+  return Math.min(1, progress / 0.12, (1 - progress) / 0.12);
+}
+
+/**
+ * Dust blown off the rim: motes that lift from the rock at the rider's feet and drift across
+ * the view in the last light. They fill a box that starts at its windward corner.
+ */
+export const RIM_DUST = {
+  count: 64,
+  /** The box: this long down the wind, this high over the rock and this deep, metres. */
+  span: 24,
+  height: 4.2,
+  depth: 8,
+  /** They drift this fast down the wind, metres per second, rise this much on the way… */
+  wind: 0.8,
+  lift: 1.4,
+  /** …and wander this far. */
+  wander: 0.3,
+  /** Size on screen, CSS pixels. */
+  minSize: 1,
+  maxSize: 2.6,
+} as const;
+
+/** Dust spread through its box, thicker near the rock. The same seed gives the same field. */
+export function createRimDust(count: number = RIM_DUST.count, seed = 31): MoteField {
+  const rand = seededRandom(seed);
+  const positions = new Float32Array(count * 3);
+  const phases = new Float32Array(count);
+  const speeds = new Float32Array(count);
+  const sizes = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = RIM_DUST.span * rand();
+    positions[i * 3 + 1] = RIM_DUST.height * rand() ** 1.7;
+    positions[i * 3 + 2] = RIM_DUST.depth * (rand() - 0.5);
+    phases[i] = 2 * Math.PI * rand();
+    speeds[i] = 0.6 + 0.8 * rand();
+    sizes[i] = RIM_DUST.minSize + (RIM_DUST.maxSize - RIM_DUST.minSize) * rand() ** 2;
+  }
+  return { positions, phases, speeds, sizes };
+}
+
+/**
+ * The camp's smoke seen from afar: the same ribbon as the wisp over the fire, grown into a
+ * tall column that leans down the wind. It is drawn only for a camera outside the camp.
+ */
+export const FAR_SMOKE = {
+  base: 4.5,
+  height: 36,
+  footWidth: 1.1,
+  topWidth: 8,
+  sway: 1.5,
+  swayRate: 0.11,
+  /** Its top stands this far down the wind from its foot, metres. */
+  lean: 10,
+  opacity: 0.2,
+} as const;

@@ -12,10 +12,12 @@ import {
   stepLook,
   type LookState,
 } from '../core/look.ts';
-import { RIG_MAX_DT, arriveRig, createRig, stepRig, type Follow, type Rig } from '../core/rig.ts';
+import { REVEAL, revealOver } from '../core/reveal.ts';
+import { RIG_MAX_DT, createRig, crestRig, stepRig, type Follow, type Rig } from '../core/rig.ts';
 import type { Route } from '../core/route.ts';
 import { projectIndex, stopIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { revealSeconds } from '../state/reveal.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { TRAVELLER } from '../state/traveller.ts';
 
@@ -63,8 +65,9 @@ function aim(camera: Camera, rig: Rig, look: LookState, v: Scratch) {
  * to the camera. Nothing else in the app moves the camera. A mouse drag on the canvas turns the
  * view a little and it eases back on release (`core/look.ts`); that changes where the camera
  * looks, never where it stands or the route. When the page opens at home, the camera starts
- * behind and above the home station and settles in; under reduced motion, or on a link to any
- * other place, it starts at its station. Renders nothing.
+ * low behind the rim, looking at the sky, and crests it slowly (the reveal: `core/reveal.ts`,
+ * `state/reveal.ts`); under reduced motion, or on a link to any other place, it starts at its
+ * station. Renders nothing.
  */
 export function CameraRig() {
   const route = useSyncExternalStore(subscribeRoute, currentRoute);
@@ -85,8 +88,6 @@ export function CameraRig() {
   );
   const rig = useMemo(() => createRig(), []);
   const follow = useMemo<Follow>(() => ({ x: 0, z: 0, progress: 1, duration: 1 }), []);
-  // The page opened at home: the camera arrives there. Any other link opens at its station.
-  const opensAtHome = useMemo(() => currentRoute().space === 'home', []);
   const look = useMemo(() => createLook(), []);
   const scratch = useMemo<Scratch>(() => ({ from: [0, 0, 0], to: [0, 0, 0], out: [0, 0, 0] }), []);
   const canvas = useThree((s) => s.gl.domElement);
@@ -94,8 +95,13 @@ export function CameraRig() {
 
   useFrame(({ camera }, delta) => {
     const reduced = prefersReducedMotion();
-    if (!rig.placed && opensAtHome && route.space === 'home' && !reduced) arriveRig(rig, station);
-    stepRig(rig, station, delta, reduced, riding(follow));
+    // The reveal: held low behind the rim at first, then a slow crest to the station. Once it
+    // is over (or ended by the visitor) the usual springs carry on from wherever it had got to.
+    const seconds = revealSeconds();
+    const revealing = !reduced && !revealOver(seconds);
+    if (!rig.placed && revealing) crestRig(rig, station);
+    const pace = revealing ? (seconds < REVEAL.hold ? 0 : REVEAL.omega) : null;
+    stepRig(rig, station, delta, reduced, riding(follow), pace);
     stepLook(look, Math.min(delta, RIG_MAX_DT), reduced);
     aim(camera, rig, look, scratch);
   });

@@ -1,14 +1,14 @@
 # trail
 
-An interactive 3D resume for the browser. A campfire at dusk in the desert: the career is a main street to walk, the six projects pinned on GitHub are wagons circled round the fire, and contact details are at the telegraph office. The resume (profile, career, skills and contact) is always there as a plain page, which is what loads first and what prints; the pinned projects are shown only in the scene.
+An interactive 3D resume for the browser. A desert basin at sunset, seen first from a rim above it, with the name standing on the horizon; below is a camp round a fire: the career is a main street to walk, the six projects pinned on GitHub are wagons circled round the fire, and contact details are at the telegraph office. The resume (profile, career, skills and contact) is always there as a plain page, which is what shows wherever the scene cannot and what prints; the pinned projects are shown only in the scene.
 
 **Live:** https://nwangemann.github.io/trail/
 
-![The camp at dusk: the campfire, the figure and the cactus guide, two wagons, and main street against the sunset](docs/images/home.png)
+![The overlook at sunset: a rider on a rim of rock above the basin, the camp and main street below, and the name in rock letters on the horizon](docs/images/home.png)
 
 ## What is in it
 
-- **Home:** the campfire, with name, title and summary, a signpost to the three sections, a cactus that waves when you arrive, and the figure warming his hands with his horse behind him. When you choose Career or Contact he rides there, and the camera rides with him.
+- **Home:** the overlook. A rider on a rim of rock looks out over the whole basin: the camp and its fire, main street, and the name in letters of rock against the setting sun, with the title and headline facts beneath. Choose a section and the view comes down into the camp; between the places down there he rides, and the camera rides with him.
 - **Career:** seven stops along main street. It opens at the current role, stop 7 of 7, and Previous steps back in time to the first. A figure walks from stop to stop; over the years he gains a book, a hat, a satchel, a vest, boots, a horse and a lantern, so walking back he sheds them. The buildings grow with the roles, and each stop has mileposts for its milestones and a panel with the details.
 - **Projects:** the six repositories pinned on GitHub, one per wagon, each with a small moving model and a panel with screenshots of the real thing and its links.
 - **Contact:** the telegraph office, with links to GitHub and LinkedIn.
@@ -21,6 +21,7 @@ An interactive 3D resume for the browser. A campfire at dusk in the desert: the 
 
 - The dock (Home, Career, Projects, Contact) is always on screen.
 - Keys: `1`–`4` for the sections, the arrows or `A` / `D` to step, `Esc` to go up a level, `H` for home, `?` for the list. Each control shows its key beside its label.
+- From the opening view, click the street, the camp or the telegraph office in the valley to go there, or scroll down to start with the career.
 - Scroll or swipe to step through stops and projects; click a building, a wagon, a signpost arm or the telegraph office to open it; drag to look around a little.
 - Every place has a link, such as `#/career/hovrtek` or `#/projects/solar`, and the browser's Back button works.
 - "Plain resume" (or `?plain`) shows the resume as an ordinary page, with a button to print it or save it as a PDF.
@@ -28,10 +29,10 @@ An interactive 3D resume for the browser. A campfire at dusk in the desert: the 
 ## How it is made
 
 - **Everything in the scene is built in code** from boxes, cylinders and cones. No models, textures or fonts are downloaded, and the page makes no requests to anyone else. There are no trackers. The only files it asks for after loading are a project's own screenshots, when that project's panel is open.
-- **The resume is in the HTML.** It is rendered into the page at build time, so it shows before any script runs and the page is the whole resume with JavaScript off. The scene loads over it and they cross-fade.
+- **The resume is in the HTML.** It is rendered into the page at build time, so the page is the whole resume with JavaScript off or without WebGL. Where the scene can load, the first thing on screen is a dusk sky with the name, and the scene fades in over it.
 - **The address is the source of truth.** Controls change the route; the camera follows the route to a fixed station for each place, framed for any screen shape and kept clear of the panel and the dock.
 - **It degrades on purpose.** Without WebGL, or if the graphics context is lost, the plain resume stands in. With reduced motion the camera cuts and the scene holds still.
-- **It is measured.** On a recent laptop a frame costs under 4 ms and the busiest moment is 115 draw calls; the scene is on screen 0.4 s after a cold load on a fast connection; all the JavaScript is 291 kB gzipped. See [performance](docs/performance.md).
+- **It is measured.** On a recent laptop a frame costs about 4 ms or less and the busiest moment is 147 draw calls; the scene is on screen 0.4 s after a cold load on a fast connection; all the JavaScript is 303 kB gzipped. See [performance](docs/performance.md).
 
 ## Stack
 
@@ -39,6 +40,13 @@ An interactive 3D resume for the browser. A campfire at dusk in the desert: the 
 - React 19 for the interface; plain TypeScript for content, layout, routing and motion
 - Vite 8, TypeScript 7 (strict), oxlint, Prettier
 - Vitest for unit tests, Playwright for browser tests of the production build
+
+## Known limits
+
+- It has not yet been tried on a real phone, in Firefox or with a screen reader.
+- Looking around is for a mouse; on a touch screen a drag steps to the next item instead.
+- On a portrait phone some buildings are cut at the top, and the telegraph office is outside the opening view, so Contact is reached from the dock there.
+- On a phone held on its side the opening view is crowded: the title and facts stand in a narrow column beside the rider.
 
 ## Run it
 

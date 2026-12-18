@@ -53,6 +53,11 @@ test('Career in the dock opens the current role, and Close shows the whole stree
   const panel = page.getByRole('complementary', { name: 'Career stop' });
   await expect(panel.getByRole('heading', { level: 2 })).toContainText('Development Lead');
   await expect(dock.getByRole('link', { name: 'Career' })).toHaveAttribute('aria-current', 'page');
+  // The profile's summary introduces the current role's panel, and no other.
+  await expect(panel).toContainText(PROFILE.summary);
+  await panel.getByRole('link', { name: 'Previous' }).click();
+  await expect(panel).toContainText('Stop 6 of 7');
+  await expect(panel).not.toContainText(PROFILE.summary);
   await panel.getByRole('link', { name: 'Close' }).click();
   await expect(page).toHaveURL(/#\/career$/);
   await expect(page.getByRole('navigation', { name: 'Career stops' })).toBeVisible();
@@ -228,7 +233,9 @@ test('the first-visit hint shows at home and goes at the first move', async ({
   await page.goto('/');
   // A touch screen gets the touch wording, and moves with the dock.
   const hint = page.getByText(
-    isMobile ? 'Use the dock, or swipe' : 'Press 1 to 4 for a section, and ← → to step through it',
+    isMobile
+      ? 'Tap a place in the valley, or swipe up to begin'
+      : 'Click a place in the valley, or scroll down to begin',
   );
   await expect(hint).toBeVisible();
   const dock = page.getByRole('navigation', { name: 'Sections' });

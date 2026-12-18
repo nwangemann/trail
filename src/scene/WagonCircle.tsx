@@ -1,6 +1,7 @@
 import { PROJECTS } from '../content/projects.ts';
 import { WAGON_COUNT, wagonPlacement } from '../core/layout.ts';
 import { Diorama } from './dioramas/Diorama.tsx';
+import { Near } from './Near.tsx';
 import { SHADOW_MATERIAL, shadowsGeometry } from './shadows.ts';
 import { Wagon } from './Wagon.tsx';
 
@@ -36,7 +37,11 @@ export function WagonCircle() {
               title={project?.title}
               to={project ? { space: 'projects', project: project.name } : undefined}
             >
-              {project && <Diorama kind={project.diorama} title={project.title} />}
+              {project && (
+                <Near fine>
+                  <Diorama kind={project.diorama} title={project.title} />
+                </Near>
+              )}
             </Wagon>
           </group>
         );

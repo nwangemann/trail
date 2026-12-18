@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { MESA_BANDS } from './layout.ts';
-import { mesaOutline, mesaTriangles, outlineTriangles } from './mesa.ts';
+import {
+  butteTriangles,
+  mesaOutline,
+  mesaTriangles,
+  outlineTops,
+  outlineTriangles,
+  ribbonTriangles,
+  slabTriangles,
+} from './mesa.ts';
 
 const points = (outline: readonly number[]) =>
   Array.from({ length: outline.length / 2 }, (_, i) => [outline[i * 2]!, outline[i * 2 + 1]!]);
@@ -97,5 +105,82 @@ describe('mesaTriangles', () => {
 
   it('stays small: a few hundred triangles for the whole skyline', () => {
     expect(mesaTriangles(MESA_BANDS).length / 9).toBeLessThan(400);
+  });
+});
+
+describe('slabTriangles', () => {
+  it('gives a top and a wall under every edge, none above the height or below the ground', () => {
+    const square = [
+      [0, 0],
+      [4, 0],
+      [4, 4],
+      [0, 4],
+    ] as const;
+    const xyz = slabTriangles(square, 3);
+    // Two triangles of top, and two for each of four walls.
+    expect(xyz.length).toBe((2 + 8) * 9);
+    for (let i = 1; i < xyz.length; i += 3) expect([0, 3]).toContain(xyz[i]);
+  });
+});
+
+describe('solid mesas', () => {
+  it('lays a top behind every stretch of skyline, facing up', () => {
+    const outline = mesaOutline(300, 9, 7);
+    const tops = outlineTops(outline, -60, 30);
+    expect(tops.length).toBeGreaterThan(0);
+    for (let i = 0; i < tops.length; i += 9) {
+      const [ax, , az, bx, , bz, cx, , cz] = tops.slice(i, i + 9) as number[];
+      // The y of the cross product: positive for a triangle that faces up.
+      expect((bz! - az!) * (cx! - ax!) - (bx! - ax!) * (cz! - az!)).toBeGreaterThanOrEqual(0);
+    }
+    for (let i = 2; i < tops.length; i += 3) expect([-60, -90]).toContain(tops[i]);
+  });
+
+  it('turns a side band to run along Z, out at its distance, on its own side', () => {
+    const east = mesaTriangles(
+      [{ side: 'east', z: 128, along: -45, width: 260, maxHeight: 15, seed: 21 }],
+      34,
+    );
+    const west = mesaTriangles(
+      [{ side: 'west', z: 128, along: -45, width: 260, maxHeight: 15, seed: 21 }],
+      34,
+    );
+    for (let i = 0; i < east.length; i += 3) {
+      expect(east[i]!).toBeGreaterThanOrEqual(128);
+      expect(east[i]!).toBeLessThanOrEqual(162);
+      expect(Math.abs(east[i + 2]! + 45)).toBeLessThanOrEqual(130);
+      expect(west[i]!).toBeLessThanOrEqual(-128);
+    }
+  });
+
+  it('builds the same butte from the same seed, no taller than asked and standing on the ground', () => {
+    const a = butteTriangles(10, 20, 12, 30, 3);
+    expect(a).toEqual(butteTriangles(10, 20, 12, 30, 3));
+    expect(a).not.toEqual(butteTriangles(10, 20, 12, 30, 4));
+    const ys = a.filter((_, i) => i % 3 === 1);
+    expect(Math.max(...ys)).toBe(30);
+    expect(Math.min(...ys)).toBe(0);
+  });
+});
+
+describe('ribbonTriangles', () => {
+  it('follows its points at its width and height', () => {
+    const xyz = ribbonTriangles(
+      [
+        [0, 0],
+        [10, 0],
+        [20, 0],
+      ],
+      4,
+      0.5,
+      4,
+    );
+    expect(xyz.length).toBe(8 * 2 * 9);
+    for (let i = 0; i < xyz.length; i += 3) {
+      expect(xyz[i]!).toBeGreaterThanOrEqual(-0.001);
+      expect(xyz[i]!).toBeLessThanOrEqual(20.001);
+      expect(xyz[i + 1]).toBe(0.5);
+      expect(Math.abs(xyz[i + 2]!)).toBeCloseTo(2, 5);
+    }
   });
 });

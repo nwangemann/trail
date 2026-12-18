@@ -110,9 +110,155 @@ export function outlineTriangles(outline: readonly number[], z: number): number[
   return out;
 }
 
+/**
+ * The tops of the mesas under an outline: from each stretch of skyline a strip runs `depth`
+ * metres back from the plane at `z`, so a camera above the band sees ground on top of it.
+ * Faces up. Steep stretches give the mesa's flanks.
+ */
+export function outlineTops(outline: readonly number[], z: number, depth: number): number[] {
+  const out: number[] = [];
+  for (let i = 0; i + 3 < outline.length; i += 2) {
+    const x0 = outline[i]!;
+    const y0 = outline[i + 1]!;
+    const x1 = outline[i + 2]!;
+    const y1 = outline[i + 3]!;
+    if (x1 <= x0 || (y0 <= 0 && y1 <= 0)) continue;
+    const back = z - depth;
+    out.push(x0, y0, z, x1, y1, z, x1, y1, back, x0, y0, z, x1, y1, back, x0, y0, back);
+  }
+  return out;
+}
+
 /** Every band's triangles in one list, nearest band first, for a single mesh. */
-export function mesaTriangles(bands: readonly MesaBand[]): Float32Array {
+export function mesaTriangles(bands: readonly MesaBand[], depth = 0): Float32Array {
   return new Float32Array(
-    bands.flatMap((b) => outlineTriangles(mesaOutline(b.width, b.maxHeight, b.seed), b.z)),
+    bands.flatMap((b) => {
+      const outline = mesaOutline(b.width, b.maxHeight, b.seed);
+      const solid = outlineTriangles(outline, 0);
+      if (depth > 0) solid.push(...outlineTops(outline, 0, depth));
+      return turned(solid, b);
+    }),
   );
+}
+
+/**
+ * Stands a band built along X at z = 0 where it belongs: a band toward the sunset is only
+ * moved to its `z`; one on the `east` or `west` of the basin is turned to run along Z, at
+ * `z` metres out, facing the camp, with its middle at `along`.
+ */
+function turned(xyz: number[], band: MesaBand): number[] {
+  const side = band.side ?? 'north';
+  const along = band.along ?? 0;
+  for (let i = 0; i < xyz.length; i += 3) {
+    const u = xyz[i]!;
+    const w = xyz[i + 2]!;
+    if (side === 'north') {
+      xyz[i] = u + along;
+      xyz[i + 2] = band.z + w;
+    } else {
+      const out = Math.abs(band.z) - w;
+      xyz[i] = side === 'east' ? out : -out;
+      xyz[i + 2] = along + (side === 'east' ? -u : u);
+    }
+  }
+  return xyz;
+}
+
+/**
+ * A butte: a skirt of fallen rock, a shoulder and a tower, each a slab with a seeded, uneven
+ * outline of `sides` corners. The same seed always gives the same rock.
+ */
+export function butteTriangles(
+  x: number,
+  z: number,
+  radius: number,
+  height: number,
+  seed: number,
+  sides = 7,
+): number[] {
+  const rand = seededRandom(seed);
+  const turn = rand() * Math.PI;
+  const lumps = Array.from({ length: sides }, () => lerp(0.62, 1.1, rand()));
+  const tier = (scale: number) =>
+    lumps.map((l, i): [number, number] => {
+      const a = turn + (2 * Math.PI * i) / sides;
+      return [x + Math.cos(a) * radius * scale * l, z + Math.sin(a) * radius * scale * l];
+    });
+  return [
+    ...slabTriangles(tier(1.45), height * 0.22),
+    ...slabTriangles(tier(1), height * 0.72),
+    ...slabTriangles(tier(0.62), height),
+  ];
+}
+
+/**
+ * A flat ribbon `width` wide along a smooth curve through `points` ([x, z] pairs), lying at
+ * height `y`: a river or a trail. `steps` pieces to each stretch between two points.
+ */
+export function ribbonTriangles(
+  points: readonly (readonly [number, number])[],
+  width: number,
+  y: number,
+  steps = 8,
+): number[] {
+  const at = (i: number) => points[Math.min(Math.max(i, 0), points.length - 1)]!;
+  const line: [number, number][] = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps;
+      line.push(
+        [0, 1].map((k) => spline(at(i - 1)[k]!, at(i)[k]!, at(i + 1)[k]!, at(i + 2)[k]!, t)) as [
+          number,
+          number,
+        ],
+      );
+    }
+  }
+  line.push([...at(points.length - 1)] as [number, number]);
+  const edge = line.map(([px, pz], i) => {
+    const [ax, az] = line[Math.max(i - 1, 0)]!;
+    const [bx, bz] = line[Math.min(i + 1, line.length - 1)]!;
+    const l = Math.hypot(bx - ax, bz - az) || 1;
+    const nx = (-(bz - az) / l) * (width / 2);
+    const nz = ((bx - ax) / l) * (width / 2);
+    return [px - nx, pz - nz, px + nx, pz + nz] as const;
+  });
+  const out: number[] = [];
+  for (let i = 0; i + 1 < edge.length; i++) {
+    const [ax, az, bx, bz] = edge[i]!;
+    const [cx, cz, dx, dz] = edge[i + 1]!;
+    out.push(ax, y, az, bx, y, bz, dx, y, dz, ax, y, az, dx, y, dz, cx, y, cz);
+  }
+  return out;
+}
+
+/** Catmull-Rom: the curve through `b` and `c`, `t` of the way from one to the other. */
+function spline(a: number, b: number, c: number, d: number, t: number): number {
+  return (
+    0.5 *
+    (2 * b +
+      (c - a) * t +
+      (2 * a - 5 * b + 4 * c - d) * t * t +
+      (3 * b - a - 3 * c + d) * t * t * t)
+  );
+}
+
+/**
+ * A slab of rock `height` tall whose top is the convex outline `corners` ([x, z] pairs, in
+ * order): the top as a fan and a wall under every edge, as triangles (xyz per corner). Both
+ * faces of a wall are meant to be drawn, so the order of the corners does not matter.
+ */
+export function slabTriangles(
+  corners: readonly (readonly [number, number])[],
+  height: number,
+): number[] {
+  const out: number[] = [];
+  const [x0, z0] = corners[0]!;
+  for (let i = 0; i < corners.length; i++) {
+    const [ax, az] = corners[i]!;
+    const [bx, bz] = corners[(i + 1) % corners.length]!;
+    if (i > 0 && i < corners.length - 1) out.push(x0, height, z0, ax, height, az, bx, height, bz);
+    out.push(ax, 0, az, bx, 0, bz, bx, height, bz, ax, 0, az, bx, height, bz, ax, height, az);
+  }
+  return out;
 }

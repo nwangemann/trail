@@ -26,3 +26,15 @@ The plain resume is the part of the site that must always work: for a reader wit
 - The `<noscript>` message is gone: the page no longer needs it.
 - The loading mark never shows without JavaScript, without WebGL or on the plain page; tests hold each of those. It is a status for screen readers while the scene is not there, and holds still under reduced motion.
 - `index.html` now has one inline script (the check for the loading mark). A Content Security Policy for the site will need its hash.
+
+## Amendment, 2026-12-17: the first paint where the scene can load
+
+With the overlook as home (ADR 10), a page of text that showed for a few tenths of a second and then cross-faded to a landscape read as a flash of the wrong page. Where the scene can load, the first paint is now a dusk sky with the name, and the scene fades in over a sky like its own.
+
+- The first render, and so the built page, is unchanged in kind: the resume, and beside it what the loading time shows (`ui/Loader.tsx`). That now includes a full-window sky (a CSS gradient in the scene's sky colours), the name as the page's heading in the scene's slab letters (inline SVG from `core/glyphs.ts`, so no font is downloaded), the title, and a link to the plain resume. All of it is hidden by default.
+- The inline script in the head decides before the first paint, not one frame after it: where the address does not ask for the plain page and a WebGL 2 context can be made, it puts `scene-loading` on the root element. Under that class the sky and the mark are shown and the resume is not displayed. It is still in the HTML, for search engines and for every case below.
+- The check makes a WebGL context while the stylesheet is still on its way, so it does not hold the first paint back by an amount that shows in the measurements (`docs/performance.md`).
+- The class comes off, and the resume is the page again, when the scene has faded in (the resume is then removed as before), when the scene fails or loses its graphics context, and when one of the page's scripts fails to arrive (the inline script listens for that). Print always shows the resume.
+- A reader on a slow connection sees the sky, the name and the mark for as long as the scene's code takes (about two seconds at 1.6 Mbps), not the resume. The "Plain resume" link on the sky is there for them; it is an ordinary link and works before any script has run.
+- Without JavaScript, without WebGL 2 and with `?plain`, nothing changed: the class is never set and the resume is the first paint. Tests hold each of those, and that the sky's heading is the only one while it shows.
+- The name's letters come into the entry chunk with this (about 1 kB gzipped), which is now 73 kB; its ceiling is 74 kB, under the budget of 80.

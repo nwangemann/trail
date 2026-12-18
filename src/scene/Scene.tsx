@@ -14,8 +14,11 @@ import { Cactus } from './Cactus.tsx';
 import { CameraRig } from './CameraRig.tsx';
 import { Campfire } from './Campfire.tsx';
 import { Lights } from './Lights.tsx';
+import { Overlook } from './Overlook.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
+import { RevealGlow } from './RevealGlow.tsx';
+import { Waypoints } from './Waypoints.tsx';
 import { Rider } from './Rider.tsx';
 import { Signpost } from './Signpost.tsx';
 import { Sky } from './Sky.tsx';
@@ -59,7 +62,7 @@ export default function Scene() {
         className="scene"
         dpr={[1, 2]}
         frameloop={pageHidden || contextLost ? 'never' : 'always'}
-        camera={{ fov: FOV_DEG, near: 0.1, far: 400 }}
+        camera={{ fov: FOV_DEG, near: 0.1, far: 1400 }}
         gl={RENDERER}
         onCreated={announceFirstFrames}
         role="img"
@@ -68,6 +71,7 @@ export default function Scene() {
         <color attach="background" args={[PALETTE.skyMid]} />
         <Lights />
         <Terrain />
+        <Overlook />
         <Campfire />
         <Street />
         <WagonCircle />
@@ -75,6 +79,8 @@ export default function Scene() {
         <Signpost />
         <Cactus />
         <Ambient />
+        <RevealGlow />
+        <Waypoints />
         <Walker />
         <Rider />
         <CameraRig />

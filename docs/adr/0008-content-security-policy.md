@@ -7,7 +7,7 @@
 
 The site makes no runtime API calls (ADR 4) and loads nothing from other hosts. A Content Security Policy makes that a rule the browser enforces: if a dependency or a later change tried to load a script, a style or an image from elsewhere, or to run injected code, the browser would refuse it. GitHub Pages (ADR 7) sets no response headers, so the policy has to be in the page as a `<meta http-equiv>` element.
 
-Two parts of the page are inline: the short script in `index.html` that shows the loading mark and starts the scene's chunks downloading early, and one style attribute in the prerendered resume (the loading line's `--filled`). The script's text changes with every build, because the build fills in the chunk names.
+Two parts of the page are inline: the short script in `index.html` that shows the loading sky and its mark and starts the scene's chunks downloading early, and a few style attributes in the prerendered page (the loading line's `--filled`, and the widths of the name's words on the loading sky). The script's text changes with every build, because the build fills in the chunk names.
 
 ## Options
 

@@ -1,8 +1,8 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
-import type { PointLight } from 'three';
+import type { DirectionalLight, HemisphereLight, PointLight } from 'three';
 import { flicker } from '../core/flicker.ts';
-import { CAMP, LIGHTS } from '../core/layout.ts';
+import { CAMP, LIGHTS, afar } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 
@@ -15,6 +15,8 @@ const FIRE_INTENSITY = 18;
 const FIRE_DECAY = 1;
 const GLOW_INTENSITY = 2.5;
 const SKY_INTENSITY = 4;
+/** At golden hour, seen from the rim, the low sun and the sky are this much stronger. */
+const GOLDEN_GAIN = { glow: 2.4, sky: 1.5 } as const;
 
 const RAD = Math.PI / 180;
 const GLOW_FLAT = Math.cos(LIGHTS.glowElevationDeg * RAD);
@@ -38,15 +40,22 @@ const FIRE_POSITION: [number, number, number] = [
  */
 export function Lights() {
   const fire = useRef<PointLight>(null);
-  useFrame(({ clock }) => {
+  const glow = useRef<DirectionalLight>(null);
+  const sky = useRef<HemisphereLight>(null);
+  useFrame(({ clock, camera }) => {
+    const golden = afar(Math.hypot(camera.position.x, camera.position.z));
+    if (glow.current)
+      glow.current.intensity = GLOW_INTENSITY * (1 + (GOLDEN_GAIN.glow - 1) * golden);
+    if (sky.current) sky.current.intensity = SKY_INTENSITY * (1 + (GOLDEN_GAIN.sky - 1) * golden);
     if (!fire.current) return;
     fire.current.intensity =
       FIRE_INTENSITY * (prefersReducedMotion() ? 1 : flicker(clock.elapsedTime));
   });
   return (
     <>
-      <hemisphereLight args={[PALETTE.skyLight, PALETTE.sand, SKY_INTENSITY]} />
+      <hemisphereLight ref={sky} args={[PALETTE.skyLight, PALETTE.sand, SKY_INTENSITY]} />
       <directionalLight
+        ref={glow}
         position={GLOW_POSITION}
         color={PALETTE.skyHorizon}
         intensity={GLOW_INTENSITY}

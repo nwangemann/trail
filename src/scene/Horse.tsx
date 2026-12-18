@@ -30,7 +30,7 @@ const BODY = merge([
 /** Where the neck joins the body; the neck and head turn about it. */
 const NECK_AT: V3 = [0, 1.42, 0.72];
 const NECK_RISE = (40 * Math.PI) / 180;
-const NECK = merge([
+const NECK_PARTS = [
   part(
     new CylinderGeometry(0.13, 0.23, 0.8, 8),
     [0, 0.306, 0.257],
@@ -45,13 +45,31 @@ const NECK = merge([
     [(120 * Math.PI) / 180, 0, 0],
     [0.8, 1, 1],
   ),
-  cone(0.07, 0.15, [0.065, 0.66, 0.47], COAT, 5),
-  cone(0.07, 0.15, [-0.065, 0.66, 0.47], COAT, 5),
-  box([0.06, 0.74, 0.12], [0, 0.4, 0.13], DARK, [NECK_RISE, 0, 0]),
+  // Ears tall enough to read against the sky, and a mane that stands along the crest of the
+  // neck and falls forward between them.
+  cone(0.065, 0.21, [0.07, 0.69, 0.46], COAT, 5),
+  cone(0.065, 0.21, [-0.07, 0.69, 0.46], COAT, 5),
+  box([0.07, 0.8, 0.17], [0, 0.4, 0.1], DARK, [NECK_RISE, 0, 0]),
+  box([0.06, 0.07, 0.2], [0, 0.67, 0.56], DARK, [(120 * Math.PI) / 180 - Math.PI / 2, 0, 0]),
+];
+const NECK = merge(NECK_PARTS);
+/** The corners of the mouth, and where the reins come to his hands over the saddle's front. */
+const BIT: V3 = [0.09, 0.36, 0.9];
+const HANDS: V3 = [0.1, 0.42, -0.5];
+const mirror = ([x, y, z]: V3): V3 => [-x, y, z];
+/** The neck when he is ridden: with a rein down each side, and a band over the nose. */
+const NECK_REINED = merge([
+  ...NECK_PARTS,
+  rod(BIT, HANDS, 0.022, DARK),
+  rod(mirror(BIT), mirror(HANDS), 0.022, DARK),
+  box([0.2, 0.03, 0.03], [0, 0.4, 0.86], DARK),
 ]);
 
 const TAIL_AT: V3 = [0, 1.5, -0.88];
-const TAIL = merge([cyl(0.045, 0.08, 0.75, [0, -0.375, 0], DARK, undefined, 7)]);
+const TAIL = merge([
+  cyl(0.05, 0.1, 0.5, [0, -0.25, 0], DARK, undefined, 7),
+  cyl(0.1, 0.03, 0.5, [0, -0.75, 0], DARK, undefined, 7),
+]);
 const TAIL_REST = 0.28;
 
 /** Hips, in the order of `core/horse.ts`: front left, front right, hind left, hind right. */
@@ -88,6 +106,8 @@ export interface HorseMotion {
   blend: number;
   /** Whether it is being led: the reins run forward to the hand of whoever walks ahead. */
   led: boolean;
+  /** Whether someone is in the saddle: the reins run back along the neck to his hands. */
+  ridden?: boolean;
 }
 
 /**
@@ -96,6 +116,7 @@ export interface HorseMotion {
  */
 export function Horse({ motion, materials }: { motion: HorseMotion; materials: FigureMaterials }) {
   const neck = useRef<Group>(null);
+  const neckMesh = useRef<Mesh>(null);
   const tail = useRef<Group>(null);
   const legs = useRef<(Group | null)[]>([]);
   const reins = useRef<Mesh>(null);
@@ -106,6 +127,9 @@ export function Horse({ motion, materials }: { motion: HorseMotion; materials: F
     if (neck.current) {
       neck.current.rotation.x = headDip(time) * (1 - blend) + headNod(phase, blend);
     }
+    const reined = motion.ridden ? NECK_REINED : NECK;
+    if (neckMesh.current && neckMesh.current.geometry !== reined)
+      neckMesh.current.geometry = reined;
     if (tail.current) tail.current.rotation.z = tailSwing(time);
     if (reins.current) reins.current.visible = motion.led;
     for (const leg of LEGS) {
@@ -118,7 +142,7 @@ export function Horse({ motion, materials }: { motion: HorseMotion; materials: F
     <group>
       <mesh geometry={BODY} material={coat} />
       <group ref={neck} position={[...NECK_AT]}>
-        <mesh geometry={NECK} material={coat} />
+        <mesh ref={neckMesh} geometry={NECK} material={coat} />
       </group>
       <group ref={tail} position={[...TAIL_AT]}>
         <mesh geometry={TAIL} material={coat} rotation={[TAIL_REST, 0, 0]} />

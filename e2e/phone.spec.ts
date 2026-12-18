@@ -38,7 +38,7 @@ async function expectThumbSized(links: Locator) {
   }
 }
 
-test('home: the title, the facts, the corner links and the dock stay apart and inside', async ({
+test('home: the title and facts, the corner links and the dock stay apart and inside', async ({
   page,
 }) => {
   await page.goto('/');
@@ -47,11 +47,10 @@ test('home: the title, the facts, the corner links and the dock stay apart and i
   await page.waitForTimeout(2500);
   await expectApart({
     corner: page.locator('.corner-links'),
-    heading: page.locator('.title-head'),
-    facts: page.locator('.title-facts'),
+    title: page.locator('.lower-third'),
     dock,
   });
-  for (const part of [page.locator('.title-head'), page.locator('.title-facts'), dock]) {
+  for (const part of [page.locator('.lower-third'), dock]) {
     const b = await box(part);
     expect(b.x).toBeGreaterThanOrEqual(0);
     expect(b.x + b.width).toBeLessThanOrEqual(375);
@@ -118,6 +117,30 @@ test('a swipe on the scene steps along the street', async ({ page }) => {
   })()`;
   await page.evaluate(swipe);
   await expect(page).toHaveURL(/#\/career\/busyhuman$/);
+});
+
+/** A finger drawn up or down the scene, from `from` to `to` pixels down the window. */
+const verticalSwipe = (from: number, to: number) => `(() => {
+    const el = document.querySelector('canvas');
+    const fire = (type, y) => el.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: 190, clientY: y,
+    }));
+    fire('pointerdown', ${from});
+    fire('pointermove', ${(from + to) / 2});
+    fire('pointerup', ${to});
+  })()`;
+
+test('at home a swipe up rides down to the current role, and a swipe down does not', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('status')).toHaveText(/./);
+  await page.evaluate(verticalSwipe(200, 420));
+  await page.waitForTimeout(600);
+  await expect(page).toHaveURL(/#\/$|\/$/);
+  await page.evaluate(verticalSwipe(420, 200));
+  await expect(page).toHaveURL(/#\/career\/extra-space-lead$/);
 });
 
 test('no key is shown on the dock at phone width, nor anywhere on a touch-only screen', async ({

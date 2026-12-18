@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- A new home: the overlook. The page opens on a rim of rock above the basin, where the rider sits his horse and looks out over the camp and the town to the name, which stands on the horizon in letters of rock against the setting sun (ADR 10). The letters are part of the land, so every other view has them in the distance.
+- The land has depth: mesas with tops, side ranges, lone buttes and a river, and haze that stands further off for a distant camera.
+- Out on the rim it is golden hour (a sun on the horizon, lit clouds); the sun goes down as the camera comes in to the camp.
+- Home's words are a lower third (title, place and the headline facts) in place of the title block, small and without a box, at the foot of the window where the rim rock is dark; the name is in the scene and in the page's heading. The summary now opens the current role's panel.
+- Seen close on the rim: the horse has reins, a mane, taller ears and a fuller tail that sways; the rider wears a neckerchief whose tail stirs; the rim has a lit top, ledges down its flank and blocks of rock.
+- Choosing a section from home is a descent: the camera comes down off the rim and across the basin in about three seconds, the sun setting on the way, and goes back up the same way. A new choice part-way turns it.
+- Coming into Projects, the horse stays until the rider has got down by the fire; before, it vanished at once and left him riding on nothing.
+- An opening shot at home: the camera starts on the sky behind the rim and crests it, the name's letters light one after another, then the words come in and a glow passes over the street, the camp and the telegraph office. It plays once, any input ends it, and reduced motion skips it.
+- Small detail (names on boards, the models on the wagons, mileposts) is drawn only for a camera near it, so the view from the rim, which holds the whole world, draws about 85 things in place of about 130.
+- The valley is the menu: from home the street, the camp and the telegraph office each open their section, with a name pinned beside each and a glow under the pointer (and when its item in the dock is pointed at). Scrolling down at home, or swiping up, opens Career at the current role. The first-visit hint says so.
+- Life seen from the rim: a flock of birds crosses the sky above the sun, dust lifts off the rim rock and drifts past the rider, and the camp's smoke stands as a tall column over the basin. All three are drawn only from outside the camp and hold still under reduced motion.
+- Measured again with the new home (`docs/performance.md`): a frame still costs about 4 ms or less, the busiest moment is the descent to the current role at 147 draw calls, and the opening's slowest frame is about 13 ms.
+- While the scene loads, the page shows a dusk sky with the name in the scene's letters, in place of the resume document, so the scene fades up out of a sky like its own. A "Plain resume" link is on it. Without JavaScript or WebGL, and at `?plain`, the resume is the page as before (ADR 5, amended).
+- The rider goes between the rim and the camp out of sight: he turns back from the edge and fades, and rides in on the last few metres from the south gap.
+
 ## 0.5.2 — 2026-12-01
 
 - Closing a panel hands focus to the dock a frame later only if nothing else has taken it by then. On a slow renderer that frame could come after the next panel had opened, pull focus away from it, or send a quick Enter to the dock instead.

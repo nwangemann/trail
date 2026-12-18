@@ -18,7 +18,7 @@
     <meta property="og:title" content="Nathan Wangemann — Senior Software Engineer" />
     <meta
       property="og:description"
-      content="An interactive resume: a campfire at dusk where the career is a main street, the projects are wagons round the fire, and contact details are at the telegraph office. Also readable as a plain page."
+      content="An interactive resume: a desert basin at sunset, seen from a rim above it, where the career is a main street, the projects are wagons round the fire, and contact details are at the telegraph office. Also readable as a plain page."
     />
     <meta property="og:url" content="https://nwangemann.github.io/trail/" />
     <meta property="og:image" content="https://nwangemann.github.io/trail/social-card.jpg" />
@@ -26,20 +26,39 @@
     <meta property="og:image:height" content="640" />
     <meta
       property="og:image:alt"
-      content="A campfire at dusk in a small desert town, with a figure in a wide hat, his horse, a covered wagon and a signpost, beside a panel with the name, role and a short summary."
+      content="A rider on a rim of rock at sunset, looking out over a desert basin with a camp round a fire and a small town, and the name Nathan Wangemann in letters of rock on the horizon."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <!--person-ld-->
     <script>
-      // The scene's loading mark (src/ui/Loader.tsx) is shown only where the scene can load:
-      // a script is running, the address does not ask for the plain page, and WebGL 2 is
-      // there. Checked on the first frame, so it never holds up the first paint.
-      // On that same frame, where the address does not ask for the plain page, the scene's two
-      // scripts are asked for as well, so they download beside the first script and not
-      // after it has run. (After the first paint, so they never compete with the stylesheet.
-      // The list is filled in at build time.)
+      // Where the scene can load, the first paint is a dusk sky with the name and a loading
+      // mark (src/ui/Loader.tsx), not the resume: the class below shows the one and takes the
+      // other off the screen. "Can load" means a script is running, the address does not ask
+      // for the plain page, and WebGL 2 is there. It is settled here, before anything is
+      // painted, so the resume never flashes first; everywhere else the resume is the page.
+      // If one of the page's scripts then fails to arrive, the resume comes back.
+      // On the first frame the scene's two scripts are asked for as well, so they download
+      // beside the first script and not after it has run. (After the first paint, so they
+      // never compete with the stylesheet. The list is filled in at build time.)
       (function () {
         if (/[?&]plain(=|&|$)/.test(location.search)) return;
+        var root = document.documentElement;
+        try {
+          var gl = document.createElement('canvas').getContext('webgl2');
+          if (gl) {
+            var lose = gl.getExtension('WEBGL_lose_context');
+            if (lose) lose.loseContext();
+            root.classList.add('scene-loading');
+          }
+        } catch (e) {}
+        addEventListener(
+          'error',
+          function (event) {
+            if (event.target && event.target.tagName === 'SCRIPT')
+              root.classList.remove('scene-loading');
+          },
+          true,
+        );
         var early = /*scene-chunks*/ [];
         requestAnimationFrame(function () {
           for (var i = 0; i < early.length; i++) {
@@ -56,13 +75,6 @@
             link.href = early[i];
             document.head.appendChild(link);
           }
-          try {
-            var gl = document.createElement('canvas').getContext('webgl2');
-            if (!gl) return;
-            var lose = gl.getExtension('WEBGL_lose_context');
-            if (lose) lose.loseContext();
-            document.documentElement.classList.add('scene-loading');
-          } catch (e) {}
         });
       })();
     </script>

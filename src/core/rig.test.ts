@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Station } from './layout.ts';
+import { REVEAL } from './reveal.ts';
 import {
-  ARRIVAL,
+  RIG_FAR,
   RIG_FOLLOW,
-  arriveRig,
+  RIG_OMEGA,
   createRig,
+  crestRig,
+  rigOmega,
   rigSettled,
   snapRig,
   stepRig,
@@ -91,29 +94,50 @@ describe('camera rig', () => {
     expect(rig.position[0].value).toBeLessThan(12);
   });
 
-  it('arrives from behind and above, looking where the station looks, and settles in', () => {
+  it('starts the reveal low and behind, looking up, and crests to the station', () => {
     const rig = createRig();
-    arriveRig(rig, a);
+    crestRig(rig, a);
     // Station a looks from z = 10 toward z = 0: behind it is further along +Z.
-    expect(at(rig)).toEqual([0, 2 + ARRIVAL.up, 10 + ARRIVAL.back]);
-    expect(rig.target.map((s) => s.value)).toEqual([0, 1, 0]);
+    expect(at(rig)).toEqual([0, 2 - REVEAL.down, 10 + REVEAL.back]);
+    expect(rig.target[1].value).toBeCloseTo(1 + REVEAL.lookUp * (10 + REVEAL.back));
     expect(rig.placed).toBe(true);
+    // Held: nothing moves.
+    for (let i = 0; i < 30; i++) stepRig(rig, a, 1 / 60, false, null, 0);
+    expect(at(rig)).toEqual([0, 2 - REVEAL.down, 10 + REVEAL.back]);
     let highest = 0;
-    for (let i = 0; i < 60 * 4; i++) {
-      stepRig(rig, a, 1 / 60);
+    let look = rig.target[1].value;
+    const seconds = REVEAL.end - REVEAL.hold;
+    for (let i = 0; i < 60 * seconds; i++) {
+      stepRig(rig, a, 1 / 60, false, null, REVEAL.omega);
       highest = Math.max(highest, rig.position[1].value + rig.lift);
-      // It only ever comes closer: no overshoot past the station.
+      // It only ever comes closer and its look only comes down: no overshoot, no arc.
       expect(rig.position[2].value).toBeGreaterThanOrEqual(10 - 1e-6);
+      expect(rig.target[1].value).toBeLessThanOrEqual(look + 1e-9);
+      look = rig.target[1].value;
     }
-    expect(highest).toBeLessThanOrEqual(2 + ARRIVAL.up + 1e-6);
+    expect(highest).toBeLessThanOrEqual(2 + 1e-6);
+    // When the reveal ends it has all but arrived, and the usual springs finish the move.
+    expect(Math.hypot(at(rig)[1]! - 2, at(rig)[2]! - 10)).toBeLessThan(0.25);
+    for (let i = 0; i < 60 * 3; i++) stepRig(rig, a, 1 / 60);
     expect(rigSettled(rig, a)).toBe(true);
   });
 
-  it('arrives along the line of sight of a station that looks sideways', () => {
+  it('starts the reveal along the line of sight of a station that looks sideways', () => {
     const rig = createRig();
     const side: Station = { position: [5, 2, 0], target: [0, 2, 0], focus: [0, 2, 0] };
-    arriveRig(rig, side);
-    expect(at(rig)).toEqual([5 + ARRIVAL.back, 2 + ARRIVAL.up, 0]);
+    crestRig(rig, side);
+    expect(at(rig)).toEqual([5 + REVEAL.back, 2 - REVEAL.down, 0]);
+  });
+
+  it('ends the reveal early without a jump: the usual springs take the move over', () => {
+    const rig = createRig();
+    crestRig(rig, a);
+    for (let i = 0; i < 40; i++) stepRig(rig, a, 1 / 60, false, null, REVEAL.omega);
+    const before = at(rig);
+    stepRig(rig, a, 1 / 60);
+    expect(Math.hypot(...at(rig).map((v, i) => v - before[i]!))).toBeLessThan(0.2);
+    for (let i = 0; i < 60 * 3; i++) stepRig(rig, a, 1 / 60);
+    expect(rigSettled(rig, a)).toBe(true);
   });
 
   it('looks at the rider while he rides, and at the station as he arrives', () => {
@@ -160,5 +184,45 @@ describe('camera rig', () => {
     stepRig(rig, b, 1 / 60, true, { x: -6, z: -4, progress: 0.2, duration: 3 });
     expect(rigSettled(rig, b)).toBe(true);
     expect(RIG_FOLLOW.settle / 1.2).toBeGreaterThan(3.5);
+  });
+
+  it('takes a far move slowly: the descent from the rim is still on its way a second in', () => {
+    expect(rigOmega(10)).toBe(RIG_OMEGA);
+    expect(rigOmega(RIG_FAR.from)).toBe(RIG_OMEGA);
+    expect(rigOmega(42.5)).toBeCloseTo((RIG_OMEGA + RIG_FAR.omega) / 2);
+    expect(rigOmega(200)).toBe(RIG_FAR.omega);
+    const rim: Station = { position: [-5, 25, 84], target: [-3, 20, -165], focus: [-3, 23, -165] };
+    const camp: Station = { position: [0, 9, 18], target: [0, 1, 0], focus: [0, 1, 0] };
+    for (const [from, to] of [
+      [rim, camp],
+      [camp, rim],
+    ] as const) {
+      const rig = createRig();
+      snapRig(rig, from);
+      const left = () => Math.hypot(at(rig)[0]! - to.position[0], at(rig)[2]! - to.position[2]);
+      const whole = left();
+      for (let i = 0; i < 60; i++) stepRig(rig, to, 1 / 60);
+      // A second in: between a third and two thirds of the way.
+      expect(left() / whole).toBeGreaterThan(0.33);
+      expect(left() / whole).toBeLessThan(0.67);
+      for (let i = 0; i < 60 * 1.6; i++) stepRig(rig, to, 1 / 60);
+      // 2.6 s in it has all but arrived, and it settles without passing the station.
+      expect(left() / whole).toBeLessThan(0.04);
+      for (let i = 0; i < 60 * 4; i++) stepRig(rig, to, 1 / 60);
+      expect(rigSettled(rig, to, 0.02)).toBe(true);
+    }
+  });
+
+  it('can be turned part-way down: a new choice bends the move, with no jump', () => {
+    const rim: Station = { position: [-5, 25, 84], target: [-3, 20, -165], focus: [-3, 23, -165] };
+    const rig = createRig();
+    snapRig(rig, rim);
+    for (let i = 0; i < 45; i++) stepRig(rig, a, 1 / 60);
+    const before = at(rig);
+    stepRig(rig, b, 1 / 60);
+    const step = Math.hypot(...at(rig).map((v, i) => v - before[i]!));
+    expect(step).toBeLessThan(1.2);
+    for (let i = 0; i < 60 * 8; i++) stepRig(rig, b, 1 / 60);
+    expect(rigSettled(rig, b, 0.02)).toBe(true);
   });
 });

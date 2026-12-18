@@ -13,12 +13,33 @@ export const PALETTE = {
   /** The light the sky casts on the ground: a pale tint of the upper sky. */
   skyLight: '#a99ad6',
   star: '#fff4e0',
+  /** Golden hour, seen from the rim: the sun's own disc, and clouds lit from beneath. */
+  sunDisc: '#fff3cf',
+  cloudGold: '#ffc66e',
+  cloudRose: '#ff7d68',
+  cloudDusk: '#a04f86',
 
   /** Ground and far scenery. Mesas are flat silhouettes, darker when nearer. */
   sand: '#5a3b33',
   sandLit: '#b8683f',
   mesaFar: '#6b3a55',
   mesaNear: '#3a2238',
+  /** The top of a mesa, seen from above: the last light lies along it. */
+  mesaTop: '#8c4a4e',
+  /** The rim rock under the overlook, the darkest thing in its view. */
+  rimRock: '#1f1524',
+  /** Its top and the tops of its ledges and blocks, which hold a little of the last light. */
+  rimTop: '#33213a',
+  /**
+   * The name on the horizon: rock that holds the sunset, amber at a letter's foot, rose (`nameSide`,
+   * also its sides) above it and dusk at its head, and the light on and round its edges.
+   */
+  nameFoot: '#f5a04a',
+  nameHead: '#a04f86',
+  nameSide: '#ff7d68',
+  nameRim: '#ffe3a3',
+  /** The river, holding the colour of the low sky. */
+  river: '#ffb877',
 
   /** Things: wood, canvas, plants, the figure. */
   wood: '#4a3028',
