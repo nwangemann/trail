@@ -18,6 +18,7 @@ Load the `web-stack` skill first (a user-level skill, kept outside this reposito
 - `npm run dev`: dev server at http://localhost:5173.
 - `npm run check`: types, lint, formatting, unit tests, docs and the size check (which builds). Required before finishing.
 - `npm run perf`: load, frame-work and draw-call measurements on the GPU (about two minutes). Run it after scene changes; the numbers go in `docs/performance.md` and the About dialog (`src/ui/about.ts`).
+- `npm run test:changed`: only the browser specs the uncommitted change can affect, in Chromium (`-- --dry` to see the choice, `-- --project webkit` for another browser). A new spec, or a module a spec depends on, gets a rule in `scripts/e2e-pick.mjs`.
 - `npm run test:e2e`: builds, serves on port 4177 and runs the Playwright smoke test.
 - `npx prettier --write <files>`: fixes formatting failures.
 - `GITHUB_TOKEN=$(gh auth token) npm run pinned`: refreshes `src/content/pinned.json`. Only when asked.
