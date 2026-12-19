@@ -104,6 +104,7 @@ All together 1.3 MB; a visitor loads only the open project's, and each picture o
 - **No per-frame allocation.** Frame code mutates refs and reused objects.
 - **The frame loop stops** while the page is hidden or the graphics context is lost.
 - **three.js is tree-shaken** through a catalogue of the classes the scene uses (ADR 2).
+- **Shader text is stripped in the build.** Comments, indentation and blank lines go from every template tagged `/* glsl */` (`scripts/glsl-strip.ts`); the minifier leaves shader text as written, since it is only a string to it. The shaders' notes are mostly JavaScript comments above them, so it saves little (about 0.1 KB gzipped); it keeps a new note inside a shader from costing bytes.
 
 ## Not yet measured
 
