@@ -8,11 +8,14 @@ The browser tests need Playwright's browsers once: `npx playwright install chrom
 
 ```bash
 npm run check      # types, lint, formatting, unit tests, docs, bundle size
+npm run test:changed # only the browser tests the uncommitted change can affect, in Chromium
 npm run test:e2e   # the production build in Chromium, WebKit and a phone-sized WebKit
 npm run perf       # load times, frame work and draw calls on the GPU
 npm run test:pages # the production build under /trail/, as GitHub Pages serves it
 npm run shots      # retakes the link-preview card, public/social-card.jpg, on the GPU
 ```
+
+`test:changed` (`scripts/e2e-pick.mjs`) reads the uncommitted paths (`-- --base <ref>` adds the commits since a ref; `-- --dry` only prints the choice; `-- --project webkit` or `phone` picks another browser). A path that cannot reach the page (docs, unit tests, upkeep scripts) runs nothing; any other runs the smoke set (`smoke`, `nojs`, `fallback`) plus the specs its rules name; a change to dependencies, the build config or the build's own plugins runs every spec. A new spec, or a module a spec depends on, gets a rule there; a unit test fails if a rule names a spec that does not exist. `test:e2e` stays the full run before a release.
 
 Address switches for looking at the scene: `?perf` shows draw calls and frame times, and `?quality=off` pins the resolution.
 

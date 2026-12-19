@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
+    "test:changed": "node scripts/e2e-pick.mjs",
     "perf": "playwright test --config playwright.perf.config.ts --trace off",
     "test:pages": "playwright test --config playwright.pages.config.ts --trace off",
     "shots": "playwright test --config playwright.shots.config.ts --trace off",
