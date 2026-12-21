@@ -26,6 +26,8 @@ export interface CareerStop {
   start: YearMonth;
   /** `null` while the role is current. */
   end: YearMonth | null;
+  /** Shown with its start date alone: the time between was not one continuous stay. */
+  startOnly?: true;
   /** One line under the role, in plain words. */
   summary: string;
   /** What changed at this stop: the growth step. One short sentence. */

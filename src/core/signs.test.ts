@@ -19,9 +19,9 @@ describe('fitLabel', () => {
   });
 
   it('breaks a long name in two when that makes the lettering larger', () => {
-    const fit = fitLabel('Utah State University and Dev Mountain', 4);
+    const fit = fitLabel('Utah State University and DevMountain', 4);
     expect(fit.lines).toHaveLength(2);
-    expect(fit.lines.join(' ')).toBe('Utah State University and Dev Mountain');
+    expect(fit.lines.join(' ')).toBe('Utah State University and DevMountain');
     expect(fit.size).toBeGreaterThan(fitLabel('UtahStateUniversityandDevMountain', 4).size);
   });
 

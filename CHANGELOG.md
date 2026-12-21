@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The resume text uses American spelling and DevMountain's own name, and the student stop shows its start date alone.
+
 ## 0.7.0 — 2026-12-17
 
 - The names in the valley (Career, Projects, Contact) can be clicked or tapped themselves: the pointer on a name shows a hand and lights it and its place, and a press opens that section.

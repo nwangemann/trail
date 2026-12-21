@@ -7,6 +7,7 @@ import { currentRoute, subscribeRoute } from '../state/route.ts';
 /** The years of a stop: "2021", "2021 – 2023" or "2024 – Present". */
 function years(stop: CareerStop): string {
   const from = stop.start.slice(0, 4);
+  if (stop.startOnly) return from;
   const to = stop.end ? stop.end.slice(0, 4) : 'Present';
   return from === to ? from : `${from} – ${to}`;
 }
