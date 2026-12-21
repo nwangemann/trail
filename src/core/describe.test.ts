@@ -10,7 +10,7 @@ const names: RouteNames = {
   projects: [
     { name: 'solar', title: 'Solar' },
     { name: 'fore', title: 'Fore' },
-    { name: 'raindrop', title: 'Raindrop' },
+    { name: 'soundscape', title: 'soundscape' },
   ],
 };
 

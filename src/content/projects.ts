@@ -38,20 +38,10 @@ const EXTRAS: Readonly<
     }
   >
 > = {
-  raindrop: {
-    title: 'Raindrop',
-    diorama: 'raindrop',
-    tags: ['Swift 6', 'SwiftUI', 'MapKit', 'iOS'],
-    screenshots: [
-      shot('raindrop', 'globe', PHONE, 'The Earth at night with the hint to tap anywhere'),
-      shot(
-        'raindrop',
-        'landing',
-        PHONE,
-        'The drop has landed in Denver; the card shows the first stage',
-      ),
-      shot('raindrop', 'river-stage', PHONE, 'The South Platte River highlighted on the map'),
-    ],
+  soundscape: {
+    title: 'soundscape',
+    diorama: 'soundscape',
+    tags: ['TypeScript', 'React', 'Web Audio', 'Music theory'],
   },
   elemental: {
     title: 'elemental',
@@ -175,5 +165,5 @@ export function toProjects(repos: readonly PinnedRepo[]): Project[] {
   });
 }
 
-/** The pinned projects, in the order they are pinned on the profile. */
+/** The six projects, in the order of `pinned.json`. */
 export const PROJECTS: readonly Project[] = toProjects(pinned);

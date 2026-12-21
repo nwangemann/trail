@@ -45,6 +45,11 @@ export const NAME_BOARD = {
   height: 0.32,
   at: [0, 0.95, BED.depth / 2 + 0.03],
 } as const;
+/** The lettering on the board: the part of it that no wheel stands in front of. */
+export const NAME_TEXT = {
+  width: 1.04,
+  at: [0.12, NAME_BOARD.at[1], NAME_BOARD.at[2] + 0.01],
+} as const;
 export const LANTERN_AT: V3 = [1.3, 1.95, 0.55];
 
 export const WAGON_BODY = merge([

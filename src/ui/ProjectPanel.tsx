@@ -7,7 +7,7 @@ import { Panel } from './Panel.tsx';
 import { Screenshots } from './Screenshots.tsx';
 
 /**
- * The panel for the current project: title, description, screenshots where its README has
+ * The panel for the current project: title, description, screenshots where it has
  * them, tags, and links to the repository and, when there is one, the live page. All from `PROJECTS`. Projects are a circle, so
  * Previous and Next always lead somewhere.
  */

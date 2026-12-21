@@ -48,8 +48,8 @@ describe('projects', () => {
       }
       expect(new Set(p.screenshots.map((s) => s.src)).size).toBe(p.screenshots.length);
     }
-    // Five of the six have pictures in their READMEs today.
-    expect(PROJECTS.filter((p) => p.screenshots.length > 0).length).toBeGreaterThanOrEqual(5);
+    // Four of the six show pictures.
+    expect(PROJECTS.filter((p) => p.screenshots.length > 0).length).toBeGreaterThanOrEqual(4);
   });
 
   it('gives a repository with no entry no screenshots', () => {

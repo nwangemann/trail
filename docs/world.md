@@ -158,15 +158,15 @@ Everything is built in code from simple shapes (boxes, cylinders, cones, planes,
 
 Six identical covered wagons (bed, four wheels, canvas hood on hoops), each turned so its open side faces the fire. In the bed stands a small model for the project, about 1.2 m across, lit by a lantern on the wagon:
 
-| Project       | Model                                                             |
-| ------------- | ----------------------------------------------------------------- |
-| `raindrop`    | A globe with one bright river line running to the sea, and a drop |
-| `elemental`   | A few element tiles in a row, one raised and glowing              |
-| `solar`       | A sun with three planets on orbit rings, slowly turning           |
-| `stellar`     | A constellation: points joined by thin lines on a dark disc       |
-| `bubble-box`  | A glass box with a few bubbles drifting inside                    |
-| `fore`        | A small green with a flag, and a sun-and-cloud weather mark       |
-| anything else | A lantern-lit crate with the repository's initial on it           |
+| Project       | Model                                                              |
+| ------------- | ------------------------------------------------------------------ |
+| `soundscape`  | A sound wave as glowing bars of different heights over a low stage |
+| `elemental`   | A few element tiles in a row, one raised and glowing               |
+| `solar`       | A sun with three planets on orbit rings, slowly turning            |
+| `stellar`     | A constellation: points joined by thin lines on a dark disc        |
+| `bubble-box`  | A glass box with a few bubbles drifting inside                     |
+| `fore`        | A small green with a flag, and a sun-and-cloud weather mark        |
+| anything else | A lantern-lit crate with the repository's initial on it            |
 
 A name board on each wagon carries the project title (canvas texture). The wagons, their lighting and their distance from the camera are identical, so no project is favoured.
 

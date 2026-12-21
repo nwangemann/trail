@@ -9,6 +9,7 @@ import {
   BED_TOP,
   LANTERN_AT,
   NAME_BOARD,
+  NAME_TEXT,
   WAGON_BODY,
   WAGON_BOUNDS,
   WAGON_GLASS,
@@ -38,9 +39,9 @@ export function Wagon({
         <Near>
           <SignText
             text={title}
-            width={NAME_BOARD.width}
+            width={NAME_TEXT.width}
             height={NAME_BOARD.height}
-            position={[NAME_BOARD.at[0], NAME_BOARD.at[1], NAME_BOARD.at[2] + 0.01]}
+            position={NAME_TEXT.at}
           />
         </Near>
       )}

@@ -17,11 +17,6 @@ const QUALITY = 68;
 
 /** Repository → the pictures to take, in the order of its README: [path in the repository, name here]. */
 const SOURCES = {
-  raindrop: [
-    ['docs/media/globe.jpg', 'globe'],
-    ['docs/media/landing.jpg', 'landing'],
-    ['docs/media/river-stage.jpg', 'river-stage'],
-  ],
   solar: [
     ['docs/images/moon-jump.jpg', 'moon-jump'],
     ['docs/images/system.jpg', 'system'],

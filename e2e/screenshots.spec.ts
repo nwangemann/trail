@@ -65,7 +65,7 @@ test('a project panel shows its screenshots, loaded, sized and described', async
   }
 });
 
-test('a project with no pictures in its README keeps a plain panel', async ({ page }) => {
+test('a project with no screenshots keeps a plain panel', async ({ page }) => {
   test.skip(without.length === 0, 'every project has screenshots');
   const project = without[0]!;
   const asked = watch(page);
