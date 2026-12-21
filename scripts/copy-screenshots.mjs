@@ -17,6 +17,7 @@ const QUALITY = 68;
 
 /** Repository → the pictures to take, in the order of its README: [path in the repository, name here]. */
 const SOURCES = {
+  soundscape: [['docs/screenshot.png', 'analysis']],
   solar: [
     ['docs/images/moon-jump.jpg', 'moon-jump'],
     ['docs/images/system.jpg', 'system'],

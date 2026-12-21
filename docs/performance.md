@@ -89,10 +89,10 @@ Not part of the JavaScript, and not loaded until a project's panel is open (ADR 
 | stellar    | 3        | 159 kB |
 | bubble-box | 3        | 168 kB |
 | fore       | 3        | 320 kB |
-| soundscape | none     | 0      |
+| soundscape | 1        | 121 kB |
 | elemental  | none     | 0      |
 
-All together 0.9 MB; a visitor loads only the open project's, and each picture only when it is near the visible part of the strip. The largest single file is 131 kB.
+All together 1.0 MB; a visitor loads only the open project's, and each picture only when it is near the visible part of the strip. The largest single file is 131 kB.
 
 ## What keeps it cheap
 

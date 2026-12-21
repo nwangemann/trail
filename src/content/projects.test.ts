@@ -48,8 +48,8 @@ describe('projects', () => {
       }
       expect(new Set(p.screenshots.map((s) => s.src)).size).toBe(p.screenshots.length);
     }
-    // Four of the six show pictures.
-    expect(PROJECTS.filter((p) => p.screenshots.length > 0).length).toBeGreaterThanOrEqual(4);
+    // Five of the six show pictures.
+    expect(PROJECTS.filter((p) => p.screenshots.length > 0).length).toBeGreaterThanOrEqual(5);
   });
 
   it('gives a repository with no entry no screenshots', () => {

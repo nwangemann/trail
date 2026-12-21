@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- soundscape is one of the six projects, in the first wagon: a sound wave of glowing bars over a small stage. It replaces an earlier project, whose model and screenshots are gone.
+- soundscape is one of the six projects, in the first wagon: a sound wave of glowing bars over a small stage, and its panel shows the picture from its README. It replaces an earlier project, whose model and screenshots are gone.
 - The name on each wagon's board stands clear of the wheels; longer names were partly hidden.
 - The resume text uses American spelling and DevMountain's own name, and the student stop shows its start date alone.
 
