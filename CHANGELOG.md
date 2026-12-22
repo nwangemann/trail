@@ -12,6 +12,8 @@
 - The resume and the scene cross-fade over 0.6 s; under reduced motion, a 0.3 s fade in place of a cut.
 - The page paints sooner: its stylesheet is part of the page, so the first paint needs the HTML alone (about 0.2 s on a slow connection, from 0.37 s), and the 3D scene's code is asked for before that paint, not after it.
 - On a repeat visit the 3D scene appears about 0.3 s sooner (0.67 s on a slow connection, from 0.96 s): its code is shown the moment it arrives.
+- Frame cost is measured with the GPU's own timer. The earlier figure of about 4 ms missed the GPU's part: a frame costs about 5 ms or less in the camp and the town, and up to about 9 ms on the opening view. The scene itself costs what it did.
+- `npm run perf` also holds the scene's first frame on a slow connection to 2.5 s, and the longest stop of the page on a slow processor to 0.2 s.
 - `npm run screenshots` runs on Linux as well as macOS, takes the folder that holds the projects' repositories as an argument, writes a picture only when its source has changed, and records the pictures' sizes itself (`src/content/screenshots.json`).
 - The refresh-projects workflow also refreshes the screenshots, from the projects' own repositories, and commits a picture only when its source has changed.
 

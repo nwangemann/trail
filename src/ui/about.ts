@@ -21,7 +21,10 @@ export const ABOUT = {
     { label: 'JavaScript before the resume is interactive', value: '73 kB gzipped' },
     { label: 'All JavaScript, with the scene', value: '285 kB gzipped' },
     { label: 'Draw calls, busiest moment', value: '147' },
-    { label: 'Frame work, 95th percentile, on a recent laptop', value: 'about 4 ms or less' },
+    {
+      label: 'Frame work, 95th percentile, on a recent laptop',
+      value: 'about 5 ms; 9 ms on the opening view',
+    },
   ] as readonly { label: string; value: string }[],
   /** Links to the source and the documents, which open in a new tab. */
   links: [

@@ -11,6 +11,9 @@ import { REVEAL } from '../../src/core/reveal.ts';
 /** Budgets from docs/standards.md, on the "fast connection" profile. */
 const RESUME_PAINT_BUDGET_MS = 1000;
 const SCENE_DRAWN_BUDGET_MS = 2000;
+/** The same on the slow connection, and the longest stop of the page on a processor slowed 4x. */
+const SLOW_SCENE_DRAWN_BUDGET_MS = 2500;
+const LONG_TASK_BUDGET_MS = 200;
 /** Frame work, GPU included: it must leave most of a 60 Hz frame (16.7 ms) free. */
 const FRAME_WORK_BUDGET_MS = 8;
 const DRAW_CALL_BUDGET = 150;
@@ -22,7 +25,7 @@ const REVEAL_MS = REVEAL.end * 1000 + 300;
 const FAR_MOVE_MS = 4500;
 /** Fast connection: 20 Mbps down, 5 Mbps up, 40 ms round trip. Held to the budget. */
 const FAST = { latency: 40, downloadThroughput: (20e6 / 8) | 0, uploadThroughput: (5e6 / 8) | 0 };
-/** Slow connection, Lighthouse's mobile profile. Reported only. */
+/** Slow connection, Lighthouse's mobile profile. */
 const SLOW = {
   latency: 150,
   downloadThroughput: (1.6e6 / 8) | 0,
@@ -42,22 +45,42 @@ interface LoadNumbers {
   resumePainted: number;
   sceneChunkEnd: number;
   sceneDrawn: number;
+  /** When the page gave way to the scene: after its cue, on a page nobody has touched. */
+  opened: number;
 }
 
-// Wraps requestAnimationFrame so each frame's work, GPU included (`gl.finish`), can be timed on
-// demand, and counts draw calls per timed frame.
+// Wraps requestAnimationFrame so each frame's work can be timed on demand, and counts draw calls
+// per timed frame. A frame's work is the time its script takes plus the GPU's own time for what it
+// drew, from a timer query (`EXT_disjoint_timer_query_webgl2`). `gl.finish()` is not a way to time
+// the GPU: Chromium returns from it at once, before the drawing is done.
 const INIT = () => {
   const w = window as unknown as Record<string, unknown>;
   w.perfFrames = null;
   w.perfCalls = null;
+  /** The timed frames, once the GPU has answered for each; timing stops. */
+  w.perfTake = async () => {
+    const taken = w.perfFrames as { script: number; query: WebGLQuery }[];
+    const calls = w.perfCalls as number[];
+    w.perfFrames = null;
+    const gl = hooked!;
+    const frames: number[] = [];
+    for (const { script, query } of taken) {
+      while (!gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE))
+        await new Promise((done) => setTimeout(done, 4));
+      frames.push(script + (gl.getQueryParameter(query, gl.QUERY_RESULT) as number) / 1e6);
+      gl.deleteQuery(query);
+    }
+    return { frames, calls };
+  };
   let hooked: WebGL2RenderingContext | null = null;
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (cb) =>
     raf((t) => {
-      const frames = w.perfFrames as number[] | null;
+      const frames = w.perfFrames as { script: number; query: WebGLQuery }[] | null;
       if (!frames) return cb(t);
       const gl = document.querySelector('canvas')?.getContext('webgl2') ?? null;
-      if (gl && gl !== hooked) {
+      if (!gl) return cb(t);
+      if (gl !== hooked) {
         hooked = gl;
         for (const name of [
           'drawElements',
@@ -72,11 +95,17 @@ const INIT = () => {
           };
         }
       }
+      const timer = gl.getExtension('EXT_disjoint_timer_query_webgl2') as {
+        TIME_ELAPSED_EXT: number;
+      } | null;
+      if (!timer) throw new Error('This browser has no GPU timer: frame work cannot be measured.');
+      const query = gl.createQuery();
       w.perfCallCount = 0;
       const start = performance.now();
+      gl.beginQuery(timer.TIME_ELAPSED_EXT, query);
       cb(t);
-      gl?.finish();
-      frames.push(performance.now() - start);
+      gl.endQuery(timer.TIME_ELAPSED_EXT);
+      frames.push({ script: performance.now() - start, query });
       (w.perfCalls as number[]).push(w.perfCallCount as number);
     });
 };
@@ -88,10 +117,12 @@ async function loadNumbers(page: Page): Promise<LoadNumbers> {
     const scene = entries.find((e) => /\/Scene-[^/]+\.js$/.test(e.name));
     const paint = performance.getEntriesByName('first-contentful-paint')[0];
     const drawn = performance.getEntriesByName('trail:scene-drawn')[0];
+    const opened = performance.getEntriesByName('trail:opened')[0];
     return {
       resumePainted: Math.round(paint?.startTime ?? 0),
       sceneChunkEnd: Math.round(scene?.responseEnd ?? 0),
       sceneDrawn: Math.round(drawn?.startTime ?? 0),
+      opened: Math.round(opened?.startTime ?? 0),
     };
   });
 }
@@ -121,11 +152,20 @@ async function measureLoad(page: Page, network: typeof FAST, label: string) {
   const result = {
     medianResumePainted: median(runs.map((r) => r.resumePainted)),
     medianSceneDrawn: median(runs.map((r) => r.sceneDrawn)),
+    medianOpened: median(runs.map((r) => r.opened)),
     runs,
   };
   console.log(`${label} ${JSON.stringify(result)}`);
   return result;
 }
+
+/** Ends the timing and returns each timed frame's work in milliseconds, and its draw calls. */
+const takeFrames = (page: Page) =>
+  page.evaluate(() =>
+    (
+      window as unknown as { perfTake: () => Promise<{ frames: number[]; calls: number[] }> }
+    ).perfTake(),
+  );
 
 /** Starts timing frames, runs `act`, and returns the frame-work and draw-call numbers. */
 async function timeFrames(page: Page, label: string, act: () => Promise<void>) {
@@ -135,12 +175,7 @@ async function timeFrames(page: Page, label: string, act: () => Promise<void>) {
     w.perfCalls = [];
   });
   await act();
-  const { frames, calls } = await page.evaluate(() => {
-    const w = window as unknown as { perfFrames: number[]; perfCalls: number[] };
-    const out = { frames: w.perfFrames, calls: w.perfCalls };
-    (window as unknown as Record<string, unknown>).perfFrames = null;
-    return out;
-  });
+  const { frames, calls } = await takeFrames(page);
   const sorted = frames.toSorted((a, b) => a - b);
   const result = {
     frames: sorted.length,
@@ -151,8 +186,9 @@ async function timeFrames(page: Page, label: string, act: () => Promise<void>) {
   };
   console.log(`${label} ${JSON.stringify(result)}`);
   expect(result.frames).toBeGreaterThan(30);
-  expect(result.p95Ms).toBeLessThan(FRAME_WORK_BUDGET_MS);
-  expect(result.drawCalls).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+  // Soft, so that one view over its budget does not keep the others from being measured.
+  expect.soft(result.p95Ms, label).toBeLessThan(FRAME_WORK_BUDGET_MS);
+  expect.soft(result.drawCalls, label).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
   return result;
 }
 
@@ -179,6 +215,49 @@ test('load on a slow connection', async ({ page }) => {
   test.setTimeout(240_000);
   const load = await measureLoad(page, SLOW, 'perf:load-slow');
   expect(load.medianSceneDrawn).toBeGreaterThan(0);
+  expect(load.medianSceneDrawn).toBeLessThan(SLOW_SCENE_DRAWN_BUDGET_MS);
+});
+
+test('the longest stop of the page while it loads, on a slow processor', async ({
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(240_000);
+  const runs: number[][] = [];
+  // The first load of a fresh browser pays for the GPU process: it is not counted.
+  for (let i = 0; i <= RUNS; i++) {
+    // A context of its own for each load: a second load in the same one runs code the browser has
+    // already compiled, which a first visit does not have.
+    const context = await browser.newContext({
+      baseURL: baseURL!,
+      viewport: { width: 1280, height: 720 },
+      deviceScaleFactor: 2,
+    });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      const stops: number[] = [];
+      (window as unknown as Record<string, unknown>).perfStops = stops;
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) stops.push(Math.round(e.duration));
+      }).observe({ type: 'longtask', buffered: true });
+    });
+    const client = await context.newCDPSession(page);
+    await client.send('Network.enable');
+    await client.send('Network.setCacheDisabled', { cacheDisabled: true });
+    await client.send('Network.emulateNetworkConditions', { offline: false, ...SLOW });
+    await client.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await page.goto('/');
+    await loadNumbers(page);
+    await page.waitForTimeout(1000);
+    const stops = await page.evaluate(
+      () => (window as unknown as { perfStops: number[] }).perfStops,
+    );
+    if (i > 0) runs.push(stops);
+    await context.close();
+  }
+  const longest = median(runs.map((r) => Math.max(0, ...r)));
+  console.log(`perf:long-tasks ${JSON.stringify({ longest, runs })}`);
+  expect(longest).toBeLessThan(LONG_TASK_BUDGET_MS);
 });
 
 test('frame work and draw calls at every station', async ({ page }) => {
@@ -242,10 +321,7 @@ test('frame work during the reveal', async ({ page }) => {
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
   // The whole reveal: the crest, the letters lighting, the words and the three glows.
   await page.waitForTimeout(REVEAL_MS);
-  const { frames, calls } = await page.evaluate(() => {
-    const w = window as unknown as { perfFrames: number[]; perfCalls: number[] };
-    return { frames: w.perfFrames, calls: w.perfCalls };
-  });
+  const { frames, calls } = await takeFrames(page);
   // The first frames compile shaders and upload geometry: reported, with only the draw calls
   // and the steady part held to the budget.
   const steady = frames.slice(20).toSorted((a, b) => a - b);

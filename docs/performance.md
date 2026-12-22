@@ -5,94 +5,87 @@ Measured numbers for the production build, and how to take them again. The budge
 ## How to measure
 
 - `npm run perf` builds the app, serves it with `vite preview` and runs `e2e/perf/perf.spec.ts` in Chromium on the GPU, one test at a time, at twice the CSS resolution (a laptop's Retina screen) with the adaptive resolution pinned (`?quality=off`). It is not part of `npm run test:e2e`: run it before and after any change that could cost load or frame time.
-- **Load** is taken three times with the cache off, on a "fast connection" (20 Mbps down, 40 ms round trip) and on Lighthouse's slow mobile profile (1.6 Mbps, 150 ms). Two moments are read: the first paint (first contentful paint: the loading sky with the name, or the resume where the scene cannot load; both are in the HTML, ADR 5) and the scene drawn (the mark `trail:scene-drawn`, two frames after the renderer is ready, which is when the resume gives way to the scene).
-- **Frame work** is the time one frame takes from the start of its callback to the end of the GPU's work (`gl.finish`), so it is the cost of a frame, not the display's refresh interval. Draw calls are counted at the WebGL calls themselves.
+- **Load** is taken three times with the cache off, on a "fast connection" (20 Mbps down, 40 ms round trip) and on Lighthouse's slow mobile profile (1.6 Mbps, 150 ms). Three moments are read: the first paint (first contentful paint: the resume, which is in the HTML, ADR 5), the scene ready (the mark `trail:scene-drawn`: its first frames are drawn, behind the resume) and the scene opened (`trail:opened`: the resume gives way to it).
+- **The longest stop** is the longest stretch in which the page's main thread is busy and cannot answer a scroll or a key (the browser's own "long task"), on the slow connection with the processor slowed four times. Each load is a first visit in a browser context of its own, since a browser that has run the code before starts it faster.
+- **Frame work** is the time a frame's script takes plus the GPU's own time for what it drew, from a timer query (`EXT_disjoint_timer_query_webgl2`), so it is the cost of a frame, not the display's refresh interval. `gl.finish()` does not serve for this: Chromium returns from it before the drawing is done. Draw calls are counted at the WebGL calls themselves.
 - `npm run size:check` reports the gzipped JavaScript and where it goes by package.
 - In the browser, `?perf` shows draw calls, triangles, frame interval and the pixel ratio over the scene.
 
 ## Results
 
-Taken on 2026-12-17 on a Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×. Ranges are across three runs.
+Taken on 2026-12-22 on an Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×.
 
 ### Load
 
-| Connection      | First paint    | Scene drawn    | Budget        |
-| --------------- | -------------- | -------------- | ------------- |
-| Fast (20 Mbps)  | 0.11 to 0.12 s | 0.38 to 0.40 s | 1 s and 2 s   |
-| Slow (1.6 Mbps) | 0.38 to 0.39 s | 2.11 s         | reported only |
+Cache off, a first visit each time, the median of three runs, in seconds from the start of navigation. The slower processors are the browser's own throttle (4× and 6×), standing in for a mid-range and a low-end phone.
 
-The page asks for the scene's two chunks itself, from the script in its head, instead of waiting for the entry script to ask: on a fast connection that took the scene from about 0.44 s to 0.38 s. The table is from before the stylesheet went into the page; "Load, by stage" below has the first paint since. The first load of a fresh browser also starts its GPU process, which can add more than a second to that run. On the slow connection the scene's chunk (three.js) is what the two seconds are spent on; the loading sky with the name is on screen throughout, with a link to the plain resume on it.
+| Profile                         | First paint | Scene ready | Scene opened | Longest stop | Budget                     |
+| ------------------------------- | ----------- | ----------- | ------------ | ------------ | -------------------------- |
+| Fast (20 Mbps, 40 ms)           | 0.09        | 0.42        | 1.02         | under 0.05   | first paint 1 s, ready 2 s |
+| Slow (1.6 Mbps, 150 ms)         | 0.23        | 2.05        | 2.65         | under 0.05   | ready 2.5 s                |
+| Slow, processor 4× slower       | 0.30        | 2.43        | 3.03         | 0.15         | longest stop 0.2 s         |
+| Fast, processor 6× slower       | 0.26        | 1.37        | 1.97         | 0.23         | none                       |
+| Slow, second visit (cache warm) | 0.18        | 0.67        | 1.27         | under 0.05   | none                       |
+
+The scene opens 0.6 s after it is ready, because the loading mark first says that it is about to. A scene ready within 0.4 s opens at once with no mark, which on a fast connection happens from the second load in a running browser on. A visitor who is reading keeps the resume until they press Open. The first load of a fresh browser also starts its GPU process, which can add more than a second to that run.
 
 ### Load, by stage
 
-Taken on 2026-12-22 on the same machine, 1280 × 720 at 2×, cache off, the median of three runs, in seconds from the start of navigation. The machine was busy with other work throughout (a load average of 30 to 55), so read each figure as within about a tenth. The page marks each stage of the scene's start (`performance.mark('trail:<stage>')`, `src/state/stages.ts`): `shell` when the page's own script has run, `scene-chunk` when the scene's code has run, `canvas` when the renderer exists, `mounted` when the whole scene is in place, `compiled` when the shaders compiled ahead are ready, and `reveal` when the reveal at home begins; `scene-drawn` is two frames after the renderer. The slower processors are the browser's own throttle (4× and 6×), standing in for a mid-range and a low-end phone.
+The same runs. The page marks each stage of the scene's start (`performance.mark('trail:<stage>')`, `src/state/stages.ts`): `shell` when the page's own script has run, `scene-chunk` when the scene's code has run, `canvas` when the renderer exists, `mounted` when the last of the scene's five steps is in place, `compiled` when the shaders compiled ahead are ready, and `reveal` when the reveal at home begins. `scene-drawn` is two frames after `mounted`, and `opened` is when the page shows the scene.
 
-| Profile                         | First paint | Page's script run | Scene's code arrived | Code run | Renderer | First frames | Long tasks from the scene's code arriving |
-| ------------------------------- | ----------- | ----------------- | -------------------- | -------- | -------- | ------------ | ----------------------------------------- |
-| Fast (20 Mbps, 40 ms)           | 0.12        | 0.15              | 0.25                 | 0.29     | 0.40     | 0.44         | 0.06                                      |
-| Slow (1.6 Mbps, 150 ms)         | 0.37        | 1.00              | 1.95                 | 1.99     | 2.12     | 2.16         | 0.09                                      |
-| Slow, processor 4× slower       | 0.42        | 1.06              | 1.97                 | 2.14     | 2.42     | 2.61         | 0.16, 0.28, 0.07                          |
-| Fast, processor 6× slower       | 0.22        | 0.31              | 0.30                 | 0.66     | 1.42     | 1.72         | 0.27, 0.45, 0.16                          |
-| Slow, second visit (cache warm) | 0.34        | 0.35              | from cache           | 0.52     | 0.91     | 0.96         | none over 0.05                            |
+| Profile                         | Page's script run | Scene's code run | Renderer | Whole scene mounted | Scene ready | Long tasks                  |
+| ------------------------------- | ----------------- | ---------------- | -------- | ------------------- | ----------- | --------------------------- |
+| Fast                            | 0.18              | 0.26             | 0.35     | 0.38                | 0.42        | none                        |
+| Slow                            | 1.14              | 1.88             | 1.97     | 2.01                | 2.05        | none                        |
+| Slow, processor 4× slower       | 1.19              | 2.01             | 2.16     | 2.31                | 2.43        | 0.15, 0.08, 0.05            |
+| Fast, processor 6× slower       | 0.34              | 0.64             | 0.90     | 1.16                | 1.37        | 0.23, 0.13, four under 0.09 |
+| Slow, second visit (cache warm) | 0.35              | 0.53             | 0.62     | 0.63                | 0.67        | none                        |
 
-- **On a slow connection the wait is the download.** The HTML is there at 0.19 s; the first paint waits a further 0.18 s for the stylesheet, and the scene's code is asked for only after that paint. The scene's code then takes 1.6 of the 2.16 s.
-- **On a slow processor it is the main thread.** Between the scene's code arriving and the first frames there are three long tasks: running the code, building the scene, and the first draw. At 4× the longest is 0.28 s; at 6×, 0.45 s.
-- **Nothing stalls after the first frames.** The shaders compiled ahead are ready within a few milliseconds of the first frames on every profile, and no long task falls in the 4.5 s after them, which is the whole reveal.
-- **A second visit** downloads nothing (the host answers each file "not changed"), and still takes 0.4 s from the scene's code to the renderer with no long task in it.
-
-After the stylesheet went into the page and the scene's request moved ahead of the first paint (2026-12-22), the same run, taken twice in turn with the build before it:
-
-| Profile                   | First paint      | Scene's code asked for | First frames     |
-| ------------------------- | ---------------- | ---------------------- | ---------------- |
-| Fast                      | 0.08 (from 0.14) | 0.05 (from 0.11)       | 0.43 (from 0.45) |
-| Slow                      | 0.21 (from 0.37) | 0.18 (from 0.36)       | 2.13 (from 2.16) |
-| Slow, processor 4× slower | 0.28 (from 0.42) | 0.21 (from 0.38)       | 2.61 (from 2.66) |
-| Slow, second visit        | 0.19 (from 0.34) | 0.18 (from 0.33)       | 0.98 (from 0.98) |
-
-The first paint now needs the HTML alone. The scene's first frames barely move: on a slow connection the scene's code and the page's own script share one connection's worth of bytes, so asking sooner changes the order they arrive in and not the total. The differences in the last column are within what two runs of the same build give.
-
-The scene's two chunks are then shown the moment they arrive (`src/ui/useChunk.ts`) and no longer through React's `lazy` and `Suspense`, which hold back a suspended part for up to 0.3 s after its placeholder last showed. That wait was the unexplained 0.4 s of the second visit. Taken twice in turn with the build before it, the machine quieter than above (a load average of 6 to 8):
-
-| Profile            | Scene's code run | Renderer         | First frames     |
-| ------------------ | ---------------- | ---------------- | ---------------- |
-| Fast               | 0.26 (from 0.26) | 0.38 (from 0.38) | 0.42 (from 0.42) |
-| Slow, second visit | 0.53 (from 0.53) | 0.63 (from 0.93) | 0.67 (from 0.96) |
-
-A second visit on a slow connection reaches its first frames 0.3 s sooner. A first visit is unchanged: there the scene's code arrives after the wait would have ended anyway.
+- **The first paint needs the HTML alone.** The page's stylesheet is in it, and the resume is what it shows.
+- **On a slow connection the wait is the download.** The script in the page's head asks for the scene's two chunks before the first paint, and they share the connection with the page's own script; from the scene's code running to its first frames is under 0.2 s.
+- **On a slow processor it is the main thread**, in short pieces. The longest at 4× is running the scene's code (0.15 s). Building the scene, once a single stop of 0.23 s, is spread over five tasks (`Parts` in `scene/Scene.tsx`).
+- **Nothing stalls after the first frames.** The shaders compiled ahead are ready by then on every profile, and no long task falls in the 4.5 s after them, which is the whole reveal.
+- **A second visit** downloads nothing (the host answers each file "not changed"). The chunks are shown the moment they arrive (`src/ui/useChunk.ts`) and not through React's `lazy` and `Suspense`, which hold a suspended part back for up to 0.3 s.
 
 ### Frames at rest
 
-| View                  | Frame work, 95th percentile | Draw calls |
-| --------------------- | --------------------------- | ---------- |
-| Home (the overlook)   | 3.4 to 4.1 ms               | 86         |
-| Career overview       | 3.3 to 4.0 ms               | 85         |
-| A career stop (seven) | 2.5 to 4.0 ms               | 37 to 57   |
-| Projects overview     | 3.6 to 4.2 ms               | 118        |
-| A project (six)       | 2.2 to 3.6 ms               | 17 to 54   |
-| Contact               | 3.0 to 3.8 ms               | 89         |
+Ranges are across three runs.
 
-Budget: 8 ms at the 95th percentile and 150 draw calls, in any view. A view's frame work varies by about a millisecond from run to run on this machine, with the same draw calls each time, which points at the browser's own scheduling and not the scene.
+| View                  | Frame work, median | Frame work, 95th percentile | Draw calls |
+| --------------------- | ------------------ | --------------------------- | ---------- |
+| Home (the overlook)   | 4.0 to 4.9 ms      | 8.2 to 8.9 ms               | 87         |
+| Career overview       | 1.7 to 3.1 ms      | 2.9 to 4.1 ms               | 85         |
+| A career stop (seven) | 1.7 to 2.5 ms      | 2.4 to 4.5 ms               | 37 to 57   |
+| Projects overview     | 2.6 to 2.7 ms      | 3.3 to 4.8 ms               | 117        |
+| A project (six)       | 1.4 to 2.9 ms      | 2.4 to 5.4 ms               | 17 to 54   |
+| Contact               | 2.3 to 2.4 ms      | 2.6 to 3.4 ms               | 88         |
 
-Home is the widest view: the whole basin, the town and the name on the horizon. It stays at 86 draw calls because small detail (names on boards, the models on the wagons, mileposts) is drawn only for a camera within 70 m of it.
+Budget: 8 ms at the 95th percentile and 150 draw calls, in any view. **Home is over it, by up to a millisecond;** every other view is well inside. It still leaves close to half of a 60 Hz frame free.
+
+The GPU's time depends on the clock it runs at, which the system lowers when there is little to draw, and on what other applications draw: the same view at home has frames from 2.7 ms to over 9 ms within one run, and its median falls from about 5 to about 3.5 ms when the GPU is kept busy. The build of 0.7.0, timed in turn with this one, costs the same.
+
+Earlier versions of this page gave 4 ms for home. Those figures came from `gl.finish()`, and are not comparable.
+
+Home is the widest view: the whole basin, the town and the name on the horizon. It stays at 87 draw calls because small detail (names on boards, the models on the wagons, mileposts) is drawn only for a camera within 70 m of it.
 
 ### Frames during a move
 
 Each of these includes the rider's ride and the camera following him. The moves to and from home are the descent from the rim and the way back up, about three seconds each.
 
-| Move                                           | Frame work, 95th percentile | Slowest frame            | Most draw calls |
-| ---------------------------------------------- | --------------------------- | ------------------------ | --------------- |
-| The reveal at home (after the first 20 frames) | 3.4 to 3.6 ms               | 13 ms (the first frames) | 89              |
-| Home down to the current role                  | 3.3 to 4.0 ms               | 10 to 17 ms              | 147             |
-| Along the whole street                         | 2.7 to 3.2 ms               | 7.2 to 9.5 ms            | 58              |
-| To the projects overview                       | 2.8 to 3.6 ms               | 4.1 to 7.3 ms            | 113             |
-| Across the wagon circle                        | 2.6 to 2.7 ms               | 3.8 to 5.9 ms            | 113             |
-| A project back up to home                      | 3.0 to 3.5 ms               | 4.3 to 6.5 ms            | 126             |
-| Home down to a project                         | 3.0 to 3.3 ms               | 4.5 to 4.8 ms            | 129             |
-| The current role back up to home               | 3.1 to 3.5 ms               | 4.6 to 5.2 ms            | 118             |
+| Move                                           | Frame work, 95th percentile | Slowest frame  | Most draw calls |
+| ---------------------------------------------- | --------------------------- | -------------- | --------------- |
+| The reveal at home (after the first 20 frames) | 7.5 to 8.6 ms               | 19 to 28 ms    | 90              |
+| Home down to the current role                  | 7.6 to 9.3 ms               | 23 to 61 ms    | 147             |
+| Along the whole street                         | 3.8 to 4.5 ms               | 7.3 to 8.7 ms  | 58              |
+| To the projects overview                       | 3.3 to 3.9 ms               | 4.3 to 7.2 ms  | 113             |
+| Across the wagon circle                        | 3.4 to 5.4 ms               | 6.9 to 10.4 ms | 113             |
+| A project back up to home                      | 7.6 to 8.7 ms               | 11 to 15 ms    | 126             |
+| Home down to a project                         | 6.0 to 7.2 ms               | 8.0 to 9.7 ms  | 128             |
+| The current role back up to home               | 7.0 to 8.8 ms               | 9.8 to 13 ms   | 116             |
 
-The adaptive resolution stayed at the device's full pixel ratio throughout.
+The moves that show the view from the rim cost what home costs. The adaptive resolution stayed at the device's full pixel ratio throughout.
 
-The descent to the current role is the busiest moment, 147 draw calls against the budget of 150: part-way down, the camera is near enough to the camp and the street for their detail to be drawn while the far land is still in view. Its slowest frame is the one that first draws that detail, when the names' textures are uploaded; it is about one 60 Hz frame.
+The descent to the current role is the busiest moment, 147 draw calls against the budget of 150: part-way down, the camera is near enough to the camp and the street for their detail to be drawn while the far land is still in view. Its slowest frame is the one that first draws that detail, when the names' textures are uploaded; it takes from one and a half to four 60 Hz frames, once.
 
 Every visible material compiles as soon as the scene mounts (`compileAsync` in `scene/Scene.tsx`), in parallel, instead of on the frame that first draws it. It does so only where the browser compiles in parallel (`KHR_parallel_shader_compile`); without that, compiling everything at once would hold back the first frame, and each material compiles when first drawn as before. Compiling ahead took the slowest frame of the page's opening from about 49 ms to about 24 ms, measured the same day with and without it on the earlier fireside home.
 
@@ -103,7 +96,7 @@ Every visible material compiles as soon as the scene mounts (`compileAsync` in `
 | JavaScript before the resume is interactive | 73 kB   | 74 kB   | 80 kB  |
 | All JavaScript, with the scene              | 285 kB  | 287 kB  | 320 kB |
 
-three.js is 133 kB of it, React Three Fiber 51 kB, React 67 kB and the app 48 kB (each gzipped alone). `index.html` is 20 kB (7.5 kB gzipped) with the resume, the loading sky's name and the page's stylesheet in it (5 kB, 1.9 kB gzipped); the scene interface's 11 kB of styles comes with its chunk.
+three.js is 114 kB of it, React Three Fiber 51 kB, React 67 kB and the app 49 kB (each gzipped alone). `index.html` is 25 kB (8.7 kB gzipped) with the resume, the name's letters and the page's stylesheet in it (9.6 kB, 3 kB gzipped alone); the scene interface's 11 kB of styles comes with its chunk.
 
 ### Memory
 
@@ -137,6 +130,7 @@ All together 1.0 MB; a visitor loads only the open project's, and each picture o
 - **State swaps, it does not rebuild.** Lit and dark windows, the figure's kit at each stage and lit mileposts are prebuilt geometries or materials that are switched.
 - **Nothing is drawn that cannot be read.** Names on boards, the models on the wagons and the mileposts are drawn only for a camera within 70 m (`scene/Near.tsx`); milepost lettering and the glow round the street lanterns only in the career space. From further off they are a few pixels.
 - **Shadows without shadow maps.** A dark oval under each thing; the wagons' six are one mesh.
+- **The scene mounts in steps.** Five tasks in place of one, all before the first frame, so the resume still answers a scroll or a key while the scene is built on a slow processor.
 - **Shaders compile ahead.** Where the browser compiles in parallel, every visible material compiles once the scene mounts, so no frame waits for a shader the first time something comes into view.
 - **No per-frame allocation.** Frame code mutates refs and reused objects.
 - **The frame loop stops** while the page is hidden or the graphics context is lost.

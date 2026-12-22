@@ -73,3 +73,12 @@ The resume is readable while the scene loads, so some visitors are reading it wh
 - No mark before 0.4 s: a scene ready sooner opens without a mark and without a cue, since a mark that shows for a few frames reads as a fault.
 - At 4 s the mark says the resume on the page is complete; at 10 s it offers to keep waiting or to stay on the plain page. No new stage for 30 s in a visible page is a failed start, and so is a chunk that does not arrive: one line says so. A hidden page's time does not count, because a hidden page draws nothing.
 - Where `navigator.connection` reports `saveData` or a 2G connection, the scene is offered with its size and not fetched. The check is in the head script, so not even the early requests go out.
+
+## Amendment, 2026-12-22: the scene mounts in steps
+
+The resume is in use while the scene starts, so the start must not hold the page still. On a processor slowed four times, building the whole scene in one go stopped it for 0.23 s.
+
+- The scene's parts mount in five steps, each a task of its own (`Parts` in `scene/Scene.tsx`). Between two steps the browser can answer a scroll or a key.
+- The first frame waits for the last step. The frame loop starts, and the scene can become ready, only when everything is in place, so a half-built scene is never drawn.
+- The parts mount in the order they had before, because frame callbacks of one priority run in the order they mounted.
+- The price is 0.02 to 0.06 s more before the first frame. The longest stop is held by a budget (`docs/standards.md`).

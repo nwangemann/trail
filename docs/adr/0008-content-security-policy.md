@@ -39,3 +39,7 @@ form-action 'self'
 ## Amendment, 2026-12-22: the page's stylesheet
 
 The build now places the page's stylesheet in the page (ADR 5). It is hashed like the inline script, and `style-src` names it: `style-src 'self' 'sha256-…' 'unsafe-hashes' 'sha256-…'`. `'self'` stays, for the stylesheet that arrives with the scene's interface.
+
+## Amendment, 2026-12-22: no style attributes left
+
+The loading sky, the loading line's `--filled` and the widths of the name's words, named in the context above, are gone (ADR 5). The built page has no style attribute, so the policy names only the inline script and the stylesheet by hash. The build still hashes a style attribute if one returns.

@@ -2,7 +2,7 @@
  * The moments of the scene's start, in order: the page's own script has run, the scene's code
  * has arrived, the renderer exists, the whole scene has mounted, its shaders have compiled, and
  * the reveal at home has begun. Each is marked once (`performance.mark('trail:<stage>')`), for
- * the load measurements; the first frames have their own mark in `state/visibility.ts`.
+ * the load measurements; the first frames and the opening have their own marks in `state/visibility.ts`.
  *
  * The loading mark's line counts them: the script in `index.html` sets `data-stage="1"` on the
  * root element (the page is here) and each stage reached before the reveal adds one, so the
