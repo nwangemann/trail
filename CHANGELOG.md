@@ -8,6 +8,7 @@
 - The loading mark says more on a long wait: its line fills by the real stages of the start, at 4 s it adds that the resume on the page is complete, and at 10 s it offers to keep waiting or to stay on the plain page. A scene that fails to load, or stops for 30 s, leaves one line saying so. A scene that is ready within 0.4 s shows no mark.
 - A visitor whose browser asks to save data, or reports a 2G connection, is offered the 3D view with its size (about 210 KB); nothing of it is fetched until they ask.
 - The 3D scene's code is 19 kB smaller (285 kB gzipped in all, from 304): the build leaves out the shader text of three.js materials and features the scene never uses. The picture is unchanged.
+- The page answers sooner while the 3D scene is built on a slow processor: the scene is put together in five short steps in place of one long one (the longest stop is 0.14 s, from 0.23, on a processor slowed four times).
 - The resume and the scene cross-fade over 0.6 s; under reduced motion, a 0.3 s fade in place of a cut.
 - The page paints sooner: its stylesheet is part of the page, so the first paint needs the HTML alone (about 0.2 s on a slow connection, from 0.37 s), and the 3D scene's code is asked for before that paint, not after it.
 - On a repeat visit the 3D scene appears about 0.3 s sooner (0.67 s on a slow connection, from 0.96 s): its code is shown the moment it arrives.
