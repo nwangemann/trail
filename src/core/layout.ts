@@ -368,6 +368,29 @@ export function waypoints(stops: number): readonly Waypoint[] {
   ];
 }
 
+/** A box on the screen, CSS pixels from the window's corner. */
+export interface ScreenBox {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** A place's name keeps this far above home's title and facts, CSS pixels. */
+const LABEL_GAP_PX = 6;
+
+/**
+ * How far down the window a label is pinned so that it does not lie on `block`: `y` itself
+ * where they are apart, and otherwise the height that sets the label just above the block.
+ * `label` is the label's box measured from its pin.
+ */
+export function labelClearOf(x: number, y: number, label: ScreenBox, block: ScreenBox): number {
+  const beside = x + label.right <= block.left || x + label.left >= block.right;
+  const above = y + label.bottom + LABEL_GAP_PX <= block.top;
+  const under = y + label.top >= block.bottom;
+  return beside || above || under ? y : block.top - LABEL_GAP_PX - label.bottom;
+}
+
 /** Where the lights stand (the scene sets their color and strength). */
 export const LIGHTS = {
   /** The fire's light is this high above `CAMP.fire`… */

@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { PROFILE } from '../content/resume.ts';
 import { revealWords, subscribeReveal } from '../state/reveal.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
+import { keepClearOf } from '../state/waypoints.ts';
 
 /**
  * The page's heading. At home the scene shows the name itself, on the horizon, so the heading
@@ -20,7 +21,7 @@ export function TitleBlock() {
     );
   }
   return (
-    <header className={shown ? 'lower-third' : 'lower-third before-reveal'}>
+    <header ref={keepClearOf} className={shown ? 'lower-third' : 'lower-third before-reveal'}>
       <h1 className="visually-hidden">{PROFILE.name}</h1>
       <p className="title">
         {PROFILE.title} · {PROFILE.location}

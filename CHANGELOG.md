@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- On a short phone screen the name Projects in the valley no longer lies on the title line: it stands just above it.
+
 ## 0.8.0 — 2026-12-22
 
 - The plain resume has a first view of its own: the overlook as a still picture, with the name on the horizon in the scene's letters and the title and summary on the ground below. Under it the resume is set as a page, with the facts as tiles and dates in their own column. Print is unchanged.

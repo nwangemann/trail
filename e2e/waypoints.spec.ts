@@ -47,6 +47,29 @@ test('each place is named at home, and the names are not a second set of links',
   await expect(page.locator('.waypoint')).toHaveCount(0);
 });
 
+for (const [width, height] of [
+  [393, 659],
+  [360, 640],
+  [320, 568],
+] as const) {
+  test(`no name lies on the title and facts at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await home(page);
+    await place(page, 'projects', 0);
+    const title = (await page.locator('.lower-third').boundingBox())!;
+    for (const space of ['career', 'projects']) {
+      const name = page.locator(`.waypoint[data-space="${space}"] > span`);
+      await expect(name).toBeInViewport();
+      await expect
+        .poll(async () => {
+          const box = (await name.boundingBox())!;
+          return box.y + box.height;
+        }, space)
+        .toBeLessThanOrEqual(title.y);
+    }
+  });
+}
+
 test('a press on the street opens the career at the current role', async ({ page, isMobile }) => {
   await home(page);
   const at = await place(page, 'career', 16);

@@ -40,6 +40,7 @@ import {
   streetCenterX,
   wagonBearing,
   wagonPlacement,
+  labelClearOf,
   waypoints,
   type StationContext,
   type Vec3,
@@ -852,6 +853,24 @@ describe('the valley as the menu', () => {
         expect(down, where).toBeGreaterThan(0.1);
         expect(down, where).toBeLessThan(1 - dock);
       }
+    }
+  });
+});
+
+describe("a place's name beside home's title and facts", () => {
+  const label = { left: -35, top: 4, right: 35, bottom: 26 };
+  const block = { left: 16, top: 471, right: 336, bottom: 555 };
+
+  it('stays at its place while it is apart from them', () => {
+    expect(labelClearOf(260, 400, label, block)).toBe(400);
+    expect(labelClearOf(260, 560, label, block)).toBe(560);
+    expect(labelClearOf(400, 480, label, block)).toBe(480);
+  });
+
+  it('rises to stand just above them where it would lie on them', () => {
+    for (const y of [445, 465, 500, 540]) {
+      const bottom = labelClearOf(260, y, label, block) + label.bottom;
+      expect(bottom, `pinned at ${y}`).toBe(465);
     }
   });
 });

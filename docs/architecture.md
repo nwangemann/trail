@@ -85,7 +85,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `motion.ts`: the reduced-motion setting.
 - `traveler.ts`: what the rider and the street figure tell each other (who is on show, and how the street was reached), and the ride in progress for the camera to follow.
 - `hover.ts`: which dock item the pointer or keyboard focus is on, read by the cactus each frame.
-- `waypoints.ts`: which place in the valley the pointer is on, and the elements of the three names, which the scene moves each frame.
+- `waypoints.ts`: which place in the valley the pointer is on, and the elements of the three names, which the scene moves each frame, kept off home's title and facts (`labelClearOf` in `core/layout.ts`).
 - `input.ts`: whether the last input was the keyboard, so a panel opened from it takes focus.
 - `visibility.ts`: whether the page is hidden, whether the WebGL context is lost, whether the scene has drawn its first frames (`ready`) and whether it has been opened (`drawn`).
 - `engaged.ts`: whether the visitor has started to use the resume while the scene loads (a scroll, a selection, a key, focus inside the resume). Once true it stays true; the scene opens by itself only while it is false.
