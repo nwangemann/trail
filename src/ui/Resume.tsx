@@ -1,11 +1,23 @@
 import { CAREER, PROFILE, SKILLS, formatRange } from '../content/resume.ts';
 
+/** The name's words: the build draws one set of letters for each (`scripts/name-art.ts`). */
+const WORDS = PROFILE.name.split(' ');
+
 /**
  * The resume as a plain, accessible page. It is what paints first, what screen readers and
  * search engines read, and what is shown when the 3D scene cannot run. It reads the same
  * content modules as the scene, so the two never disagree. It lists the career, skills and
  * contact; the projects are shown only in the scene. Section ids match the routes
  * (`#/career` ↔ `id="career"`).
+ *
+ * Its first screen is the overlook, the view the scene comes to rest on: a window-high band with
+ * the dusk sky, the name in the scene's slab face standing on the horizon as the monument does,
+ * and the title and summary on the dark ground at the foot, where the scene has its own title
+ * block. The letters are drawn by the build and placed in the page outside React
+ * (`scripts/name-art.ts`); the heading shows them by reference and keeps the name as text for
+ * assistive technology, for print, and wherever the letters are not in the page. The navigation
+ * lies over the top of the band, so the print button arriving later moves nothing. The rest of
+ * the resume follows below, set as a page.
  *
  * `sceneLink` offers the way back to the 3D view; it is off when the scene could not run.
  * `printButton` offers "Print or save as PDF"; it is off until the page's script runs, since
@@ -22,35 +34,51 @@ export function Resume({
   const stops = CAREER.toReversed();
   return (
     <main className="resume">
-      <nav className="resume-nav" aria-label="On this page">
-        <a href="#career">Career</a>
-        <a href="#skills">Skills</a>
-        <a href="#contact">Contact</a>
-        {printButton && (
-          <button type="button" className="print-button" onClick={() => window.print()}>
-            Print or save as PDF
-          </button>
-        )}
-        {sceneLink && (
-          <a className="scene-link" href="./">
-            3D view
-          </a>
-        )}
-      </nav>
-      <header>
-        <h1>{PROFILE.name}</h1>
-        <p className="title">
-          {PROFILE.title} · {PROFILE.location}
-        </p>
-        <p>{PROFILE.summary}</p>
-        <ul className="facts">
-          {PROFILE.facts.map((f) => (
-            <li key={f.label}>
-              <strong>{f.value}</strong> {f.label}
-            </li>
-          ))}
-        </ul>
-      </header>
+      <div className="band">
+        <nav className="resume-nav" aria-label="On this page">
+          <a href="#career">Career</a>
+          <a href="#skills">Skills</a>
+          <a href="#contact">Contact</a>
+          {printButton && (
+            <button type="button" className="print-button" onClick={() => window.print()}>
+              Print or save as PDF
+            </button>
+          )}
+          {sceneLink && (
+            <a className="scene-link" href="./">
+              3D view
+            </a>
+          )}
+        </nav>
+        <div className="band-sky">
+          <h1 className="first-name">
+            <span>{PROFILE.name}</span>
+            {WORDS.map((word, i) => (
+              <svg key={word} aria-hidden="true" focusable="false">
+                <use href={`#name-word-${i}`} />
+              </svg>
+            ))}
+          </h1>
+        </div>
+        <header className="band-ground">
+          <div className="band-words">
+            <p className="title">
+              {PROFILE.title} · {PROFILE.location}
+            </p>
+            <p className="summary">{PROFILE.summary}</p>
+            <a className="more" href="#career">
+              The resume
+            </a>
+          </div>
+        </header>
+      </div>
+      <ul className="facts">
+        {PROFILE.facts.map((f) => (
+          <li key={f.label}>
+            <strong>{f.value}</strong> {f.label}
+          </li>
+        ))}
+      </ul>
 
       <section id="career" aria-labelledby="career-heading">
         <h2 id="career-heading">Career</h2>

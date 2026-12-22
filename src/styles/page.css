@@ -1,5 +1,5 @@
 /*
- * The page itself: the plain resume, the loading mark, the hand-over to the scene, and print.
+ * The page itself: the plain resume with its first view, the loading mark, the hand-over to the scene, and print.
  * This is the stylesheet the first paint waits for. The scene's interface has its own
  * (`world.css`), which arrives with it.
  */
@@ -22,6 +22,10 @@
   --sky-low: #f2674a;
   --sky-horizon: #ffb25e;
   --name-rim: #ffe3a3;
+  /* The land in the resume's first view (mesaFar, mesaNear, rimRock). */
+  --mesa-far: #6b3a55;
+  --mesa-near: #3a2238;
+  --rim-rock: #1f1524;
   /* SCRIM_ALPHA in palette.ts: the panel color behind text laid straight over the scene. */
   --scrim: color-mix(in srgb, var(--panel) 80%, transparent);
   /* DOCK.clearPx in layout.ts: the strip at the foot of the window that belongs to the dock. */
@@ -59,7 +63,8 @@ a {
   white-space: nowrap;
 }
 
-/* The plain resume: one readable column. */
+/* The plain resume: one readable column. This is how it prints; a screen lays it out further
+   ("The resume on a screen", below). */
 .resume {
   max-width: 46rem;
   margin: 0 auto;
@@ -160,6 +165,314 @@ a {
 }
 
 /*
+ * The resume on a screen. Its first view is the overlook, the view the scene comes to rest on:
+ * a window-high band with the dusk sky, the name standing on the horizon as the monument does,
+ * dark against the last light, and the title and summary on the dark ground at the foot. Text
+ * lies only on the dark of the upper sky and on the ground, never on the glow. Below the band
+ * the resume is set as a page: the facts as tiles, small-caps headings, dates in their own
+ * column.
+ */
+.name-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.first-name svg,
+.more {
+  display: none;
+}
+
+@media screen {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .resume {
+    max-width: none;
+    margin: 0;
+    padding: 0 0 5rem;
+  }
+
+  .resume > .facts,
+  .resume > section {
+    max-width: 62rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: clamp(1rem, 4vw, 3rem);
+    padding-right: clamp(1rem, 4vw, 3rem);
+  }
+
+  .band {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  .resume-nav {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    gap: 0 1.5rem;
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: calc(0.75rem + env(safe-area-inset-top)) clamp(1rem, 4vw, 3rem) 0;
+  }
+
+  .resume-nav a,
+  .resume-nav .print-button {
+    color: var(--text);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+  }
+
+  .resume-nav a:hover,
+  .resume-nav .print-button:hover {
+    color: var(--accent);
+  }
+
+  /* The sky, the same from the top down as the scene's, with a line of mesas along its foot. */
+  .band-sky {
+    position: relative;
+    flex: 1;
+    min-height: 9rem;
+    background: linear-gradient(
+      to bottom,
+      var(--sky-high) 0%,
+      var(--sky-mid) 46%,
+      var(--sky-low) 84%,
+      var(--sky-horizon) 100%
+    );
+  }
+
+  .band-sky::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: clamp(1.4rem, 5svh, 2.6rem);
+    background: var(--mesa-far);
+    clip-path: polygon(
+      0 100%,
+      0 57%,
+      11.7% 57%,
+      13.75% 13%,
+      32.8% 13%,
+      34.8% 67%,
+      54.7% 67%,
+      57% 30%,
+      78.9% 30%,
+      80.8% 73%,
+      100% 73%,
+      100% 100%
+    );
+  }
+
+  /* The name on the mesas, in the scene's slab face: on one line, each word as wide as its
+     letters ask. Where the build's letters are not in the page, the name is plain text. */
+  .resume .first-name {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(1.2rem, 4.4svh, 2.3rem);
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3%;
+    width: min(78vw, 52rem);
+    color: var(--mesa-near);
+    text-align: center;
+  }
+
+  .first-name svg {
+    flex: var(--wide) 1 0;
+    min-width: 0;
+    aspect-ratio: var(--wide) / 1;
+    fill: var(--mesa-near);
+  }
+
+  .name-sprite ~ #root .first-name svg {
+    display: block;
+  }
+
+  .name-sprite ~ #root .first-name span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The ground: the basin's floor going down into the page's own color, and the rim's rock. */
+  .band-ground {
+    position: relative;
+    background: linear-gradient(var(--mesa-near), var(--panel) 85%);
+  }
+
+  .band-ground::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: min(100%, 46rem);
+    height: calc(100% - 0.6rem);
+    background: var(--rim-rock);
+    clip-path: polygon(0 100%, 0 13%, 55% 0, 86.7% 22%, 100% 100%);
+  }
+
+  .band-words {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    max-width: 62rem;
+    margin: 0 auto;
+    /* The foot is kept clear for the loading mark. */
+    padding: 1.6rem clamp(1rem, 4vw, 3rem) calc(4.2rem + env(safe-area-inset-bottom));
+  }
+
+  .resume .band .title {
+    margin: 0;
+    color: var(--accent);
+    font-size: clamp(0.8rem, 0.7rem + 0.4vw, 0.95rem);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .band .summary {
+    max-width: 38rem;
+    margin: 0;
+    font-size: clamp(0.95rem, 0.9rem + 0.3vw, 1.1rem);
+  }
+
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    color: var(--text);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+  }
+
+  .more::after {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid var(--accent);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-0.15rem) rotate(45deg);
+  }
+
+  .resume .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0 auto;
+    padding-top: 2.5rem;
+  }
+
+  .resume .facts li {
+    flex: 1 1 11rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--panel-edge);
+    border-radius: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .resume .facts strong {
+    display: block;
+    color: var(--text);
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+
+  .resume h2 {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 3.5rem 0 1.5rem;
+    padding: 0;
+    border: 0;
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .resume h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--panel-edge);
+  }
+
+  .resume .stops h3 {
+    font-size: 1.2rem;
+  }
+
+  .resume .stops .growth {
+    margin: 0.3rem 0 0.7rem;
+    color: var(--text-muted);
+  }
+
+  /* An upright window: one word over the other, the wider one across the width. */
+  @media (max-aspect-ratio: 1 / 1) {
+    .resume .first-name {
+      flex-direction: column;
+      align-items: center;
+      gap: 3.5vw;
+      width: 80vw;
+    }
+
+    .first-name svg {
+      flex: none;
+      width: calc(100% * var(--wide) / var(--widest));
+    }
+  }
+
+  @media (max-height: 30rem) {
+    .resume .first-name {
+      width: min(60vw, 52rem);
+    }
+
+    .band-words {
+      gap: 0.2rem;
+      padding-top: 1rem;
+    }
+  }
+}
+
+/* Dates in their own column, where there is room for one. */
+@media screen and (min-width: 44rem) {
+  .resume .stops > li {
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    column-gap: 2rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .resume .stops > li > * {
+    grid-column: 2;
+  }
+
+  .resume .stops > li > .meta {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    margin: 0.2rem 0 0;
+    font-size: 0.85rem;
+  }
+}
+
+/*
  * The resume is the page until the scene has drawn; then it fades out and the scene and its
  * interface fade in over it.
  */
@@ -189,94 +502,10 @@ a {
 }
 
 /*
- * The first paint where the scene can load: a dusk sky with the name, in place of the resume.
- * The script in index.html puts `scene-loading` on the root element before anything is painted,
- * and only where the scene can load; the page takes it off when the scene has drawn or cannot.
- * The gradient is the sky the scene opens on at home, which looks up from behind the rim.
- */
-.first-sky {
-  display: none;
-}
-
-.scene-loading .first-sky {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.1rem;
-  /* A little above the middle: the mark and the dock's strip take the foot of the window. */
-  padding: 0 0 12vh;
-  background: linear-gradient(
-    to bottom,
-    var(--sky-high) 0%,
-    var(--sky-mid) 46%,
-    var(--sky-low) 88%,
-    var(--sky-horizon) 100%
-  );
-}
-
-/* Off the screen, out of the tab order and unread, but still in the page. */
-.scene-loading .resume-layer {
-  display: none;
-}
-
-/* The name in the scene's slab face: on one line, each word as wide as its letters ask. */
-.first-name {
-  display: flex;
-  align-items: flex-start;
-  gap: 3%;
-  width: min(86vw, 68rem);
-  margin: 0;
-}
-
-.first-name svg {
-  flex: var(--wide) 1 0;
-  min-width: 0;
-  height: auto;
-  fill: var(--name-rim);
-}
-
-.first-title {
-  margin: 0;
-  font-size: clamp(0.9375rem, 0.8rem + 0.6vw, 1.25rem);
-  letter-spacing: 0.04em;
-  color: var(--text);
-}
-
-.first-plain {
-  position: absolute;
-  top: calc(0.75rem + env(safe-area-inset-top));
-  right: calc(0.75rem + env(safe-area-inset-right));
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 0.9rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  color: var(--text-muted);
-  text-decoration: none;
-  background: var(--scrim);
-}
-
-/* An upright window: one word over the other, the wider one across the width. */
-@media (max-aspect-ratio: 1 / 1) {
-  .first-name {
-    flex-direction: column;
-    align-items: center;
-    gap: 3.5vw;
-  }
-
-  .first-name svg {
-    flex: none;
-    width: calc(100% * var(--wide) / var(--widest));
-  }
-}
-
-/*
- * The loading mark: an ember that breathes, at the foot of the window where the dock will be.
- * Hidden unless the script in index.html has found that the scene can load.
+ * The loading mark: an ember that breathes, at the foot of the window where the dock will be,
+ * over the resume. Hidden unless the script in index.html has found that the scene can load: it
+ * puts `scene-loading` on the root element before anything is painted, and the page takes it off
+ * when the scene has drawn or cannot.
  */
 .loader {
   display: none;
@@ -374,7 +603,7 @@ a {
 
   .world,
   .loader,
-  .first-sky,
+  .name-sprite,
   .resume-nav {
     display: none !important;
   }

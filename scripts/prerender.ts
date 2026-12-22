@@ -3,7 +3,9 @@ import { createServer, type Plugin } from 'vite';
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { PROFILE } from '../src/content/resume.ts';
 import { contentSecurityPolicy } from '../src/core/csp.ts';
+import { NAME_ART, nameArt } from './name-art.ts';
 
 const ROOT = '<div id="root"></div>';
 /** In `index.html`'s head: where the JSON-LD `Person` goes. */
@@ -37,6 +39,9 @@ const SCENE_CHUNKS = ['World', 'Scene'];
  * browser can start downloading them while the first script is still on its way: on a slow
  * connection that is most of half a second sooner. The plain page (`?plain`) does not ask for
  * them.
+ *
+ * It draws the name's letters for the resume's first view into the page ahead of `#root`
+ * (`scripts/name-art.ts`), so the heading has them with no script and nothing to fetch.
  *
  * It places the page's stylesheet in the page (`inlineStylesheet`), so the first paint waits for
  * no second request. The stylesheet of the scene's interface still arrives with its chunk.
@@ -73,11 +78,13 @@ export function prerender(): Plugin {
     transformIndexHtml: {
       order: 'post',
       async handler(source, ctx) {
-        const html = inlineStylesheet(source, ctx.bundle ?? {});
+        const art = nameArt(PROFILE.name);
+        const html = inlineStylesheet(source, ctx.bundle ?? {}, art.css);
         if (!html.includes(ROOT)) throw new Error('prerender: index.html has no empty #root');
         if (!html.includes(EARLY))
           throw new Error('prerender: index.html has no scene-chunks list');
         if (!html.includes(PERSON)) throw new Error('prerender: index.html has no person-ld mark');
+        if (!html.includes(NAME_ART)) throw new Error('prerender: index.html has no name-art mark');
         if (!html.includes(CSP)) throw new Error('prerender: index.html has no csp mark');
         const early = Object.values(ctx.bundle ?? {})
           .filter((file) => file.type === 'chunk' && SCENE_CHUNKS.includes(file.name))
@@ -107,6 +114,7 @@ export function prerender(): Plugin {
               PERSON,
               `<script type="application/ld+json">${entry.renderPersonLd(HOMEPAGE)}</script>`,
             )
+            .replace(NAME_ART, art.sprite)
             .replace(ROOT, `<div id="root">${entry.renderApp()}</div>`);
           return page.replace(CSP, cspMeta(page));
         } finally {
@@ -134,11 +142,13 @@ export function pageStylesheets(bundle: Record<string, object>): string[] {
 /**
  * Puts the page's stylesheet into the page itself, in place of its `<link>`: the first paint
  * then needs the HTML alone, with no second request ahead of it. The file is dropped from the
- * build. Stylesheets that arrive with a lazy chunk are not touched.
+ * build. Stylesheets that arrive with a lazy chunk are not touched. `more` is rules the build
+ * itself adds at the end (the widths of the name's words).
  */
 export function inlineStylesheet(
   html: string,
   bundle: Record<string, { type: string; fileName: string; source?: string | Uint8Array }>,
+  more = '',
 ): string {
   const links = [...html.matchAll(/<link rel="stylesheet"[^>]*href="[^"]*?([^"/]+\.css)"[^>]*>/g)];
   if (links.length !== 1) {
@@ -150,7 +160,7 @@ export function inlineStylesheet(
   if (key === undefined || asset?.type !== 'asset' || typeof asset.source !== 'string') {
     throw new Error(`prerender: no stylesheet ${link[1]} in the build`);
   }
-  const css = asset.source.trim();
+  const css = asset.source.trim() + more;
   if (css.includes('</style') || css.includes('url(')) {
     throw new Error('prerender: the stylesheet cannot be placed in the page as it is');
   }

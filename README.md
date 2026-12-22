@@ -29,7 +29,7 @@ An interactive 3D resume for the browser. A desert basin at sunset, seen first f
 ## How it is made
 
 - **Everything in the scene is built in code** from boxes, cylinders and cones. No models, textures or fonts are downloaded, and the page makes no requests to anyone else. There are no trackers. The only files it asks for after loading are a project's own screenshots, when that project's panel is open.
-- **The resume is in the HTML.** It is rendered into the page at build time, so the page is the whole resume with JavaScript off or without WebGL. Where the scene can load, the first thing on screen is a dusk sky with the name, and the scene fades in over it.
+- **The resume is in the HTML.** It is rendered into the page at build time, so the page is the whole resume with JavaScript off or without WebGL. Its first screen is a still picture of the overlook with the name on the horizon, and it stays readable while the scene loads; the scene then fades in over it.
 - **The address is the source of truth.** Controls change the route; the camera follows the route to a fixed station for each place, framed for any screen shape and kept clear of the panel and the dock.
 - **It degrades on purpose.** Without WebGL, or if the graphics context is lost, the plain resume stands in. With reduced motion the camera cuts and the scene holds still.
 - **It is measured.** On a recent laptop a frame costs about 4 ms or less and the busiest moment is 147 draw calls; the scene is on screen 0.4 s after a cold load on a fast connection; all the JavaScript is 303 kB gzipped. See [performance](docs/performance.md).

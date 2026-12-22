@@ -4,8 +4,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PROFILE } from '../src/content/resume.ts';
 
-// The loading sky and its mark: they show while the scene is really loading, in place of the
-// resume, are gone once the scene has drawn, and never show where the scene will not load.
+// The loading mark: it shows while the scene is really loading, over the resume, which stays
+// readable; it is gone once the scene has drawn, and never shows where the scene will not load.
 
 const WORDS = 'Loading the 3D scene';
 
@@ -17,7 +17,9 @@ async function slowScene(page: Page, ms: number) {
   });
 }
 
-test('the sky and the mark show while the scene loads, then give way to it', async ({ page }) => {
+test('the mark shows over the resume while the scene loads, then both give way to it', async ({
+  page,
+}) => {
   await slowScene(page, 1500);
   await page.addInitScript(() => {
     // The layout shifts of the whole load, for the end of the test.
@@ -35,20 +37,19 @@ test('the sky and the mark show while the scene loads, then give way to it', asy
   // It is the page's one status while the scene is not there, and a polite one.
   await expect(page.getByRole('status')).toHaveText(WORDS);
   await expect(page.locator('canvas')).toBeHidden();
-  // Behind it is the sky with the name as the page's one heading, not the resume, which is
-  // still in the page but off the screen and unread. The mark is clear of the name.
-  const sky = page.locator('.first-sky');
-  await expect(sky).toBeVisible();
-  await expect(sky).toHaveCSS('background-image', /linear-gradient/);
+  // Behind it is the resume, whole and readable: its first view with the name as the page's
+  // one heading, in the scene's letters, and the rest below it.
   const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toHaveCount(1);
   await expect(heading).toHaveText(PROFILE.name);
   await expect(heading.locator('svg')).toHaveCount(2);
-  await expect(page.getByText(PROFILE.title, { exact: true })).toBeVisible();
-  await expect(page.locator('.resume-layer')).toBeHidden();
-  await expect(page.locator('.resume-layer')).toHaveCount(1);
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(0);
-  // The plain page is one press away for a reader who would rather not wait.
-  await expect(page.getByRole('link', { name: 'Plain resume' })).toHaveAttribute('href', '?plain');
+  await expect(heading.locator('svg').first()).toBeVisible();
+  await expect(page.locator('.band-sky')).toHaveCSS('background-image', /linear-gradient/);
+  await expect(page.locator('.band .title')).toContainText(PROFILE.title);
+  await expect(page.getByText(PROFILE.summary, { exact: true })).toBeVisible();
+  await expect(page.locator('.resume-layer')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Skills' })).toBeVisible();
+  // The mark is clear of the name and inside the window.
   const [m, h] = [(await mark.boundingBox())!, (await heading.boundingBox())!];
   expect(m.y).toBeGreaterThan(h.y + h.height);
   expect(m.x).toBeGreaterThanOrEqual(0);
@@ -56,7 +57,7 @@ test('the sky and the mark show while the scene loads, then give way to it', asy
   // It breathes, and its line has begun to fill from the first real step.
   await expect(mark.locator('.loader-ember')).toHaveCSS('animation-name', 'ember-breathe');
   await expect(mark).toHaveCSS('pointer-events', 'none');
-  // Readable over whatever part of the sky is behind it: muted text on the solid panel
+  // Readable over whatever part of the page is behind it: muted text on the solid panel
   // color, a pair the palette's unit test holds to AA.
   await expect(mark).toHaveCSS('background-color', 'rgb(27, 21, 38)');
   await expect(mark).toHaveCSS('color', 'rgb(201, 184, 168)');
@@ -65,7 +66,7 @@ test('the sky and the mark show while the scene loads, then give way to it', asy
   await expect(page.locator('canvas')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('status')).toHaveText(/^Home/);
   await expect(mark).toHaveCount(0);
-  await expect(sky).toHaveCount(0);
+  await expect(page.locator('.resume-layer')).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveClass(/scene-loading/);
   await expect(page.getByRole('heading', { level: 2, name: 'Skills' })).toHaveCount(0);
   // Nothing moved on the page because of it.
@@ -107,20 +108,21 @@ test('the line fills by real steps, and the mark fades out as the scene fades in
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('the sky and the mark never show', async ({ page }) => {
+  test('the mark never shows, and the first view has the name in its letters', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     // It is in the built page, and not displayed.
     await expect(page.locator('.loader')).toHaveCount(1);
     await expect(page.locator('.loader')).toBeHidden();
-    await expect(page.locator('.first-sky')).toHaveCount(1);
-    await expect(page.locator('.first-sky')).toBeHidden();
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(PROFILE.name);
+    await expect(page.locator('.first-name svg')).toHaveCount(2);
+    await expect(page.locator('.first-name svg').first()).toBeVisible();
     await expect(page.getByRole('status')).toHaveCount(0);
   });
 });
 
-test('the sky and the mark never show without WebGL', async ({ page }) => {
+test('the mark never shows without WebGL', async ({ page }) => {
   await slowScene(page, 800);
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
@@ -136,7 +138,7 @@ test('the sky and the mark never show without WebGL', async ({ page }) => {
     const w = window as unknown as { shown: boolean };
     w.shown = false;
     const look = () => {
-      for (const el of document.querySelectorAll('.loader, .first-sky')) {
+      for (const el of document.querySelectorAll('.loader')) {
         if (getComputedStyle(el).display !== 'none') w.shown = true;
       }
       if (document.documentElement.classList.contains('scene-loading')) w.shown = true;
@@ -152,30 +154,35 @@ test('the sky and the mark never show without WebGL', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 2, name: 'Skills' })).toBeVisible();
 });
 
-test('the resume comes back if the page’s script does not arrive', async ({ page }) => {
+test('the mark goes if the page’s script does not arrive, and the resume stays', async ({
+  page,
+}) => {
   await page.route(/\/assets\/index-[^/]+\.js$/, (route) => route.abort());
   await page.goto('/', { waitUntil: 'commit' });
   await expect(page.getByRole('heading', { level: 2, name: 'Skills' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(PROFILE.name);
-  await expect(page.locator('.first-sky')).toBeHidden();
   await expect(page.locator('.loader')).toBeHidden();
 });
 
-test('the loading sky is not printed: the resume is', async ({ page }) => {
+test('while the scene loads, a print is the resume without the mark or the letters', async ({
+  page,
+}) => {
   await slowScene(page, 2500);
   await page.goto('/', { waitUntil: 'commit' });
-  await expect(page.locator('.first-sky')).toBeVisible();
+  await expect(page.locator('.loader')).toBeVisible();
   await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('.first-sky')).toBeHidden();
+  await expect(page.locator('.loader')).toBeHidden();
+  await expect(page.locator('.first-name svg').first()).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(0, 0, 0)');
   await expect(page.getByRole('heading', { level: 2, name: 'Skills' })).toBeVisible();
 });
 
-test('the sky and the mark never show on the plain page', async ({ page }) => {
+test('the mark never shows on the plain page', async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { shown: boolean };
     w.shown = false;
     const look = () => {
-      for (const el of document.querySelectorAll('.loader, .first-sky')) {
+      for (const el of document.querySelectorAll('.loader')) {
         if (getComputedStyle(el).display !== 'none') w.shown = true;
       }
       if (document.documentElement.classList.contains('scene-loading')) w.shown = true;
@@ -188,7 +195,6 @@ test('the sky and the mark never show on the plain page', async ({ page }) => {
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => (window as unknown as { shown: boolean }).shown)).toBe(false);
   await expect(page.locator('.loader')).toHaveCount(0);
-  await expect(page.locator('.first-sky')).toHaveCount(0);
 });
 
 test('under reduced motion the mark holds still and the hand-off is a cut', async ({ page }) => {

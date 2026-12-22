@@ -39,6 +39,16 @@ With the overlook as home (ADR 10), a page of text that showed for a few tenths 
 - Without JavaScript, without WebGL 2 and with `?plain`, nothing changed: the class is never set and the resume is the first paint. Tests hold each of those, and that the sky's heading is the only one while it shows.
 - The name's letters come into the entry chunk with this (about 1 kB gzipped), which is now 73 kB; its ceiling is 74 kB, under the budget of 80.
 
+## Amendment, 2026-12-22: the resume is the first paint everywhere
+
+This replaces the sky of the 2026-12-17 amendment. A reader on a slow connection had a sky and a name for two seconds and nothing to read, and the way out was a link that threw the scene's download away.
+
+- The sky is now the resume's own first screen, not a layer in its place: a window-high band with the sky's gradient, the name on the horizon and the title and summary on dark ground (`ui/Resume.tsx`, `styles/page.css`), then the resume. It is the same page with `?plain`, without JavaScript and without WebGL 2.
+- The resume is never hidden while the scene loads. The class `scene-loading` now only shows the loading mark over the foot of the window.
+- The name's letters are drawn by the build and placed in the page ahead of `#root`, outside React, as SVG symbols (`scripts/name-art.ts`); the heading refers to them, and holds the name as text for assistive technology and for print. The letters no longer travel in the entry chunk, which is back to 72 kB.
+- The page has one `h1` in every case. Print is as it was: the picture and the letters are left out.
+- The scene still takes over by itself when it has drawn.
+
 ## Amendment, 2026-12-22: nothing ahead of the first paint
 
 - The build places the page's stylesheet in the page itself (`inlineStylesheet` in `scripts/prerender.ts`), so the first paint needs the HTML and nothing else: 0.21 s on a slow connection, from 0.37 s. The stylesheet of the scene's interface is not part of this; it still arrives with its chunk.

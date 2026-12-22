@@ -31,12 +31,12 @@
     <meta name="twitter:card" content="summary_large_image" />
     <!--person-ld-->
     <script>
-      // Where the scene can load, the first paint is a dusk sky with the name and a loading
-      // mark (src/ui/Loader.tsx), not the resume: the class below shows the one and takes the
-      // other off the screen. "Can load" means a script is running, the address does not ask
-      // for the plain page, and WebGL 2 is there. It is settled here, before anything is
-      // painted, so the resume never flashes first; everywhere else the resume is the page.
-      // If one of the page's scripts then fails to arrive, the resume comes back.
+      // The page is the resume, and it stays readable while the scene loads. Where the scene
+      // can load, a loading mark lies over its foot (src/ui/Loader.tsx): the class below shows
+      // it. "Can load" means a script is running, the address does not ask for the plain page,
+      // and WebGL 2 is there. It is settled here, before anything is painted, so the mark is
+      // there from the first paint. If one of the page's scripts then fails to arrive, the
+      // mark goes.
       // The scene's two scripts are asked for here as well, so they download beside the first
       // script and not after it has run. (The stylesheet is in the page, so nothing the first
       // paint needs waits behind them. The list is filled in at build time.)
@@ -71,6 +71,7 @@
     </script>
   </head>
   <body>
+    <!--name-art-->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
