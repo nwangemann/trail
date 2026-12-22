@@ -1,6 +1,13 @@
 import { Canvas, useThree } from '@react-three/fiber';
 import { NoToneMapping, SRGBColorSpace } from 'three';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { FOV_DEG } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { reached } from '../state/stages.ts';
@@ -72,7 +79,10 @@ export default function Scene() {
   );
   const [mounted, setMounted] = useState(false);
   const onMounted = useCallback(() => setMounted(true), []);
-  useEffect(() => {
+  // In the same commit that starts the frame loop. A plain effect runs in a task of its own, and
+  // where each frame takes longer than the display's interval WebKit may run no task between
+  // frames: the scene would draw on, unseen, and never be announced.
+  useLayoutEffect(() => {
     if (mounted) announceFirstFrames();
   }, [mounted]);
   const paused = pageHidden || contextLost || !mounted || (ready && !drawn);

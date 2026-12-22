@@ -247,6 +247,57 @@ test('an untouched page is told the scene is about to open, and then it opens', 
   await expect(page.locator('.resume-layer')).toHaveCount(0);
 });
 
+test('the scene is announced after its first frames, even where frames leave no gap between them', async ({
+  page,
+}) => {
+  await slowScene(page, 900);
+  await page.addInitScript(() => {
+    // A slow renderer at its worst: once the scene has mounted, frames follow each other with no
+    // task between them, until the scene is announced or 5 s have gone.
+    const w = window as unknown as { rounds: number };
+    w.rounds = 0;
+    const frame = window.requestAnimationFrame.bind(window);
+    let queue: FrameRequestCallback[] = [];
+    let running = false;
+    let from = 0;
+    const busy = () => {
+      const [mounted, drawn] = ['trail:mounted', 'trail:scene-drawn'].map(
+        (mark) => performance.getEntriesByName(mark).length > 0,
+      );
+      if (!mounted || drawn) return false;
+      from ||= performance.now();
+      w.rounds += 1;
+      return performance.now() - from < 5000;
+    };
+    const pump = async () => {
+      do {
+        const now = queue;
+        queue = [];
+        for (const callback of now) callback(performance.now());
+        // Lets promises settle, and nothing else.
+        for (let i = 0; i < 20; i++) await Promise.resolve();
+      } while (busy() && queue.length > 0);
+      running = false;
+      if (queue.length > 0) start();
+    };
+    const start = () => {
+      if (running) return;
+      running = true;
+      frame(() => void pump());
+    };
+    window.requestAnimationFrame = (callback) => {
+      queue.push(callback);
+      start();
+      return 0;
+    };
+  });
+  await page.goto('/#/projects', { waitUntil: 'commit' });
+  await expect(page.locator('.world.ready')).toBeAttached({ timeout: 30_000 });
+  expect(await page.evaluate(() => (window as unknown as { rounds: number }).rounds)).toBeLessThan(
+    6,
+  );
+});
+
 test('a visitor who has scrolled the resume keeps it until they open the scene', async ({
   page,
 }) => {

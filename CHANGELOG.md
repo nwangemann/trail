@@ -2,6 +2,7 @@
 
 ## 0.8.1 — 2026-12-22
 
+- On a device that draws the 3D scene very slowly, the page could stay on "Loading the 3D scene" while the scene was already drawing behind it. The scene now opens after its first frames.
 - On a short phone screen the name Projects in the valley no longer lies on the title line: it stands just above it.
 
 ## 0.8.0 — 2026-12-22
