@@ -46,7 +46,7 @@ const LOG_FOOT = 0.6;
 const LOG_CROSS = 0.55;
 const LOG_TILT = -Math.atan2(LOG_FOOT, LOG_CROSS);
 const LOG_REACH = Math.hypot(LOG_FOOT, LOG_CROSS);
-const LOG_CENTRE: [number, number, number] = [
+const LOG_CENTER: [number, number, number] = [
   0,
   (LOG_CROSS / LOG_REACH) * 0.55,
   LOG_FOOT - (LOG_FOOT / LOG_REACH) * 0.55,
@@ -61,7 +61,7 @@ const HEARTH = merge([
     // Tilt the log, carry it out to its place, then turn it round the fire.
     matrix: new Matrix4()
       .makeRotationY(bearing)
-      .multiply(new Matrix4().makeTranslation(LOG_CENTRE[0], LOG_CENTRE[1], LOG_CENTRE[2]))
+      .multiply(new Matrix4().makeTranslation(LOG_CENTER[0], LOG_CENTER[1], LOG_CENTER[2]))
       .multiply(new Matrix4().makeRotationX(LOG_TILT)),
     color: 'wood',
   })),
@@ -69,9 +69,9 @@ const HEARTH = merge([
 
 /** The flames, outermost first: width, height, color, and where each is in the flicker. */
 const FLAMES = [
-  { width: 0.5, height: 1.1, colour: PALETTE.ember, phase: 0, opacity: 0.55 },
-  { width: 0.36, height: 0.85, colour: PALETTE.fire, phase: 2.1, opacity: 0.75 },
-  { width: 0.2, height: 0.55, colour: PALETTE.fireCore, phase: 4.2, opacity: 0.9 },
+  { width: 0.5, height: 1.1, color: PALETTE.ember, phase: 0, opacity: 0.55 },
+  { width: 0.36, height: 0.85, color: PALETTE.fire, phase: 2.1, opacity: 0.75 },
+  { width: 0.2, height: 0.55, color: PALETTE.fireCore, phase: 4.2, opacity: 0.9 },
 ] as const;
 const FLAME_FOOT = 0.12;
 
@@ -114,11 +114,11 @@ void main() {
 
 // The points add their color to what is behind them, so a dimmer color is a fainter ember.
 const EMBER_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 varying float vFade;
 
 void main() {
-  gl_FragColor = vec4(uColour * vFade, 1.0);
+  gl_FragColor = vec4(uColor * vFade, 1.0);
   #include <colorspace_fragment>
 }
 `;
@@ -126,7 +126,7 @@ void main() {
 function emberMaterial() {
   return {
     uniforms: {
-      uColour: { value: new Color(PALETTE.ember) },
+      uColor: { value: new Color(PALETTE.ember) },
       uSize: { value: EMBER_SIZE },
       uViewHeight: { value: 1 },
       uPixelRatio: { value: 1 },
@@ -203,7 +203,7 @@ export function Campfire() {
       <mesh geometry={HEARTH} material={LIT} />
       {FLAMES.map((flame, i) => (
         <mesh
-          key={flame.colour}
+          key={flame.color}
           ref={(mesh) => {
             flames.current[i] = mesh;
           }}
@@ -213,7 +213,7 @@ export function Campfire() {
           renderOrder={1}
         >
           <meshBasicMaterial
-            color={flame.colour}
+            color={flame.color}
             transparent
             opacity={flame.opacity}
             blending={AdditiveBlending}

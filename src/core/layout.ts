@@ -90,7 +90,7 @@ export function stopX(index: number, count: number): number {
 }
 
 /** X of the middle of the street. */
-export function streetCentreX(count: number): number {
+export function streetCenterX(count: number): number {
   return STREET.lastX - (Math.max(count - 1, 0) * STREET.spacing) / 2;
 }
 
@@ -313,7 +313,7 @@ export function detailShown(distance: number, fine = false): boolean {
 export interface Waypoint {
   space: 'career' | 'projects' | 'contact';
   /** The click target: a box round the whole place, by its center and its size. */
-  centre: Vec3;
+  center: Vec3;
   size: Vec3;
   /** Where the glow that answers the pointer hangs. */
   glow: Vec3;
@@ -339,7 +339,7 @@ export function waypoints(stops: number): readonly Waypoint[] {
   return [
     {
       space: 'career',
-      centre: [streetCentreX(stops), STREET_TARGET.height / 2, STREET.z],
+      center: [streetCenterX(stops), STREET_TARGET.height / 2, STREET.z],
       size: [
         Math.max(stops - 1, 0) * STREET.spacing + STREET_TARGET.past * 2,
         STREET_TARGET.height,
@@ -351,7 +351,7 @@ export function waypoints(stops: number): readonly Waypoint[] {
     },
     {
       space: 'projects',
-      centre: [CAMP.fire[0], CAMP_TARGET.height / 2, CAMP.fire[2]],
+      center: [CAMP.fire[0], CAMP_TARGET.height / 2, CAMP.fire[2]],
       size: [camp, CAMP_TARGET.height, camp],
       glow: [CAMP.fire[0], 2, CAMP.fire[2]],
       label: [CAMP.fire[0], 0, CAMP.fire[2] + camp / 2 + 1],
@@ -359,7 +359,7 @@ export function waypoints(stops: number): readonly Waypoint[] {
     },
     {
       space: 'contact',
-      centre: [ox, OFFICE_TARGET.height / 2, oz],
+      center: [ox, OFFICE_TARGET.height / 2, oz],
       size: [OFFICE_TARGET.width, OFFICE_TARGET.height, OFFICE_TARGET.width],
       glow: [ox, 2, oz],
       label: [ox, OFFICE_TARGET.height - 1, oz],
@@ -635,9 +635,9 @@ export interface StationContext {
   dock: number;
 }
 
-/** A thing to frame: a box `width` × `height` round `centre`, seen from the `toward` side. */
+/** A thing to frame: a box `width` × `height` round `center`, seen from the `toward` side. */
 interface Subject {
-  centre: Vec3;
+  center: Vec3;
   width: number;
   height: number;
   /** Horizontal unit vector from the subject toward the camera, as [x, z]. */
@@ -675,12 +675,12 @@ function frame(s: Subject, aspect: number): Station {
 
   return {
     position: [
-      s.centre[0] + tx * horizontal + sx,
-      s.centre[1] + s.rise * horizontal,
-      s.centre[2] + tz * horizontal + sz,
+      s.center[0] + tx * horizontal + sx,
+      s.center[1] + s.rise * horizontal,
+      s.center[2] + tz * horizontal + sz,
     ],
-    target: [s.centre[0] + sx, s.centre[1] - drop, s.centre[2] + sz],
-    focus: s.centre,
+    target: [s.center[0] + sx, s.center[1] - drop, s.center[2] + sz],
+    focus: s.center,
   };
 }
 
@@ -698,11 +698,11 @@ export function stationFor(route: Route, ctx: StationContext): Station {
       const width = Math.max(ctx.stopCount - 1, 0) * STREET.spacing + OVERVIEW.margin * 2;
       const a = Math.max(ctx.aspect, 0.1);
       const seen = Math.min(width, 2 * HALF_FOV_TAN * OVERVIEW.farthest * a);
-      const centreX =
-        seen < width ? STREET.lastX + OVERVIEW.margin - seen / 2 : streetCentreX(ctx.stopCount);
+      const centerX =
+        seen < width ? STREET.lastX + OVERVIEW.margin - seen / 2 : streetCenterX(ctx.stopCount);
       return frame(
         {
-          centre: [centreX, 3, STREET.z],
+          center: [centerX, 3, STREET.z],
           width,
           height: 10,
           toward: [0, 1],
@@ -721,7 +721,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
     const bottom = Math.max(ctx.inset.bottom, ctx.dock);
     const s = frame(
       {
-        centre: [stopX(ctx.stopIndex, ctx.stopCount), STOP_VIEW.eyeY, STREET.z],
+        center: [stopX(ctx.stopIndex, ctx.stopCount), STOP_VIEW.eyeY, STREET.z],
         width: 9,
         height: STOP_VIEW.height,
         toward: [0, 1],
@@ -746,7 +746,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
       // Above and in front of the circle, so all six wagons are in view at once.
       return frame(
         {
-          centre: [0, 0.8, 0],
+          center: [0, 0.8, 0],
           width: 21,
           height: 13,
           toward: [0, 1],
@@ -763,7 +763,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
     const bearing = wagonBearing(ctx.projectIndex);
     const [wx, , wz] = wagonPlacement(ctx.projectIndex).position;
     const subject: Subject = {
-      centre: [wx, 1.45, wz],
+      center: [wx, 1.45, wz],
       width: 4.4,
       height: 4.6,
       toward: [-Math.sin(bearing), -Math.cos(bearing)],
@@ -785,7 +785,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
     // Camera-left of the office is (−view.z, +view.x); a wide view centers 1.7 m that way.
     return frame(
       {
-        centre: [ox - OFFICE_VIEW[2] * 1.7 * wide, 2.4, oz + OFFICE_VIEW[0] * 1.7 * wide],
+        center: [ox - OFFICE_VIEW[2] * 1.7 * wide, 2.4, oz + OFFICE_VIEW[0] * 1.7 * wide],
         width: 5 + 5.4 * wide,
         height: 6.5,
         toward: [OFFICE_VIEW[0], OFFICE_VIEW[2]],

@@ -25,7 +25,7 @@ export const SMOKE = ['smoke', 'nojs', 'fallback'];
 
 /** Paths that change the build as a whole: run every spec. */
 const EVERYTHING =
-  /^(package(-lock)?\.json|vite\.config\.ts|playwright\.config\.ts|tsconfig.*\.json|scripts\/(prerender|glsl-strip|three-catalogue)\.ts)$/;
+  /^(package(-lock)?\.json|vite\.config\.ts|playwright\.config\.ts|tsconfig.*\.json|scripts\/(prerender|glsl-strip|three-catalog)\.ts)$/;
 
 /** Paths that never reach the page. */
 const NOTHING =
@@ -61,7 +61,7 @@ export const RULES = [
   ],
   [/^src\/(core|state)\/reveal\.ts$|^src\/scene\/RevealGlow\.tsx$/, () => ['reveal']],
   [
-    /^src\/core\/(journey|trail|rig|gait|walk|horse|figure)\.ts$|^src\/scene\/(Rider|Walker|Horse|Figure|FigureKit|CameraRig)\.tsx$|^src\/state\/(traveller|motion)\.ts$/,
+    /^src\/core\/(journey|trail|rig|gait|walk|horse|figure)\.ts$|^src\/scene\/(Rider|Walker|Horse|Figure|FigureKit|CameraRig)\.tsx$|^src\/state\/(traveler|motion)\.ts$/,
     () => ['journey'],
   ],
   [/^src\/core\/layout\.ts$/, () => ['contact', 'journey', 'phone', 'waypoints']],

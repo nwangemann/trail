@@ -12,7 +12,7 @@ import { createWalk, nearestStop, placeWalk, stepWalk, type WalkState } from '..
 import { stopIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
-import { TRAVELLER, setWalkerAtJunction } from '../state/traveller.ts';
+import { TRAVELER, setWalkerAtJunction } from '../state/traveler.ts';
 import { BlobShadow } from './BlobShadow.tsx';
 import { FIGURE_FRAME_PRIORITY, Figure } from './Figure.tsx';
 import { BodyKit, Boot, Lantern, type FigureLook } from './FigureKit.tsx';
@@ -102,12 +102,12 @@ export function Walker() {
     const { walk, gait, motion, fade, look, height, horseGait, horse, mount, side, was } = state;
     const dt = Math.min(delta, MAX_DT);
     const reduced = prefersReducedMotion();
-    // He is on show once the rider has reached the street (`state/traveller.ts`).
-    const shown = inCareer && TRAVELLER.onStreet ? 1 : 0;
-    if (shown && !was.value && TRAVELLER.arrival === 'rode') {
+    // He is on show once the rider has reached the street (`state/traveler.ts`).
+    const shown = inCareer && TRAVELER.onStreet ? 1 : 0;
+    if (shown && !was.value && TRAVELER.arrival === 'rode') {
       // The rider rode in: he is that rider, at the junction, in the saddle, with no fade.
       takeOver(walk, look, height, mount, side, fade);
-    } else if (!shown && was.value && TRAVELLER.walkerAtJunction) {
+    } else if (!shown && was.value && TRAVELER.walkerAtJunction) {
       // Handing back at the junction: the rider is drawn in his place from this frame.
       dampValue(fade, 0, 1, dt, true);
     }

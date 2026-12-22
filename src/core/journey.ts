@@ -16,9 +16,9 @@ import {
  * once a frame; the scene draws it and the camera follows it (docs/world.md, "The rider's path").
  */
 export const JOURNEY = {
-  /** A ride takes `base` seconds plus a second for every `metresPerSecond`, within these limits. */
+  /** A ride takes `base` seconds plus a second for every `metersPerSecond`, within these limits. */
   base: 0.9,
-  metresPerSecond: 14,
+  metersPerSecond: 14,
   shortest: 1.2,
   longest: 3.4,
   /**
@@ -92,7 +92,7 @@ export function createJourney(): JourneyState {
 /** How long a ride of `distance` meters takes, in seconds; 0 for no distance. */
 export function rideTime(distance: number, limits: JourneyLimits = JOURNEY): number {
   if (distance < 0.01) return 0;
-  const time = limits.base + distance / limits.metresPerSecond;
+  const time = limits.base + distance / limits.metersPerSecond;
   return Math.min(limits.longest, Math.max(limits.shortest, time));
 }
 

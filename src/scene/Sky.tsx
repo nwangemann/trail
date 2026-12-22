@@ -40,16 +40,16 @@ void main() {
 // glow is measured in degrees of bearing and elevation from the sun, with bearing counted for
 // less, so it lies along the horizon. A little noise hides the steps of 8-bit color.
 const SKY_FRAGMENT = /* glsl */ `
-uniform vec3 uColours[STOPS];
+uniform vec3 uColors[STOPS];
 uniform float uStops[STOPS];
-uniform vec3 uSunColour;
+uniform vec3 uSunColor;
 uniform float uSunElevation;
 uniform float uSunRadius;
 uniform float uSunSpread;
 uniform float uSunStrength;
 uniform float uGolden;
 uniform float uDiscRadius;
-uniform vec3 uDiscColour;
+uniform vec3 uDiscColor;
 uniform vec3 uCloudGold;
 uniform vec3 uCloudRose;
 uniform vec3 uCloudDusk;
@@ -84,9 +84,9 @@ float fbm(vec2 p) {
 
 void main() {
   vec3 d = normalize(vDirection);
-  vec3 colour = uColours[0];
+  vec3 color = uColors[0];
   for (int i = 1; i < STOPS; i++) {
-    colour = mix(colour, uColours[i], smoothstep(uStops[i - 1], uStops[i], d.y));
+    color = mix(color, uColors[i], smoothstep(uStops[i - 1], uStops[i], d.y));
   }
 
   float around = atan(d.x, -d.z);
@@ -94,7 +94,7 @@ void main() {
   float up = asin(clamp(d.y, -1.0, 1.0));
   float elevation = up - uSunElevation;
   float away = length(vec2(bearing, elevation)) / uSunRadius;
-  colour = mix(colour, uSunColour, uSunStrength * exp(-4.0 * away * away));
+  color = mix(color, uSunColor, uSunStrength * exp(-4.0 * away * away));
 
   if (uGolden > 0.0) {
     // Long clouds, lit from beneath: gold near the sun, rose further round, dusk at the top.
@@ -107,16 +107,16 @@ void main() {
     lit = mix(lit, uCloudDusk, smoothstep(0.1, 0.4, d.y));
     // Brighter along each cloud's lower edge.
     float under = smoothstep(0.0, 0.25, streaks - fbm(at + vec2(0.0, 0.45) + 3.0 * fbm(at * 0.5 + 9.0)));
-    colour = mix(colour, lit + 0.12 * under, cloud * 0.9 * uGolden);
+    color = mix(color, lit + 0.12 * under, cloud * 0.9 * uGolden);
 
     // The sun's disc, with the faintest band of cloud across it.
     float off = length(vec2(around, elevation));
     float disc = 1.0 - smoothstep(uDiscRadius * 0.94, uDiscRadius, off);
-    colour = mix(colour, uDiscColour, disc * uGolden * (1.0 - 0.35 * cloud));
-    colour += uSunColour * 0.22 * uGolden * exp(-off * off / (uDiscRadius * uDiscRadius * 6.0));
+    color = mix(color, uDiscColor, disc * uGolden * (1.0 - 0.35 * cloud));
+    color += uSunColor * 0.22 * uGolden * exp(-off * off / (uDiscRadius * uDiscRadius * 6.0));
   }
 
-  gl_FragColor = vec4(colour, 1.0);
+  gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
   vec3 p = fract(gl_FragCoord.xyx * 0.1031);
   p += dot(p, p.yzx + 33.33);
@@ -147,11 +147,11 @@ void main() {
 `;
 
 const STAR_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 varying float vAlpha;
 
 void main() {
-  gl_FragColor = vec4(uColour, vAlpha);
+  gl_FragColor = vec4(uColor, vAlpha);
   #include <colorspace_fragment>
 }
 `;
@@ -160,16 +160,16 @@ function skyMaterial() {
   return {
     defines: { STOPS: SKY_STOPS.length },
     uniforms: {
-      uColours: { value: SKY_STOPS.map((s) => new Color(PALETTE[s.colour])) },
+      uColors: { value: SKY_STOPS.map((s) => new Color(PALETTE[s.color])) },
       uStops: { value: SKY_STOPS.map((s) => s.h) },
-      uSunColour: { value: new Color(PALETTE[SUN.colour]) },
+      uSunColor: { value: new Color(PALETTE[SUN.color]) },
       uSunElevation: { value: Math.asin(sunDirection()[1]) },
       uSunRadius: { value: (SUN.widthDeg / 2) * RAD },
       uSunSpread: { value: SUN.spread },
       uSunStrength: { value: SUN.strength },
       uGolden: { value: 0 },
       uDiscRadius: { value: GOLDEN.discDeg * RAD },
-      uDiscColour: { value: new Color(PALETTE.sunDisc) },
+      uDiscColor: { value: new Color(PALETTE.sunDisc) },
       uCloudGold: { value: new Color(PALETTE.cloudGold) },
       uCloudRose: { value: new Color(PALETTE.cloudRose) },
       uCloudDusk: { value: new Color(PALETTE.cloudDusk) },
@@ -190,7 +190,7 @@ function skyMaterial() {
 function starMaterial() {
   return {
     uniforms: {
-      uColour: { value: new Color(PALETTE[STARS.colour]) },
+      uColor: { value: new Color(PALETTE[STARS.color]) },
       uTime: { value: 0 },
       uPixelRatio: { value: 1 },
       uFloor: { value: Math.sin(STARS.minElevationDeg * RAD) },

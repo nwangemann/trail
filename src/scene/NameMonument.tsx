@@ -153,7 +153,7 @@ function solidLetters(fit: NameFit, depth: number, paint: Paint): BufferGeometry
  * edge and gone `LETTER.rim` out. It lies in the middle of the slab, so the slab hides the part
  * of it that falls inside the letter.
  */
-function rimLight(fit: NameFit, colour: Color): BufferGeometry {
+function rimLight(fit: NameFit, color: Color): BufferGeometry {
   const h = fit.height;
   const soup = new Soup();
   for (const { order, polygon, at } of pieces(nameLetters(fit), h)) {
@@ -163,12 +163,12 @@ function rimLight(fit: NameFit, colour: Color): BufferGeometry {
     inner.forEach((a, i) => {
       const j = (i + 1) % inner.length;
       const b = inner[j]!;
-      soup.corner(a[0], a[1], 0, colour);
-      soup.corner(b[0], b[1], 0, colour);
-      soup.corner(outer[j]![0], outer[j]![1], 0, colour, 0);
-      soup.corner(a[0], a[1], 0, colour);
-      soup.corner(outer[j]![0], outer[j]![1], 0, colour, 0);
-      soup.corner(outer[i]![0], outer[i]![1], 0, colour, 0);
+      soup.corner(a[0], a[1], 0, color);
+      soup.corner(b[0], b[1], 0, color);
+      soup.corner(outer[j]![0], outer[j]![1], 0, color, 0);
+      soup.corner(a[0], a[1], 0, color);
+      soup.corner(outer[j]![0], outer[j]![1], 0, color, 0);
+      soup.corner(outer[i]![0], outer[i]![1], 0, color, 0);
     });
   }
   return soup.geometry();
@@ -235,7 +235,7 @@ void main() {
 // A sheet is brightest at the letters and fades toward the rim; across its height it is broken
 // into rays by a slow noise, so no two sheets match.
 const SHAFT_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 uniform float uStrength;
 uniform float uTime;
 varying vec3 vShaft;
@@ -256,7 +256,7 @@ void main() {
   rays = mix(0.15, 1.0, rays * rays);
   float fade = pow(1.0 - along, 1.7) * smoothstep(0.0, 0.03, along);
   float edge = smoothstep(0.0, 0.1, up) * (1.0 - smoothstep(0.7, 1.0, up));
-  gl_FragColor = vec4(uColour * (uStrength * rays * fade * edge), 1.0);
+  gl_FragColor = vec4(uColor * (uStrength * rays * fade * edge), 1.0);
   #include <colorspace_fragment>
 }
 `;
@@ -314,7 +314,7 @@ const RIM_LIGHT = lightMaterial();
 RIM_LIGHT.onBeforeCompile = lit(0);
 const BEAM = new ShaderMaterial({
   uniforms: {
-    uColour: { value: linear('sun') },
+    uColor: { value: linear('sun') },
     uStrength: { value: 0 },
     uTime: { value: 0 },
   },

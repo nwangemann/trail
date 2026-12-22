@@ -80,7 +80,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `route.ts`: mirrors the address. `currentRoute`, `subscribeRoute` and `go`, which sets the hash and so adds a history entry.
 - `known.ts`: the stops and projects that exist (`KNOWN`). Career stops are in the order they happened, as in the content and on the street, which is what stepping, the status line and the panel's count follow (the current role is "Stop 7 of 7"); `stopIndex` gives a stop's place in that order. `entryRoute` is where a section opens: Career at the current role, the last stop (ADR 9).
 - `motion.ts`: the reduced-motion setting.
-- `traveller.ts`: what the rider and the street figure tell each other (who is on show, and how the street was reached), and the ride in progress for the camera to follow.
+- `traveler.ts`: what the rider and the street figure tell each other (who is on show, and how the street was reached), and the ride in progress for the camera to follow.
 - `hover.ts`: which dock item the pointer or keyboard focus is on, read by the cactus each frame.
 - `waypoints.ts`: which place in the valley the pointer is on, and the elements of the three names, which the scene moves each frame.
 - `input.ts`: whether the last input was the keyboard, so a panel opened from it takes focus.
@@ -99,7 +99,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `Street.tsx`: main street. One building per career stop, from `structures/` (`schoolhouse.ts`, `tent.ts`, `shack.ts`, `storefront.ts`, `headquarters.ts`, with the shared door, window, boardwalk and name board in `parts.ts`). `structures/Structure.tsx` draws one: body, glass (glowing when its stop has been reached), the name on its board, and an unseen box that opens the stop when clicked.
 - `Figure.tsx`: the figure, copied from solar. Here its materials come from its parent (`figureMaterials.ts`), so the figure and what it wears fade as one, and it has places to hang a kit.
 - `FigureKit.tsx`: what the figure wears: book, hat, satchel, vest, rope, boots and lantern, as one merged shape per stage that is swapped as he passes a stop (`core/stages.ts`). `Halo.tsx` is the glow round a lantern.
-- `Walker.tsx`: the figure on the street. He is shown only in the career space, stands at the current stop and walks to the next (`core/walk.ts`), wearing the kit of the stop he is nearest. He and the rider are one man and are never drawn together: they change over at the junction in front of the current role (`state/traveller.ts`).
+- `Walker.tsx`: the figure on the street. He is shown only in the career space, stands at the current stop and walks to the next (`core/walk.ts`), wearing the kit of the stop he is nearest. He and the rider are one man and are never drawn together: they change over at the junction in front of the current role (`state/traveler.ts`).
 - `Rider.tsx`: today's rider, the one figure off the street: he rides the trail between the fire, the street and the telegraph office (`core/trail.ts`, `core/journey.ts`), gets down at the fire and at the office, and stays by the fire in Projects, where the horse is not drawn.
 - `Horse.tsx`: the horse, built from tapered cylinders and faceted balls in seven draw calls. `Rider` and `Walker` each draw it with their figure: ridden, led on the reins, or standing by. `BlobShadow.tsx` is the dark oval under it.
 - `Mileposts.tsx`: a short post and board for each milestone in front of its stop; those of the current stop light up. `Street.tsx` also stands the eight team lanterns by the last stop.
@@ -119,7 +119,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `Terrain.tsx`: the ground plane, the mesa bands as one unlit mesh (`core/mesa.ts`), and the scene's haze.
 - `QualityGovernor.tsx`: lowers the pixel ratio when frames run slow (`?quality=off` pins it).
 - `PerfProbe.tsx`: feeds the `?perf` overlay: draw calls, triangles, mean and p95 frame time, pixel ratio, and a frame count in `data-frames`.
-- `threeCatalogue.ts`: the three.js classes the scene uses, registered with React Three Fiber one by one so the rest of three.js is left out of the build.
+- `threeCatalog.ts`: the three.js classes the scene uses, registered with React Three Fiber one by one so the rest of three.js is left out of the build.
 
 ## Interface modules
 
@@ -153,7 +153,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - Unit tests (`*.test.ts` next to the code) cover `src/core` and `src/content`. The content tests check the data itself: ids are link-safe and unique, stops are in date order, no stop steps backward.
 - `scripts/share-meta.test.ts` checks the link-preview tags in `index.html`: their URLs are `package.json`'s `homepage`, the title matches `PROFILE`, and `public/social-card.jpg` is at the size the tags state and under 300 KB. `npm run shots` (`playwright.shots.config.ts`, `e2e/shots/`) retakes the card from the production build on the GPU; it is run by hand after a visible change at home.
 - `scripts/screenshots.test.ts` checks that every screenshot the content lists is on disk, at the size the content says, and under its weight limit; and that the copying script fits a picture inside its limits, writes one only when its source has changed and records every size.
-- `scripts/three-catalogue.test.ts` checks that every three.js class the scene uses is in the list the production build keeps.
+- `scripts/three-catalog.test.ts` checks that every three.js class the scene uses is in the list the production build keeps.
 - `scripts/e2e-pick.test.ts` checks how `npm run test:changed` maps changed paths to browser specs, and that every spec its rules name exists.
 - `scripts/glsl-strip.test.ts` checks the build's stripping of shader text (`scripts/glsl-strip.ts`: comments, indentation and blank lines go from every template tagged `/* glsl */` in `src`; the dev server keeps the source as written).
 - Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in three Playwright projects: `chromium` (desktop Chrome), `webkit` (desktop Safari) and `phone` (an iPhone-sized window in WebKit, with touch). Tests of desktop input (the mouse wheel, a trackpad flick, dragging to look, the Tab order and the Keys button, which a touch screen does not show) are tagged `@desktop` and left out of `phone`. `e2e/keyboard.ts`'s `tab` presses Option+Tab in WebKit, where Tab alone skips links. The base-path, perf and shots configs run in Chromium only.

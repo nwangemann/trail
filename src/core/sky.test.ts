@@ -22,8 +22,8 @@ describe('the sky gradient', () => {
   });
 
   it('runs through the four sky colors of the palette, warm at the horizon', () => {
-    expect(SKY_STOPS.map((s) => s.colour)).toEqual(['skyHorizon', 'skyLow', 'skyMid', 'skyHigh']);
-    for (const stop of SKY_STOPS) expect(PALETTE[stop.colour]).toMatch(/^#[0-9a-f]{6}$/);
+    expect(SKY_STOPS.map((s) => s.color)).toEqual(['skyHorizon', 'skyLow', 'skyMid', 'skyHigh']);
+    for (const stop of SKY_STOPS) expect(PALETTE[stop.color]).toMatch(/^#[0-9a-f]{6}$/);
   });
 
   it('is a sphere beyond the far mesas (130 m)', () => {

@@ -73,7 +73,7 @@ export interface Follow {
 /** Longest step fed to the springs, so a stalled frame does not fling the camera. */
 export const RIG_MAX_DT = 0.1;
 /** The arc's peak height is this share of the move's length, up to `RIG_MAX_LIFT` meters. */
-export const RIG_LIFT_PER_METRE = 0.12;
+export const RIG_LIFT_PER_METER = 0.12;
 export const RIG_MAX_LIFT = 3.5;
 
 const spring = (): Spring => ({ value: 0, velocity: 0 });
@@ -188,7 +188,7 @@ export function stepRig(
   // A parabola over the move: zero at both ends, highest halfway.
   const done =
     rig.span > 0.5 ? Math.min(1, Math.max(0, 1 - groundDistance(rig, station) / rig.span)) : 1;
-  rig.lift = Math.min(rig.span * RIG_LIFT_PER_METRE, RIG_MAX_LIFT) * 4 * done * (1 - done);
+  rig.lift = Math.min(rig.span * RIG_LIFT_PER_METER, RIG_MAX_LIFT) * 4 * done * (1 - done);
 }
 
 /** True once the camera is within `epsilon` meters of the station and nearly still. */

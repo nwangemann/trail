@@ -16,7 +16,7 @@ export function Signpost() {
     <group position={[...CAMP.signpost]}>
       <mesh geometry={SIGNPOST} material={LIT} />
       {ARMS.map((arm) => (
-        <group key={arm.key} position={[...arm.centre]} rotation={[0, arm.yaw, 0]}>
+        <group key={arm.key} position={[...arm.center]} rotation={[0, arm.yaw, 0]}>
           <Near>
             <SignText
               text={arm.label}

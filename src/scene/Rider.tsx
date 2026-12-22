@@ -26,7 +26,7 @@ import {
 import { stopIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
-import { TRAVELLER, leaveStreet, reachStreet, setRide } from '../state/traveller.ts';
+import { TRAVELER, leaveStreet, reachStreet, setRide } from '../state/traveler.ts';
 import { BlobShadow } from './BlobShadow.tsx';
 import { FIGURE_FRAME_PRIORITY, Figure } from './Figure.tsx';
 import { BodyKit, Boot, Lantern, Neckerchief, type FigureLook } from './FigureKit.tsx';
@@ -125,7 +125,7 @@ export function Rider() {
     if (route.space === 'career') {
       const back = COUNT - 1 - stopIndex(route.stop);
       const far = route.stop !== null && back >= FAR_STOPS;
-      if (!TRAVELLER.onStreet) {
+      if (!TRAVELER.onStreet) {
         if (first || reduced) {
           // A page opened on the street, or no motion: he is simply there.
           stepJourney(journey, mark, dt, true);
@@ -143,12 +143,12 @@ export function Rider() {
         }
       }
     } else {
-      if (TRAVELLER.onStreet) {
+      if (TRAVELER.onStreet) {
         // Leaving the street: he starts from the junction. If the street figure was there in
         // the saddle he simply carries on; if not, he comes in as the younger figure fades.
         leaveStreet();
         stepJourney(journey, 'street', dt, true);
-        dampValue(shown, TRAVELLER.walkerAtJunction ? 1 : 0, 1, dt, true);
+        dampValue(shown, TRAVELER.walkerAtJunction ? 1 : 0, 1, dt, true);
       }
       stepJourney(journey, mark, dt, first || reduced);
       dampValue(shown, 1, 5, dt, reduced);
@@ -163,7 +163,7 @@ export function Rider() {
     dampValue(state.kerchief, kerchiefOn ? 1 : 0, KERCHIEF_RATE, dt, first || reduced);
     TODAY.kerchief = state.kerchief.value;
 
-    const hidden = TRAVELLER.onStreet || shown.value * journey.fade < 0.01;
+    const hidden = TRAVELER.onStreet || shown.value * journey.fade < 0.01;
     const m = man.current;
     const h = mount.current;
     if (!m || !h) return;

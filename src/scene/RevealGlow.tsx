@@ -12,9 +12,9 @@ const GLOW = { size: 26, lift: 2 } as const;
 
 /** The three places, in the dock's order: the street (Career), the camp (Projects), the office (Contact). */
 const PLACES = [
-  { at: [STREET.lastX, GLOW.lift, STREET.z], colour: PALETTE.window },
-  { at: [CAMP.fire[0], GLOW.lift, CAMP.fire[2]], colour: PALETTE.fire },
-  { at: [TELEGRAPH.position[0], GLOW.lift, TELEGRAPH.position[2]], colour: PALETTE.window },
+  { at: [STREET.lastX, GLOW.lift, STREET.z], color: PALETTE.window },
+  { at: [CAMP.fire[0], GLOW.lift, CAMP.fire[2]], color: PALETTE.fire },
+  { at: [TELEGRAPH.position[0], GLOW.lift, TELEGRAPH.position[2]], color: PALETTE.window },
 ] as const;
 
 /**
@@ -45,7 +45,7 @@ export function RevealGlow() {
           position={[place.at[0], place.at[1], place.at[2]]}
           visible={false}
         >
-          <Halo size={GLOW.size} opacity={0.55} color={place.colour} />
+          <Halo size={GLOW.size} opacity={0.55} color={place.color} />
         </group>
       ))}
     </>

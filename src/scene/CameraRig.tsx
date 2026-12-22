@@ -19,7 +19,7 @@ import { projectIndex, stopIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { revealSeconds } from '../state/reveal.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
-import { TRAVELLER } from '../state/traveller.ts';
+import { TRAVELER } from '../state/traveler.ts';
 
 const hasPanel = (route: Route) =>
   route.space === 'contact' ||
@@ -34,11 +34,11 @@ type Scratch = {
 
 /** The rider's ride for the rig to travel with, or `null` when he is not on his way. */
 function riding(follow: Follow): Follow | null {
-  if (!TRAVELLER.riding || TRAVELLER.duration <= 0) return null;
-  follow.x = TRAVELLER.x;
-  follow.z = TRAVELLER.z;
-  follow.progress = TRAVELLER.progress;
-  follow.duration = TRAVELLER.duration;
+  if (!TRAVELER.riding || TRAVELER.duration <= 0) return null;
+  follow.x = TRAVELER.x;
+  follow.z = TRAVELER.z;
+  follow.progress = TRAVELER.progress;
+  follow.duration = TRAVELER.duration;
   return follow;
 }
 
@@ -59,7 +59,7 @@ function aim(camera: Camera, rig: Rig, look: LookState, v: Scratch) {
 
 /**
  * Moves the camera to the station of the current route (ADR 3). While the rider is on his way
- * there it keeps pace with him and looks at him (`core/rig.ts`, `state/traveller.ts`); it
+ * there it keeps pace with him and looks at him (`core/rig.ts`, `state/traveler.ts`); it
  * still ends at the station. The station is worked out when
  * the route or the window's shape changes; each frame only advances the springs and copies them
  * to the camera. Nothing else in the app moves the camera. A mouse drag on the canvas turns the

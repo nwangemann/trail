@@ -13,7 +13,7 @@ export const SKY_RADIUS = 300;
 export interface SkyStop {
   /** Height of the view direction: 0 at the horizon, 1 straight up (the sine of the elevation). */
   h: number;
-  colour: PaletteKey;
+  color: PaletteKey;
 }
 
 /**
@@ -21,15 +21,15 @@ export interface SkyStop {
  * between two stops it eases from one to the next.
  */
 export const SKY_STOPS: readonly SkyStop[] = [
-  { h: 0, colour: 'skyHorizon' },
-  { h: 0.06, colour: 'skyLow' },
-  { h: 0.2, colour: 'skyMid' },
-  { h: 0.45, colour: 'skyHigh' },
+  { h: 0, color: 'skyHorizon' },
+  { h: 0.06, color: 'skyLow' },
+  { h: 0.2, color: 'skyMid' },
+  { h: 0.45, color: 'skyHigh' },
 ];
 
 /** The glow of the sun, just below the horizon toward −Z. */
 export const SUN = {
-  colour: 'sun',
+  color: 'sun',
   /** Degrees above the horizon; negative, because the sun has set. */
   elevationDeg: -1,
   /** Angle across the glow, in degrees, to where it has all but faded. */
@@ -107,7 +107,7 @@ export function sunDirection(elevationDeg: number = SUN.elevationDeg): Vec3 {
 
 /** The stars: where they may appear, how large they are drawn and how they twinkle. */
 export const STARS = {
-  colour: 'star',
+  color: 'star',
   count: 300,
   /** No star below this elevation, degrees: the low sky is too bright for them. */
   minElevationDeg: 8,

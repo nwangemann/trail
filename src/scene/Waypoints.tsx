@@ -20,7 +20,7 @@ const LIFT = { size: 20, opacity: 0.4, rate: 9 } as const;
  * strip, where the first-visit hint is; CSS pixels.
  */
 const KEEP = { side: 44, top: 28, overDock: 44 } as const;
-const COLOURS = {
+const COLORS = {
   career: PALETTE.window,
   projects: PALETTE.fire,
   contact: PALETTE.window,
@@ -87,7 +87,7 @@ function Targets() {
         <group key={place.space}>
           <mesh
             geometry={BOX}
-            position={[place.centre[0], place.centre[1], place.centre[2]]}
+            position={[place.center[0], place.center[1], place.center[2]]}
             scale={[place.size[0], place.size[1], place.size[2]]}
             visible={false}
             {...opens(entryRoute(place.space), (over) =>
@@ -101,7 +101,7 @@ function Targets() {
             position={[place.glow[0], place.glow[1], place.glow[2]]}
             visible={false}
           >
-            <Halo size={LIFT.size} opacity={LIFT.opacity} color={COLOURS[place.space]} />
+            <Halo size={LIFT.size} opacity={LIFT.opacity} color={COLORS[place.space]} />
           </group>
         </group>
       ))}

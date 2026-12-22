@@ -65,11 +65,11 @@ void main() {
 `;
 
 const MOTE_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 varying float vAlpha;
 
 void main() {
-  gl_FragColor = vec4(uColour * vAlpha * 0.6, 1.0);
+  gl_FragColor = vec4(uColor * vAlpha * 0.6, 1.0);
   #include <colorspace_fragment>
 }
 `;
@@ -99,14 +99,14 @@ void main() {
 `;
 
 const SMOKE_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 uniform float uOpacity;
 varying vec2 vUv;
 
 void main() {
   float across = smoothstep(0.0, 0.7, 1.0 - abs(vUv.x - 0.5) * 2.0);
   float up = (1.0 - vUv.y) * smoothstep(0.0, 0.1, vUv.y);
-  gl_FragColor = vec4(uColour, uOpacity * across * up);
+  gl_FragColor = vec4(uColor, uOpacity * across * up);
   #include <colorspace_fragment>
 }
 `;
@@ -130,7 +130,7 @@ function moteMaterial() {
       uRadius: { value: MOTES.radius },
       uRise: { value: MOTES.rise },
       uWander: { value: MOTES.wander },
-      uColour: { value: new Color(PALETTE.fire) },
+      uColor: { value: new Color(PALETTE.fire) },
     },
     vertexShader: MOTE_VERTEX,
     fragmentShader: MOTE_FRAGMENT,
@@ -154,7 +154,7 @@ function smokeMaterial(smoke: typeof SMOKE | typeof FAR_SMOKE) {
       uRate: { value: smoke.swayRate },
       uLean: { value: 'lean' in smoke ? smoke.lean : 0 },
       uOpacity: { value: smoke.opacity },
-      uColour: { value: new Color(PALETTE.skyLight) },
+      uColor: { value: new Color(PALETTE.skyLight) },
     },
     vertexShader: SMOKE_VERTEX,
     fragmentShader: SMOKE_FRAGMENT,
@@ -220,11 +220,11 @@ void main() {
 `;
 
 const BIRD_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 uniform float uOpacity;
 
 void main() {
-  gl_FragColor = vec4(uColour, uOpacity);
+  gl_FragColor = vec4(uColor, uOpacity);
   #include <colorspace_fragment>
 }
 `;
@@ -249,7 +249,7 @@ function dustMaterial() {
       uLift: { value: RIM_DUST.lift },
       uWander: { value: RIM_DUST.wander },
       uFade: { value: 0 },
-      uColour: { value: new Color(PALETTE.cloudGold) },
+      uColor: { value: new Color(PALETTE.cloudGold) },
     },
     vertexShader: DUST_VERTEX,
     fragmentShader: MOTE_FRAGMENT,
@@ -306,7 +306,7 @@ function flockMaterial() {
       uFlap: { value: BIRDS.flap },
       uRate: { value: BIRDS.flapRate },
       uOpacity: { value: 0 },
-      uColour: { value: new Color(PALETTE.mesaNear) },
+      uColor: { value: new Color(PALETTE.mesaNear) },
     },
     vertexShader: BIRD_VERTEX,
     fragmentShader: BIRD_FRAGMENT,

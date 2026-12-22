@@ -4,7 +4,7 @@
  * once the rider has reached the street, the rider everywhere else. A plain object, written
  * and read once a frame; nothing re-renders for it.
  */
-export interface Traveller {
+export interface Traveler {
   /** The rider has reached the street, and the street figure has taken over from him. */
   onStreet: boolean;
   /** How he reached it: he rode in (the street figure starts where he arrived), or he was put there. */
@@ -19,7 +19,7 @@ export interface Traveller {
   duration: number;
 }
 
-export const TRAVELLER: Traveller = {
+export const TRAVELER: Traveler = {
   onStreet: false,
   arrival: 'cut',
   walkerAtJunction: false,
@@ -30,18 +30,18 @@ export const TRAVELLER: Traveller = {
   duration: 0,
 };
 
-export function reachStreet(arrival: Traveller['arrival']): void {
-  TRAVELLER.onStreet = true;
-  TRAVELLER.arrival = arrival;
-  TRAVELLER.riding = false;
+export function reachStreet(arrival: Traveler['arrival']): void {
+  TRAVELER.onStreet = true;
+  TRAVELER.arrival = arrival;
+  TRAVELER.riding = false;
 }
 
 export function leaveStreet(): void {
-  TRAVELLER.onStreet = false;
+  TRAVELER.onStreet = false;
 }
 
 export function setWalkerAtJunction(there: boolean): void {
-  TRAVELLER.walkerAtJunction = there;
+  TRAVELER.walkerAtJunction = there;
 }
 
 export function setRide(
@@ -51,9 +51,9 @@ export function setRide(
   progress: number,
   duration: number,
 ): void {
-  TRAVELLER.riding = riding;
-  TRAVELLER.x = x;
-  TRAVELLER.z = z;
-  TRAVELLER.progress = progress;
-  TRAVELLER.duration = duration;
+  TRAVELER.riding = riding;
+  TRAVELER.x = x;
+  TRAVELER.z = z;
+  TRAVELER.progress = progress;
+  TRAVELER.duration = duration;
 }

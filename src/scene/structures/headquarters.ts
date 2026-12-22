@@ -9,13 +9,13 @@ import {
 } from './parts.ts';
 
 const W = 4.2;
-const STOREY = 2.6;
+const STORY = 2.6;
 const D = 3.2;
 const FRONT = D / 2;
 const BOARD: NameBoard = { width: W, at: [0, 2.2, FRONT + 0.03] };
 
 function build(floors: 1 | 2 | 3): StructureModel {
-  const top = floors * STOREY;
+  const top = floors * STORY;
   const body: Part[] = [
     box([W, top, D], [0, top / 2, 0], 'woodLit'),
     box([W + 0.3, 0.25, D + 0.2], [0, top + 0.125, 0], 'wood'),
@@ -25,13 +25,13 @@ function build(floors: 1 | 2 | 3): StructureModel {
   ];
   const glass: Part[] = [windowPane(-1.4, 1.25, FRONT), windowPane(1.4, 1.25, FRONT)];
   for (let floor = 1; floor < floors; floor++) {
-    const y = floor * STOREY;
+    const y = floor * STORY;
     body.push(box([W + 0.1, 0.12, D + 0.1], [0, y, 0], 'wood'));
     for (const x of [-1.4, 0, 1.4]) glass.push(windowPane(x, y + 1.35, FRONT));
   }
   if (floors > 1) {
     // A balcony on the first upper story: floor, rail and five posts.
-    const y = STOREY;
+    const y = STORY;
     body.push(
       box([W, 0.08, 0.8], [0, y + 0.1, FRONT + 0.4], 'wood'),
       box([W, 0.05, 0.05], [0, y + 0.64, FRONT + 0.78], 'wood'),

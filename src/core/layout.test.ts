@@ -37,7 +37,7 @@ import {
   stationFor,
   stopPlacement,
   stopX,
-  streetCentreX,
+  streetCenterX,
   wagonBearing,
   wagonPlacement,
   waypoints,
@@ -99,7 +99,7 @@ describe('main street', () => {
     expect(STREET.lastX).toBe(CAMP.fire[0]);
     expect(stopX(0, 7)).toBe(-36);
     for (let i = 1; i < 7; i++) expect(stopX(i, 7) - stopX(i - 1, 7)).toBe(STREET.spacing);
-    expect(streetCentreX(7)).toBe(-18);
+    expect(streetCenterX(7)).toBe(-18);
     expect(stopPlacement(4, 7).position).toEqual([-12, 0, STREET.z]);
     expect(stopX(0, 1)).toBe(STREET.lastX);
   });
@@ -208,7 +208,7 @@ describe('camera stations', () => {
       onScreen(s.position, s.target, [x, 2, STREET.z])[0] / (half * aspect);
     // Wide: every stop is inside the view, and the view is centered on the street.
     const wide = stationFor({ space: 'career', stop: null }, ctx({ aspect: 16 / 9 }));
-    expect(wide.position[0]).toBe(streetCentreX(7));
+    expect(wide.position[0]).toBe(streetCenterX(7));
     for (let i = 0; i < 7; i++) expect(Math.abs(across(wide, stopX(i, 7), 16 / 9))).toBeLessThan(1);
     // A portrait phone cannot hold seven stops: it keeps the current role, well inside the
     // right edge, and lets the oldest stops go.
@@ -217,7 +217,7 @@ describe('camera stations', () => {
     expect(current).toBeGreaterThan(0.2);
     expect(current).toBeLessThan(0.85);
     expect(across(narrow, stopX(0, 7), 375 / 812)).toBeLessThan(-1);
-    expect(narrow.position[0]).toBeGreaterThan(streetCentreX(7));
+    expect(narrow.position[0]).toBeGreaterThan(streetCenterX(7));
   });
 
   it('look over the wagons at the whole street', () => {
@@ -348,7 +348,7 @@ describe('camp props and the cameras', () => {
   ] as const;
   /** How close a camera may come to the edge of a prop's footprint. */
   const ROOM = 0.6;
-  const WAGON_CENTRE_Y = 1.45;
+  const WAGON_CENTER_Y = 1.45;
 
   const routes: Route[] = [
     { space: 'home' },
@@ -432,7 +432,7 @@ describe('camp props and the cameras', () => {
           ((prop.at[0] - from[0]) * dx + (prop.at[2] - from[2]) * dz) / (dx * dx + dz * dz),
         );
         // The sightline's height where it passes the prop: over the top is fine.
-        if (from[1] + (WAGON_CENTRE_Y - from[1]) * t > prop.height + 0.2) continue;
+        if (from[1] + (WAGON_CENTER_Y - from[1]) * t > prop.height + 0.2) continue;
         const miss = Math.hypot(from[0] + t * dx - prop.at[0], from[2] + t * dz - prop.at[2]);
         expect(miss, `${label}: ${prop.name}`).toBeGreaterThanOrEqual(prop.radius + 0.1);
       }
@@ -802,20 +802,20 @@ describe('the valley as the menu', () => {
 
   it('gives each place a target that holds it and stands on the ground', () => {
     const [street, camp, office] = places;
-    for (const p of places) expect(p.centre[1] - p.size[1] / 2).toBeCloseTo(0, 10);
+    for (const p of places) expect(p.center[1] - p.size[1] / 2).toBeCloseTo(0, 10);
     // Every stop on the street, every wagon, and the office.
     for (let i = 0; i < 7; i++) {
-      expect(Math.abs(stopX(i, 7) - street!.centre[0])).toBeLessThan(street!.size[0] / 2);
+      expect(Math.abs(stopX(i, 7) - street!.center[0])).toBeLessThan(street!.size[0] / 2);
     }
     expect(WAGON_RING_RADIUS).toBeLessThan(camp!.size[0] / 2);
-    expect(office!.centre[0]).toBe(TELEGRAPH.position[0]);
-    expect(office!.centre[2]).toBe(TELEGRAPH.position[2]);
+    expect(office!.center[0]).toBe(TELEGRAPH.position[0]);
+    expect(office!.center[2]).toBe(TELEGRAPH.position[2]);
   });
 
   it('keeps the targets apart on the ground', () => {
     const apart = (a: (typeof places)[number], b: (typeof places)[number]) =>
-      Math.abs(a.centre[0] - b.centre[0]) >= (a.size[0] + b.size[0]) / 2 ||
-      Math.abs(a.centre[2] - b.centre[2]) >= (a.size[2] + b.size[2]) / 2;
+      Math.abs(a.center[0] - b.center[0]) >= (a.size[0] + b.size[0]) / 2 ||
+      Math.abs(a.center[2] - b.center[2]) >= (a.size[2] + b.size[2]) / 2;
     expect(apart(places[0]!, places[1]!)).toBe(true);
     expect(apart(places[1]!, places[2]!)).toBe(true);
     expect(apart(places[0]!, places[2]!)).toBe(true);
