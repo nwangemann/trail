@@ -1,9 +1,10 @@
 name: refresh-projects
 
-# Refreshes the facts about the repositories listed in src/content/repositories.json; it never
-# adds, drops or reorders one. It runs only when started by hand (the Actions tab, or
-# `gh workflow run refresh-projects.yml`), never on a schedule. When a fact changed it checks the
-# result, commits it to main and, if the deploy workflow exists, deploys that commit.
+# Refreshes the facts about the repositories listed in src/content/repositories.json (it never
+# adds, drops or reorders one) and the screenshots copied from the projects' READMEs. It runs
+# only when started by hand (the Actions tab, or `gh workflow run refresh-projects.yml`), never
+# on a schedule. When a fact or a picture changed it checks the result, commits it to main and,
+# if the deploy workflow exists, deploys that commit.
 on:
   workflow_dispatch:
     inputs:
@@ -27,6 +28,13 @@ jobs:
     permissions:
       contents: write
       actions: write
+    env:
+      # What a refresh may change, and all it commits.
+      REFRESHED: >-
+        src/content/repositories.json
+        src/content/screenshots.json
+        scripts/screenshots.lock.json
+        public/screenshots
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -38,14 +46,31 @@ jobs:
       - run: npm run projects:refresh
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      # The pictures come from the projects' own repositories, all public and the owner's: only
+      # the folder the pictures are in is fetched, outside this checkout. The script names the
+      # repositories, and writes a picture only when its source has changed.
+      - name: Copy the screenshots
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          command -v magick || command -v convert || {
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends imagemagick
+          }
+          for name in $(node scripts/copy-screenshots.mjs --list); do
+            git clone --quiet --depth 1 --filter=blob:none --sparse \
+              "https://github.com/$OWNER/$name.git" "$RUNNER_TEMP/projects/$name"
+            git -C "$RUNNER_TEMP/projects/$name" sparse-checkout set docs
+          done
+          node scripts/copy-screenshots.mjs "$RUNNER_TEMP/projects"
       - name: Look for a change
         id: diff
         run: |
-          if git diff --quiet -- src/content/repositories.json; then
-            echo "The projects are unchanged."
+          if [ -z "$(git status --porcelain -- $REFRESHED)" ]; then
+            echo "The projects and their screenshots are unchanged."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            git diff --stat -- src/content/repositories.json
+            git status --short -- $REFRESHED
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.diff.outputs.changed == 'true'
@@ -58,8 +83,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add src/content/repositories.json
-          git commit -m 'chore: refresh the facts about the projects'
+          git add -- $REFRESHED
+          git commit -m 'chore: refresh the projects and their screenshots'
           git push origin HEAD:main
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       # A push made with the workflow's token starts no other workflow, so the deploy is

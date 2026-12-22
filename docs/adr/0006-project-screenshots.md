@@ -19,7 +19,7 @@ A wagon's small model says what a project is about, but not what it looks like. 
 
 - Home, career, contact, the projects overview and the plain resume load no screenshot. A browser test fails if one is requested there.
 - Opening a project's panel loads at most that project's three pictures: between 120 and 320 kB, about 1.0 MB for all five projects together. Unit tests hold each file under 200 kB and the set under 1.5 MB, and check that the sizes in the content are the files' own.
-- The pictures go stale when a project's README changes. Refreshing is a manual step, like the facts about the projects: run the script, which also writes the pictures' sizes to `src/content/screenshots.json` for the content to read, and commit.
+- The pictures go stale when a project's README changes. Refreshing is started by hand, like the facts about the projects, and the same workflow does both; locally: run the script, which also writes the pictures' sizes to `src/content/screenshots.json` for the content to read, and commit.
 - "The page makes no requests after it loads" now has one exception, stated wherever the claim is made: a project's own screenshots, from this site, when its panel is open.
-- The script needs macOS. On another system the conversion would need another tool; the files already committed are not affected.
+- The script needs `sips` (macOS) or ImageMagick (anywhere else); the refresh workflow installs ImageMagick when its runner has none. A picture written by one is never rewritten by the other unless its source changes.
 - The screenshots show the author's own applications. Where an application shows third-party material (NASA data, a sample recording), the screenshot shows it too; `THIRD_PARTY_NOTICES.md` points to each project's own notices.

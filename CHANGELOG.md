@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `npm run screenshots` runs on Linux as well as macOS, takes the folder that holds the projects' repositories as an argument, writes a picture only when its source has changed, and records the pictures' sizes itself (`src/content/screenshots.json`).
+- The refresh-projects workflow also refreshes the screenshots, from the projects' own repositories, and commits a picture only when its source has changed.
 
 ## 0.7.1 — 2026-12-21
 

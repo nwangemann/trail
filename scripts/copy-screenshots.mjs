@@ -2,6 +2,7 @@
 // `public/screenshots/`, as small JPEGs (ADR 6). Run it when a project's README pictures change
 // (`npm run screenshots`); it never fetches anything. The repositories are looked for beside
 // this one, or in the folder given as an argument (`node scripts/copy-screenshots.mjs <folder>`).
+// `--list` prints the repositories' names and copies nothing.
 //
 // It adds no dependency: the pictures are resized by `sips` on macOS and by ImageMagick
 // elsewhere. Two encoders never write the same bytes, so a picture is written again only when
@@ -152,7 +153,12 @@ export function copyScreenshots({ sources = SOURCES, from, root = ROOT, encode, 
 }
 
 if (import.meta.main) {
-  const from = resolve(process.argv[2] ?? join(ROOT, '..'));
-  const written = copyScreenshots({ from, encode: encoder(), log: console.log });
-  console.log(written.length ? `${written.length} written` : 'every picture is up to date');
+  if (process.argv[2] === '--list') {
+    // The repositories the pictures come from, one a line: the refresh workflow checks these out.
+    console.log(Object.keys(SOURCES).join('\n'));
+  } else {
+    const from = resolve(process.argv[2] ?? join(ROOT, '..'));
+    const written = copyScreenshots({ from, encode: encoder(), log: console.log });
+    console.log(written.length ? `${written.length} written` : 'every picture is up to date');
+  }
 }
