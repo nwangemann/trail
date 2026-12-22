@@ -23,6 +23,23 @@ Taken on 2026-12-17 on a Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×. Ran
 
 The page asks for the scene's two chunks itself, one frame after the first paint, instead of waiting for the entry script to ask: on a fast connection that took the scene from about 0.44 s to 0.38 s. The first load of a fresh browser also starts its GPU process, which can add more than a second to that run. On the slow connection the scene's chunk (three.js) is what the two seconds are spent on; the loading sky with the name is on screen throughout, with a link to the plain resume on it.
 
+### Load, by stage
+
+Taken on 2026-12-22 on the same machine, 1280 × 720 at 2×, cache off, the median of three runs, in seconds from the start of navigation. The machine was busy with other work throughout (a load average of 30 to 55), so read each figure as within about a tenth. The page marks each stage of the scene's start (`performance.mark('trail:<stage>')`, `src/state/stages.ts`): `shell` when the page's own script has run, `scene-chunk` when the scene's code has run, `canvas` when the renderer exists, `mounted` when the whole scene is in place, `compiled` when the shaders compiled ahead are ready, and `reveal` when the reveal at home begins; `scene-drawn` is two frames after the renderer. The slower processors are the browser's own throttle (4× and 6×), standing in for a mid-range and a low-end phone.
+
+| Profile                         | First paint | Page's script run | Scene's code arrived | Code run | Renderer | First frames | Long tasks from the scene's code arriving |
+| ------------------------------- | ----------- | ----------------- | -------------------- | -------- | -------- | ------------ | ----------------------------------------- |
+| Fast (20 Mbps, 40 ms)           | 0.12        | 0.15              | 0.25                 | 0.29     | 0.40     | 0.44         | 0.06                                      |
+| Slow (1.6 Mbps, 150 ms)         | 0.37        | 1.00              | 1.95                 | 1.99     | 2.12     | 2.16         | 0.09                                      |
+| Slow, processor 4× slower       | 0.42        | 1.06              | 1.97                 | 2.14     | 2.42     | 2.61         | 0.16, 0.28, 0.07                          |
+| Fast, processor 6× slower       | 0.22        | 0.31              | 0.30                 | 0.66     | 1.42     | 1.72         | 0.27, 0.45, 0.16                          |
+| Slow, second visit (cache warm) | 0.34        | 0.35              | from cache           | 0.52     | 0.91     | 0.96         | none over 0.05                            |
+
+- **On a slow connection the wait is the download.** The HTML is there at 0.19 s; the first paint waits a further 0.18 s for the stylesheet, and the scene's code is asked for only after that paint. The scene's code then takes 1.6 of the 2.16 s.
+- **On a slow processor it is the main thread.** Between the scene's code arriving and the first frames there are three long tasks: running the code, building the scene, and the first draw. At 4× the longest is 0.28 s; at 6×, 0.45 s.
+- **Nothing stalls after the first frames.** The shaders compiled ahead are ready within a few milliseconds of the first frames on every profile, and no long task falls in the 4.5 s after them, which is the whole reveal.
+- **A second visit** downloads nothing (the host answers each file "not changed"), and still takes 0.4 s from the scene's code to the renderer with no long task in it.
+
 ### Frames at rest
 
 | View                  | Frame work, 95th percentile | Draw calls |

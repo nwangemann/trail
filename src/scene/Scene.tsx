@@ -3,6 +3,7 @@ import { NoToneMapping, SRGBColorSpace } from 'three';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { FOV_DEG } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
+import { reached } from '../state/stages.ts';
 import {
   sceneVisibility,
   setContextLost,
@@ -39,8 +40,12 @@ const RENDERER = { toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace 
 
 /** Tells the page the scene is on screen, two frames after the renderer is ready. */
 function announceFirstFrames() {
+  reached('canvas');
   requestAnimationFrame(() => requestAnimationFrame(setSceneDrawn));
 }
+
+// The scene's code has arrived and run: a stage of the start (`state/stages.ts`).
+reached('scene-chunk');
 
 /** `?perf` shows draw calls and frame times over the scene. */
 const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
@@ -138,9 +143,13 @@ function CompileAhead() {
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
   useEffect(() => {
+    reached('mounted');
     if (!gl.extensions.has('KHR_parallel_shader_compile')) return;
     // Nothing waits on it: a material it misses (one hidden now) compiles when first drawn.
-    gl.compileAsync(scene, camera).catch(() => undefined);
+    gl.compileAsync(scene, camera).then(
+      () => reached('compiled'),
+      () => undefined,
+    );
   }, [gl, scene, camera]);
   return null;
 }

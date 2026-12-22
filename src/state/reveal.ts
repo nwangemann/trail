@@ -1,5 +1,6 @@
 import { REVEAL } from '../core/reveal.ts';
 import { prefersReducedMotion } from './motion.ts';
+import { reached } from './stages.ts';
 import { currentRoute, subscribeRoute } from './route.ts';
 import { sceneVisibility, subscribeVisibility } from './visibility.ts';
 
@@ -38,6 +39,7 @@ function end() {
 function begin() {
   if (phase !== 'waiting') return;
   phase = 'running';
+  reached('reveal');
   startedAt = performance.now();
   timers = [setTimeout(showWords, REVEAL.words * 1000), setTimeout(end, REVEAL.end * 1000)];
 }

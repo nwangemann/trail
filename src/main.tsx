@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './App.tsx';
+import { reached } from './state/stages.ts';
 import './styles/page.css';
 
 const root = document.getElementById('root');
@@ -16,3 +17,4 @@ const app = (
 // The dev server sends an empty `#root`: render into it.
 if (root.hasChildNodes()) hydrateRoot(root, app);
 else createRoot(root).render(app);
+reached('shell');
