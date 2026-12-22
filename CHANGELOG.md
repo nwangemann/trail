@@ -4,6 +4,8 @@
 
 - The plain resume has a first view of its own: the overlook as a still picture, with the name on the horizon in the scene's letters and the title and summary on the ground below. Under it the resume is set as a page, with the facts as tiles and dates in their own column. Print is unchanged.
 - The resume stays on screen and readable while the 3D scene loads, under the loading mark; before, a sky with the name stood in its place.
+- The 3D scene no longer takes the page from a visitor who is reading. If the resume has been scrolled, selected from or reached with the keyboard when the scene is ready, the scene waits behind it and the mark offers an Open button. An untouched page is told the scene is about to open, and then it opens. The opening shot at home starts when the scene is opened.
+- The resume and the scene cross-fade over 0.6 s; under reduced motion, a 0.3 s fade in place of a cut.
 - The page paints sooner: its stylesheet is part of the page, so the first paint needs the HTML alone (about 0.2 s on a slow connection, from 0.37 s), and the 3D scene's code is asked for before that paint, not after it.
 - On a repeat visit the 3D scene appears about 0.3 s sooner (0.67 s on a slow connection, from 0.96 s): its code is shown the moment it arrives.
 - `npm run screenshots` runs on Linux as well as macOS, takes the folder that holds the projects' repositories as an argument, writes a picture only when its source has changed, and records the pictures' sizes itself (`src/content/screenshots.json`).

@@ -7,11 +7,18 @@
 export interface SceneVisibility {
   pageHidden: boolean;
   contextLost: boolean;
-  /** The scene has drawn at least one frame: the resume can give way to it. */
+  /** The scene has drawn its first frames and waits, unseen, to be opened. */
+  ready: boolean;
+  /** The scene has been opened: the resume gives way to it. */
   drawn: boolean;
 }
 
-let state: SceneVisibility = { pageHidden: false, contextLost: false, drawn: false };
+let state: SceneVisibility = {
+  pageHidden: false,
+  contextLost: false,
+  ready: false,
+  drawn: false,
+};
 let started = false;
 const listeners = new Set<() => void>();
 
@@ -20,6 +27,7 @@ function set(next: Partial<SceneVisibility>) {
   if (
     merged.pageHidden === state.pageHidden &&
     merged.contextLost === state.contextLost &&
+    merged.ready === state.ready &&
     merged.drawn === state.drawn
   ) {
     return;
@@ -45,10 +53,20 @@ export function setContextLost(lost: boolean): void {
   set({ contextLost: lost });
 }
 
-/** Called once, when the scene's first frames are on screen. */
-export function setSceneDrawn(): void {
+/**
+ * Called once, when the scene's first frames have been drawn. Nobody sees them yet: the page
+ * decides when the scene opens (`openScene`), and the scene stops drawing until then.
+ */
+export function setSceneReady(): void {
   // A mark for the load measurements (`npm run perf`).
-  if (!state.drawn) performance.mark('trail:scene-drawn');
+  if (!state.ready) performance.mark('trail:scene-drawn');
+  set({ ready: true });
+}
+
+/** Opens the scene: the resume gives way to it, and the reveal at home may start. */
+export function openScene(): void {
+  if (!state.ready || state.drawn) return;
+  performance.mark('trail:opened');
   set({ drawn: true });
 }
 

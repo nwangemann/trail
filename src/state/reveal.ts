@@ -6,8 +6,10 @@ import { sceneVisibility, subscribeVisibility } from './visibility.ts';
 
 /**
  * The reveal's clock (`core/reveal.ts`). It plays once, when the page opens at home without
- * reduced motion: it waits until the scene is on screen, runs for `REVEAL.end` seconds, and
- * is over for good. Any key, press, wheel or touch ends it at once, and so does leaving home.
+ * reduced motion: it waits until the scene is opened (not merely drawn: a scene may wait behind
+ * the resume for its reader), runs for `REVEAL.end` seconds, and is over for good. Once it runs,
+ * any key, press, wheel or touch ends it at once; leaving home ends it at any time. What the
+ * visitor did in the resume before the scene opened does not count.
  * The scene reads `revealSeconds` every frame; the interface subscribes to `revealWords`,
  * which changes once. Nothing here moves the camera or changes the route.
  */
@@ -40,6 +42,7 @@ function begin() {
   if (phase !== 'waiting') return;
   phase = 'running';
   reached('reveal');
+  for (const type of ENDED_BY) window.addEventListener(type, end, { capture: true, passive: true });
   startedAt = performance.now();
   timers = [setTimeout(showWords, REVEAL.words * 1000), setTimeout(end, REVEAL.end * 1000)];
 }
@@ -50,7 +53,6 @@ function start() {
   if (currentRoute().space !== 'home' || prefersReducedMotion()) return;
   phase = 'waiting';
   words = false;
-  for (const type of ENDED_BY) window.addEventListener(type, end, { capture: true, passive: true });
   subscribeRoute(() => {
     if (currentRoute().space !== 'home') end();
   });

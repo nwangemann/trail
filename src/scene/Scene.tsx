@@ -7,7 +7,7 @@ import { reached } from '../state/stages.ts';
 import {
   sceneVisibility,
   setContextLost,
-  setSceneDrawn,
+  setSceneReady,
   subscribeVisibility,
 } from '../state/visibility.ts';
 import { Ambient } from './Ambient.tsx';
@@ -38,10 +38,10 @@ import { Walker } from './Walker.tsx';
  */
 const RENDERER = { toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace } as const;
 
-/** Tells the page the scene is on screen, two frames after the renderer is ready. */
+/** Tells the page the scene has drawn, two frames after the renderer is ready. */
 function announceFirstFrames() {
   reached('canvas');
-  requestAnimationFrame(() => requestAnimationFrame(setSceneDrawn));
+  requestAnimationFrame(() => requestAnimationFrame(setSceneReady));
 }
 
 // The scene's code has arrived and run: a stage of the start (`state/stages.ts`).
@@ -56,17 +56,23 @@ const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
  * image to assistive technology. Loaded as its own chunk (ADR 2).
  *
  * The frame loop stops while the page is hidden or the WebGL context is lost, so a background
- * tab costs nothing.
+ * tab costs nothing. It also stops once the first frames are drawn until the page opens the
+ * scene (`openScene`): a scene that waits behind the resume for its reader draws nothing, and
+ * nothing in it has moved on when it is opened.
  */
 export default function Scene() {
   const onPerf = usePerfOverlay();
-  const { pageHidden, contextLost } = useSyncExternalStore(subscribeVisibility, sceneVisibility);
+  const { pageHidden, contextLost, ready, drawn } = useSyncExternalStore(
+    subscribeVisibility,
+    sceneVisibility,
+  );
+  const paused = pageHidden || contextLost || (ready && !drawn);
   return (
     <>
       <Canvas
         className="scene"
         dpr={[1, 2]}
-        frameloop={pageHidden || contextLost ? 'never' : 'always'}
+        frameloop={paused ? 'never' : 'always'}
         camera={{ fov: FOV_DEG, near: 0.1, far: 1400 }}
         gl={RENDERER}
         onCreated={announceFirstFrames}

@@ -473,12 +473,13 @@ a {
 }
 
 /*
- * The resume is the page until the scene has drawn; then it fades out and the scene and its
- * interface fade in over it.
+ * The resume is the page until the scene is opened; then it fades out as the scene and its
+ * interface fade in over it, both on the page for 0.6 s. Under reduced motion the same change
+ * of opacity takes 0.3 s; nothing moves in either.
  */
 .resume-layer.leaving {
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.6s ease;
 }
 
 .world:not(.ready) {
@@ -491,13 +492,13 @@ a {
 
 .world.ready {
   opacity: 1;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.6s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .resume-layer.leaving,
   .world.ready {
-    transition: none;
+    transition-duration: 0.3s;
   }
 }
 
@@ -529,9 +530,30 @@ a {
   display: flex;
 }
 
-.loader.leaving {
+.loader.open {
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.6s ease;
+}
+
+/* Held for a reader: the mark takes presses, for its one button. */
+.loader.waiting {
+  pointer-events: auto;
+  padding-right: 0.5rem;
+  color: var(--text);
+}
+
+.loader-open {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: -0.2rem 0 -0.1rem 0.2rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 1.4rem;
+  background: var(--accent);
+  color: var(--panel);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .loader-ember {
@@ -583,7 +605,10 @@ a {
     animation: none;
   }
 
-  .loader.leaving,
+  .loader.open {
+    transition-duration: 0.3s;
+  }
+
   .loader-line::after {
     transition: none;
   }

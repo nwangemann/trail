@@ -92,7 +92,7 @@ test('the line fills by real steps, and the mark fades out as the scene fades in
   // (Found and read inside the page, in one task: a mark found first and read a moment later
   // may have left the page by then, and a removed element has no computed style.)
   const leaving = await page.evaluate(() =>
-    [...document.querySelectorAll('.loader.leaving')].map((el) => [
+    [...document.querySelectorAll('.loader.open')].map((el) => [
       el.getAttribute('aria-hidden'),
       getComputedStyle(el).transitionProperty,
     ]),
@@ -197,7 +197,9 @@ test('the mark never shows on the plain page', async ({ page }) => {
   await expect(page.locator('.loader')).toHaveCount(0);
 });
 
-test('under reduced motion the mark holds still and the hand-off is a cut', async ({ page }) => {
+test('under reduced motion the mark holds still and the hand-off is a short fade', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await slowScene(page, 1200);
   await page.goto('/');
@@ -206,7 +208,87 @@ test('under reduced motion the mark holds still and the hand-off is a cut', asyn
   await expect(mark).toHaveText(WORDS);
   await expect(mark.locator('.loader-ember')).toHaveCSS('animation-name', 'none');
   await expect(page.locator('canvas')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.world')).toHaveCSS('transition-duration', '0.3s');
+  await expect(page.locator('.world')).toHaveCSS('transition-property', 'opacity');
   await expect(mark).toHaveCount(0);
+});
+
+test('an untouched page is told the scene is about to open, and then it opens', async ({
+  page,
+}) => {
+  await slowScene(page, 1200);
+  await page.addInitScript(() => {
+    // Every wording the mark shows, however briefly.
+    const w = window as unknown as { said: string[] };
+    w.said = [];
+    const look = () => {
+      const text = document.querySelector('.loader')?.textContent;
+      if (text && !w.said.includes(text)) w.said.push(text);
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.locator('.world.ready')).toBeAttached({ timeout: 15_000 });
+  await expect(page.locator('.world')).toHaveCSS('transition-duration', '0.6s');
+  expect(await page.evaluate(() => (window as unknown as { said: string[] }).said)).toEqual([
+    WORDS,
+    'Opening the 3D view',
+  ]);
+  await expect(page.locator('.resume-layer')).toHaveCount(0);
+});
+
+test('a visitor who has scrolled the resume keeps it until they open the scene', async ({
+  page,
+}) => {
+  await slowScene(page, 1500);
+  await page.goto('/?perf', { waitUntil: 'commit' });
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('.loader')).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 400));
+  const open = page.getByRole('button', { name: 'Open' });
+  await expect(open).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.loader')).toHaveText('The 3D view is readyOpen');
+  // The button is big enough to press with a thumb.
+  const box = (await open.boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  // The resume is still the page, where the visitor left it, for as long as they like: longer
+  // here than the reveal lasts. The scene behind it draws nothing meanwhile.
+  const frames = () => page.locator('output.perf').getAttribute('data-frames');
+  await page.waitForTimeout(1500);
+  const before = await frames();
+  await page.waitForTimeout(3500);
+  expect(await frames()).toBe(before);
+  await expect(page.locator('.resume-layer')).not.toHaveClass(/leaving/);
+  await expect(page.locator('.world')).not.toHaveClass(/ready/);
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  await expect(page.getByRole('heading', { level: 2, name: 'Skills' })).toBeVisible();
+  // Opened from the keyboard: the button is the first thing Tab reaches.
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.world')).toHaveClass(/ready/);
+  // The reveal starts now, not when the scene was first drawn: its words are still to come.
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveClass(/before-reveal/);
+  await expect(page.locator('.resume-layer')).toHaveCount(0);
+  await expect(page.locator('.loader')).toHaveCount(0);
+  // Focus went on to the scene's controls when the button left the page.
+  await expect(page.locator('.dock a[aria-current="page"]')).toBeFocused();
+});
+
+test('using the resume on the way to another place holds the scene too, without a reveal', async ({
+  page,
+}) => {
+  await slowScene(page, 1500);
+  await page.goto('/#/contact', { waitUntil: 'commit' });
+  await expect(page.locator('.loader')).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 400));
+  const open = page.getByRole('button', { name: 'Open' });
+  await expect(open).toBeVisible({ timeout: 15_000 });
+  await open.click();
+  await expect(page.locator('.world')).toHaveClass(/ready/);
+  await expect(page.getByRole('navigation', { name: 'Sections' })).not.toHaveClass(/before-reveal/);
+  await expect(page.locator('p[role="status"]')).toHaveText(/^Contact/);
 });
 
 test('on a phone the mark and the name are inside the window, one word over the other', async ({

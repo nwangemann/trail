@@ -47,7 +47,7 @@ This replaces the sky of the 2026-12-17 amendment. A reader on a slow connection
 - The resume is never hidden while the scene loads. The class `scene-loading` now only shows the loading mark over the foot of the window.
 - The name's letters are drawn by the build and placed in the page ahead of `#root`, outside React, as SVG symbols (`scripts/name-art.ts`); the heading refers to them, and holds the name as text for assistive technology and for print. The letters no longer travel in the entry chunk, which is back to 72 kB.
 - The page has one `h1` in every case. Print is as it was: the picture and the letters are left out.
-- The scene still takes over by itself when it has drawn.
+- The scene still takes over by itself when it has drawn (changed by the next amendment but one).
 
 ## Amendment, 2026-12-22: nothing ahead of the first paint
 
@@ -55,3 +55,14 @@ This replaces the sky of the 2026-12-17 amendment. A reader on a slow connection
 - The script in the head asks for the scene's two chunks as it runs, not one frame after the first paint. The frame's wait was there so the chunks never queued ahead of the stylesheet, and there is no stylesheet to queue ahead of now.
 - Vite lists the page's stylesheet among the files a lazy chunk fetches first, and fails the import if the file is missing. The build takes it out of those lists and fails if a chunk still names it. A static host answers 404 for a missing file where `vite preview` answers with the page, so this is checked against a server that answers 404.
 - The policy names the stylesheet by its hash (ADR 8).
+
+## Amendment, 2026-12-22: the scene waits for a reader
+
+The resume is readable while the scene loads, so some visitors are reading it when the scene is ready. Taking the page from under them dropped their place.
+
+- "Drawn" is now two moments (`state/visibility.ts`): the scene is ready when its first frames are drawn, and open when the page shows it. Between the two it draws nothing.
+- A visitor who has not used the resume gets the scene by itself, after a cue of 0.6 s on the loading mark. Using the resume means a scroll past 8 px, selected text, a key other than a modifier, or focus inside the resume (`state/engaged.ts`); moving the pointer is not use. The question is asked once, as the scene becomes ready: a cue that has begun is not called off.
+- A visitor who has used it keeps the resume, and the mark offers an Open button, placed ahead of the resume in the page so it is the first stop of the Tab key. The mark is a polite status, so a screen reader hears that the view is ready.
+- Only focus inside the resume counts. The scene's interface moves focus to its own panels on a link to a place, and that is not the visitor.
+- The hand-over is a cross-fade of 0.6 s. Under reduced motion it is 0.3 s of opacity, not a cut: opacity moves nothing, and a cut from a bright page to a dusk scene reads as a fault.
+- The reveal at home starts at the opening, and input counts against it only from then.
