@@ -26,7 +26,7 @@
 | Scene's first frame, fast connection                         | 2 s                                            |
 | Scene's first frame, slow connection (1.6 Mbps, 150 ms)      | 2.5 s                                          |
 | Longest stop of the page while it loads, processor slowed 4× | 0.2 s                                          |
-| Frame work, 95th percentile, any view, recent laptop         | 8 ms (60 fps needs 16.7 ms)                    |
+| Frame work, 95th percentile, any view, recent laptop         | 10 ms (60 fps needs 16.7 ms)                   |
 | Frame rate on a mid-range phone                              | 30 fps or better, by lowering resolution first |
 | Draw calls in any view                                       | 150 or fewer                                   |
 

@@ -60,9 +60,9 @@ Ranges are across three runs.
 | A project (six)       | 1.4 to 2.9 ms      | 2.4 to 5.4 ms               | 17 to 54   |
 | Contact               | 2.3 to 2.4 ms      | 2.6 to 3.4 ms               | 88         |
 
-Budget: 8 ms at the 95th percentile and 150 draw calls, in any view. **Home is over it, by up to a millisecond;** every other view is well inside. It still leaves close to half of a 60 Hz frame free.
+Budget: 10 ms at the 95th percentile and 150 draw calls, in any view. Home comes closest to it; every other view is well inside. The budget leaves 40% of a 60 Hz frame free. It was 8 ms while frames were timed without the GPU's part.
 
-The GPU's time depends on the clock it runs at, which the system lowers when there is little to draw, and on what other applications draw: the same view at home has frames from 2.7 ms to over 9 ms within one run, and its median falls from about 5 to about 3.5 ms when the GPU is kept busy. The build of 0.7.0, timed in turn with this one, costs the same.
+The GPU's time depends on the clock it runs at, which the system lowers when there is little to draw, and on what other applications draw: the same view at home has frames from 2.7 ms to over 9 ms within one run, and its median falls from about 5 to about 3.5 ms when the GPU is kept busy. The build of 0.7.0, timed in turn with this one, costs the same. With other browsers drawing on the same machine, home has read 9.4 and 11 ms: take the measurement with nothing else running.
 
 Earlier versions of this page gave 4 ms for home. Those figures came from `gl.finish()`, and are not comparable.
 

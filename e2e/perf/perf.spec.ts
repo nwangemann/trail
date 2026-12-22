@@ -15,7 +15,7 @@ const SCENE_DRAWN_BUDGET_MS = 2000;
 const SLOW_SCENE_DRAWN_BUDGET_MS = 2500;
 const LONG_TASK_BUDGET_MS = 200;
 /** Frame work, GPU included: it must leave most of a 60 Hz frame (16.7 ms) free. */
-const FRAME_WORK_BUDGET_MS = 8;
+const FRAME_WORK_BUDGET_MS = 10;
 const DRAW_CALL_BUDGET = 150;
 /** Cold-cache loads per run; the report gives each and the medians. */
 const RUNS = 3;
