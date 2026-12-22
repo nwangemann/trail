@@ -22,7 +22,7 @@ Load the `web-stack` skill first (a user-level skill, kept outside this reposito
 - `npm run test:e2e`: builds, serves on port 4177 and runs the Playwright smoke test.
 - `npx prettier --write <files>`: fixes formatting failures.
 - `GITHUB_TOKEN=$(gh auth token) npm run projects:refresh`: refreshes the facts (description, links, language, topics) of the repositories listed in `src/content/repositories.json`; which ones, and their order, is edited there by hand (`-- --dry` writes nothing). Only when asked.
-- `npm run screenshots`: copies the project screenshots from the sibling repositories into `public/screenshots/` (macOS `sips`; ADR 6). Only when asked; then copy the sizes it prints into `src/content/projects.ts`.
+- `npm run screenshots`: copies the project screenshots from the sibling repositories into `public/screenshots/` (`sips` on macOS, ImageMagick elsewhere; ADR 6), or from the folder given as an argument. Only when asked. It writes a picture only when its source has changed (`scripts/screenshots.lock.json`) and writes the sizes to `src/content/screenshots.json` itself.
 
 ## Preview pane
 

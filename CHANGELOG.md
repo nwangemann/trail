@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `npm run screenshots` runs on Linux as well as macOS, takes the folder that holds the projects' repositories as an argument, writes a picture only when its source has changed, and records the pictures' sizes itself (`src/content/screenshots.json`).
+
 ## 0.7.1 — 2026-12-21
 
 - soundscape is one of the six projects, in the first wagon: a sound wave of glowing bars over a small stage, and its panel shows the picture from its README. It replaces an earlier project, whose model and screenshots are gone.

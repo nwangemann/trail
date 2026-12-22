@@ -1,7 +1,10 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { PROJECTS } from '../src/content/projects.ts';
+import { copyScreenshots, fitted, pictureSize } from './copy-screenshots.mjs';
 
 // The screenshots the content lists (`src/content/projects.ts`) against the files that
 // `npm run screenshots` wrote to `public/screenshots/` (ADR 6).
@@ -44,5 +47,73 @@ describe('project screenshots on disk', () => {
     }
     // All of them together; a visitor only ever loads one project's.
     expect(total).toBeLessThan(1500 * 1024);
+  });
+});
+
+/** The first bytes of a PNG `width` × `height`: all the script reads of a source. */
+function pngHeader(width: number, height: number, mark = 0): Uint8Array {
+  const bytes = new Uint8Array(25);
+  bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+  new DataView(bytes.buffer).setUint32(16, width);
+  new DataView(bytes.buffer).setUint32(20, height);
+  bytes[24] = mark;
+  return bytes;
+}
+
+/** Stands in for the encoder: the copy's bytes do not matter to these tests. */
+const encode = (_source: string, out: string) => writeFileSync(out, 'jpeg');
+
+describe('copying the screenshots', () => {
+  it('fits a picture inside the limits without enlarging it', () => {
+    expect(fitted(pictureSize(pngHeader(2560, 1600)))).toEqual({ width: 1280, height: 800 });
+    expect(fitted(pictureSize(pngHeader(1170, 2532)))).toEqual({ width: 462, height: 1000 });
+    expect(fitted(pictureSize(pngHeader(300, 200)))).toEqual({ width: 300, height: 200 });
+  });
+
+  it('writes a picture only when its source has changed, and records every size', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'screenshots-'));
+    try {
+      const from = join(dir, 'repos');
+      const root = join(dir, 'site');
+      for (const d of [
+        join(from, 'one', 'docs'),
+        join(root, 'src', 'content'),
+        join(root, 'scripts'),
+      ])
+        mkdirSync(d, { recursive: true });
+      const a = join(from, 'one', 'docs', 'a.png');
+      const b = join(from, 'one', 'docs', 'b.png');
+      writeFileSync(a, pngHeader(2560, 1600));
+      writeFileSync(b, pngHeader(300, 200));
+      const sources = {
+        one: [
+          ['docs/a.png', 'a'],
+          ['docs/b.png', 'b'],
+        ],
+      } as const;
+      const run = () => copyScreenshots({ sources, from, root, encode });
+      const sizes = () =>
+        JSON.parse(readFileSync(join(root, 'src', 'content', 'screenshots.json'), 'utf8'));
+
+      expect(run()).toEqual(['one/a', 'one/b']);
+      expect(sizes()).toEqual({
+        'one/a': { width: 1280, height: 800 },
+        'one/b': { width: 300, height: 200 },
+      });
+      expect(run()).toEqual([]);
+
+      writeFileSync(b, pngHeader(600, 400, 1));
+      expect(run()).toEqual(['one/b']);
+      expect(sizes()['one/b']).toEqual({ width: 600, height: 400 });
+
+      // A copy that has gone missing is written again, and a picture no longer listed is forgotten.
+      rmSync(join(root, 'public', 'screenshots', 'one', 'a.jpg'));
+      expect(
+        copyScreenshots({ sources: { one: [['docs/a.png', 'a']] }, from, root, encode }),
+      ).toEqual(['one/a']);
+      expect(Object.keys(sizes())).toEqual(['one/a']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

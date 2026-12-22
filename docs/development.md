@@ -40,3 +40,13 @@ gh workflow run refresh-projects.yml
 ```
 
 The workflow runs only when started by hand. If a fact changed, it runs the checks, commits `src/content/repositories.json` to `main` and deploys that commit (so `main` as it stands goes live: untick `deploy` if it is not ready); with no change it does nothing.
+
+## Refresh the screenshots
+
+The pictures on the projects' panels are copies of the pictures in the projects' own READMEs ([ADR 6](adr/0006-project-screenshots.md)). With the projects' repositories checked out beside this one:
+
+```bash
+npm run screenshots
+```
+
+To read them from another folder, name it: `node scripts/copy-screenshots.mjs <folder>`. The script resizes with `sips` on macOS and with ImageMagick elsewhere. It writes a picture only when its source has changed since the last run (`scripts/screenshots.lock.json` remembers each source), and writes every picture's size to `src/content/screenshots.json`. Commit the pictures and both files together.

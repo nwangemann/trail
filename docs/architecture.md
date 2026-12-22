@@ -42,7 +42,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `content/types.ts`: the shapes: `Profile`, `CareerStop`, `Milestone`, `SkillGroup`, `ProjectRepo`, `Project`.
 - `content/resume.ts`: `PROFILE`, `CAREER` (seven stops, oldest first) and `SKILLS`, plus `formatMonth` and `formatRange`.
 - `content/repositories.json`: the six repositories, chosen and ordered by hand; `npm run projects:refresh` updates their description, links, language and topics.
-- `content/projects.ts`: `PROJECTS`: the list of repositories joined with a display title, tags, which model each wagon carries, and up to three screenshots from the project's README (path, size and description). An unknown repository gets the generic model.
+- `content/projects.ts`: `PROJECTS`: the list of repositories joined with a display title, tags, which model each wagon carries, and up to three screenshots from the project's README (path, size and description; the sizes come from `content/screenshots.json`, which `npm run screenshots` writes). An unknown repository gets the generic model.
 
 ## Core modules
 
@@ -152,7 +152,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `npm run size:check` builds the app and holds the gzipped JavaScript under its ceilings (`scripts/size-check.mjs`, copied from solar); it also prints where the bytes go, by package.
 - Unit tests (`*.test.ts` next to the code) cover `src/core` and `src/content`. The content tests check the data itself: ids are link-safe and unique, stops are in date order, no stop steps backward.
 - `scripts/share-meta.test.ts` checks the link-preview tags in `index.html`: their URLs are `package.json`'s `homepage`, the title matches `PROFILE`, and `public/social-card.jpg` is at the size the tags state and under 300 KB. `npm run shots` (`playwright.shots.config.ts`, `e2e/shots/`) retakes the card from the production build on the GPU; it is run by hand after a visible change at home.
-- `scripts/screenshots.test.ts` checks that every screenshot the content lists is on disk, at the size the content says, and under its weight limit.
+- `scripts/screenshots.test.ts` checks that every screenshot the content lists is on disk, at the size the content says, and under its weight limit; and that the copying script fits a picture inside its limits, writes one only when its source has changed and records every size.
 - `scripts/three-catalogue.test.ts` checks that every three.js class the scene uses is in the list the production build keeps.
 - `scripts/e2e-pick.test.ts` checks how `npm run test:changed` maps changed paths to browser specs, and that every spec its rules name exists.
 - `scripts/glsl-strip.test.ts` checks the build's stripping of shader text (`scripts/glsl-strip.ts`: comments, indentation and blank lines go from every template tagged `/* glsl */` in `src`; the dev server keeps the source as written).
