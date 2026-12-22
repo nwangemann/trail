@@ -70,7 +70,7 @@ export function Street() {
         >
           <Structure
             model={model}
-            name={stop.organisation}
+            name={stop.organization}
             lit={current < 0 || i <= current}
             to={{ space: 'career', stop: stop.id }}
           />

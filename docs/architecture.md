@@ -141,7 +141,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `KeyHelp.tsx`: the Keys button and the key list it opens, which `?` opens too (`keys.ts` holds the list). `Hint.tsx`: one line above the dock on a first visit at home, gone at the first move.
 - `ContactCard.tsx`: the contact card at `#/contact`: the name, the title and the GitHub and LinkedIn links as two large buttons. It is as tall as its content, so everything on it is in view at once at any window size; it stands where a panel would (`panelInset`), and its links come before Close in the Tab order. `focus.ts` holds the hand-off of focus to the dock that it shares with `Panel.tsx`; the hand-off waits a frame and then moves focus only if focus has been lost, so a late one never pulls focus from a panel that has opened since.
 - `ProjectList.tsx`: the legend of the projects overview: one link per wagon.
-- `Timeline.tsx`: the legend of the career overview: the seven stops as links with their years, role and organisation, in a strip above the dock that scrolls sideways on a narrow window.
+- `Timeline.tsx`: the legend of the career overview: the seven stops as links with their years, role and organization, in a strip above the dock that scrolls sideways on a narrow window.
 - `useWindowSize.ts`: the window's size, kept current.
 - `TitleBlock.tsx`: the page's heading, for screen readers, since the scene shows the name. At home it also draws the lower third over the scene: the title, the place and the headline facts, without a box. The summary is in the current role's panel (`StopPanel.tsx`).
 

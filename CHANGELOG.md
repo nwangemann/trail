@@ -99,13 +99,13 @@ The first release.
 
 ### Career
 
-- Main street: a schoolhouse with a bell, a canvas tent, a lean-to shack, a storefront with a false front, and a headquarters that gains a storey at each of its three stops. Each is one merged shape with a colour per vertex, carries its organisation's name on a board, and lights its windows once its stop has been reached.
+- Main street: a schoolhouse with a bell, a canvas tent, a lean-to shack, a storefront with a false front, and a headquarters that gains a storey at each of its three stops. Each is one merged shape with a colour per vertex, carries its organization's name on a board, and lights its windows once its stop has been reached.
 - The figure from solar and elemental walks main street: he stands at the current stop, walks to the next when it changes while the camera travels with him, and fades out outside the career space.
 - He gains something at every stop: a book, a hat, a satchel, a vest and rope, a wider hat and boots, and at the last stop a lit lantern; he also stands a little taller each time.
 - The same figure, as he is today, stands by the campfire warming his hands in every space but career.
 - The horse: hitched by the telegraph office, led along the street at the sixth stop and ridden at the seventh.
 - Mileposts for every milestone, lit at the current stop, and eight lanterns along the street at the last stop, one for each engineer on the team.
-- The stop panel: role, organisation, dates, what changed at that stop, highlights, milestones and skills, with Previous, Next and Close. A side panel on a wide window and a sheet above the dock on a phone; it takes focus when opened from the keyboard.
+- The stop panel: role, organization, dates, what changed at that stop, highlights, milestones and skills, with Previous, Next and Close. A side panel on a wide window and a sheet above the dock on a phone; it takes focus when opened from the keyboard.
 - The street is shifted so the current role's building stands straight behind the campfire in the home view; earlier stops run off to the left. On a narrow window the career overview keeps the recent end of the street.
 - Career opens at the current role, and stepping onward goes back in time. The stops are counted and listed in that order (the current role is "Stop 1 of 7"); the street itself still runs oldest to newest, left to right. Close or Escape shows the whole street.
 - The career overview has a legend: all seven stops with their years, as links. It is one line shorter on a phone held sideways, so it does not cover the street.

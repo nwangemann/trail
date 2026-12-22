@@ -4,8 +4,8 @@ import { SPACES, spaceRoute } from './route.ts';
 
 const names: RouteNames = {
   stops: [
-    { id: 'origins', role: 'Student', organisation: 'A University' },
-    { id: 'lead', role: 'Development Lead', organisation: 'A Company' },
+    { id: 'origins', role: 'Student', organization: 'A University' },
+    { id: 'lead', role: 'Development Lead', organization: 'A Company' },
   ],
   projects: [
     { name: 'solar', title: 'Solar' },

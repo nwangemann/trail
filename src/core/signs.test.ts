@@ -56,7 +56,7 @@ describe('fitLabel', () => {
     // Name boards are 0.4 m tall on buildings 2.6 to 4.2 m wide; wagon boards 1.6 × 0.32 m;
     // mileposts 0.9 × 0.3 m (dev specs). A fifth of the board's height is the floor.
     for (const stop of CAREER) {
-      expect(fitLabel(stop.organisation, 2.6 / 0.4).size, stop.id).toBeGreaterThan(0.2);
+      expect(fitLabel(stop.organization, 2.6 / 0.4).size, stop.id).toBeGreaterThan(0.2);
       for (const m of stop.milestones)
         expect(fitLabel(m.label, 3).size, m.label).toBeGreaterThan(0.2);
     }

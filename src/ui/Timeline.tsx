@@ -17,7 +17,7 @@ const NEWEST_FIRST = CAREER.toReversed();
 
 /**
  * The legend of the career overview: the seven stops, the current role first and then back
- * in time (as a written resume lists them, though the stops are counted the other way), each a link with its years, role and organisation, so the whole progression can be
+ * in time (as a written resume lists them, though the stops are counted the other way), each a link with its years, role and organization, so the whole progression can be
  * read at once. Shown only at
  * `#/career`. On a narrow window the strip scrolls sideways.
  */
@@ -32,7 +32,7 @@ export function Timeline() {
             <a href={formatRoute({ space: 'career', stop: stop.id })}>
               <span className="timeline-years">{years(stop)}</span>
               <span className="timeline-role">{stop.role}</span>
-              <span className="timeline-org">{stop.organisation}</span>
+              <span className="timeline-org">{stop.organization}</span>
             </a>
           </li>
         ))}

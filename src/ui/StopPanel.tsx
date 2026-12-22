@@ -6,7 +6,7 @@ import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { Panel } from './Panel.tsx';
 
 /**
- * The panel for the current career stop: role, organisation, dates, the growth sentence,
+ * The panel for the current career stop: role, organization, dates, the growth sentence,
  * highlights, milestones and skills, all from `CAREER`. The current role's panel, where Career
  * opens, begins with the profile's summary: it is the introduction a visitor reads first.
  * Nothing is shown at the overview or outside the career space.
@@ -32,7 +32,7 @@ export function StopPanel() {
     >
       {index === CAREER.length - 1 && <p className="panel-summary">{PROFILE.summary}</p>}
       <p className="panel-meta">
-        {stop.organisation} · {stop.location}
+        {stop.organization} · {stop.location}
         <br />
         {formatRange(stop)}
       </p>
