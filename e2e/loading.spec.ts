@@ -392,7 +392,7 @@ test('a visitor who saves data is offered the scene, and nothing of it is fetche
     if (/\/assets\/(Scene|World)-/.test(request.url())) fetched.push(request.url());
   });
   await page.goto('/');
-  const load = page.getByRole('button', { name: 'Load the 3D view, about 230 KB' });
+  const load = page.getByRole('button', { name: 'Load the 3D view, about 210 KB' });
   await expect(load).toBeVisible();
   await expect(page.locator('html')).not.toHaveClass(/scene-loading/);
   await expect(page.locator('link[rel="modulepreload"][href*="/assets/Scene-"]')).toHaveCount(0);

@@ -23,7 +23,7 @@ const TEXT: Record<LoaderPhase, string> = {
 const BUTTON: Partial<Record<LoaderPhase, string>> = {
   choice: 'Keep waiting',
   waiting: 'Open',
-  offer: 'Load the 3D view, about 230 KB',
+  offer: 'Load the 3D view, about 210 KB',
 };
 
 /**

@@ -101,7 +101,7 @@ Every visible material compiles as soon as the scene mounts (`compileAsync` in `
 | What                                        | Gzipped | Ceiling | Budget |
 | ------------------------------------------- | ------- | ------- | ------ |
 | JavaScript before the resume is interactive | 73 kB   | 74 kB   | 80 kB  |
-| All JavaScript, with the scene              | 303 kB  | 306 kB  | 320 kB |
+| All JavaScript, with the scene              | 285 kB  | 287 kB  | 320 kB |
 
 three.js is 133 kB of it, React Three Fiber 51 kB, React 67 kB and the app 48 kB (each gzipped alone). `index.html` is 20 kB (7.5 kB gzipped) with the resume, the loading sky's name and the page's stylesheet in it (5 kB, 1.9 kB gzipped); the scene interface's 11 kB of styles comes with its chunk.
 
@@ -141,6 +141,7 @@ All together 1.0 MB; a visitor loads only the open project's, and each picture o
 - **No per-frame allocation.** Frame code mutates refs and reused objects.
 - **The frame loop stops** while the page is hidden or the graphics context is lost.
 - **three.js is tree-shaken** through a catalog of the classes the scene uses (ADR 2).
+- **three's shader library is trimmed in the build** to the materials and features the scene uses (`scripts/three-shaders.ts`, ADR 2): 19 kB gzipped of 304.
 - **Shader text is stripped in the build.** Comments, indentation and blank lines go from every template tagged `/* glsl */` (`scripts/glsl-strip.ts`); the minifier leaves shader text as written, since it is only a string to it. The shaders' notes are mostly JavaScript comments above them, so it saves little (about 0.1 KB gzipped); it keeps a new note inside a shader from costing bytes.
 
 ## Not yet measured
