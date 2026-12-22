@@ -14,7 +14,7 @@ const WIDEST = Math.max(...WORDS.map((word) => word.width));
 
 /**
  * What the page shows while the scene is on its way, where the scene can load: a dusk sky in
- * the scene's colours with the name across it, in place of the resume document, so the scene
+ * the scene's colors with the name across it, in place of the resume document, so the scene
  * fades up out of a sky like its own and not out of a page of text. On the sky, a link to the
  * plain resume, for a reader who would rather not wait. Over it, at the foot of the window
  * where the dock will be, the loading mark: a small ember that breathes, the words "Loading

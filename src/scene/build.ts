@@ -18,7 +18,7 @@ import { PALETTE, type PaletteKey } from '../core/palette.ts';
 
 /**
  * Building objects from simple shapes. An object is a list of parts (a shape, where it goes,
- * its colour); `merge` bakes the list into one geometry with a colour per vertex, so a whole
+ * its color); `merge` bakes the list into one geometry with a color per vertex, so a whole
  * building or wagon is one draw call however many boards it has.
  */
 export type V3 = readonly [number, number, number];
@@ -66,12 +66,12 @@ export function rod(from: V3, to: V3, thickness: number, color: PaletteKey): Par
   return { geometry: UNIT_BOX, matrix, color };
 }
 
-/** A box `size` (width, height, depth) with its centre at `at`. */
+/** A box `size` (width, height, depth) with its center at `at`. */
 export function box(size: V3, at: V3, color: PaletteKey, rot?: V3): Part {
   return { geometry: UNIT_BOX, matrix: place(at, rot, size), color };
 }
 
-/** A cylinder standing on end (before `rot`), centre at `at`. Unequal radii give a taper. */
+/** A cylinder standing on end (before `rot`), center at `at`. Unequal radii give a taper. */
 export function cyl(
   radiusTop: number,
   radiusBottom: number,
@@ -120,7 +120,7 @@ export function shell(
   return { geometry, matrix: place(at, rot), color };
 }
 
-/** A cone or, with four sides, a pyramid: `width` across, base centre at `at`. */
+/** A cone or, with four sides, a pyramid: `width` across, base center at `at`. */
 export function cone(
   width: number,
   height: number,
@@ -134,7 +134,7 @@ export function cone(
   return { geometry, matrix: place(at, rot), color };
 }
 
-/** A faceted ball of `radius`, centre at `at`; `scale` squashes it. */
+/** A faceted ball of `radius`, center at `at`; `scale` squashes it. */
 export function ball(radius: number, at: V3, color: PaletteKey, scale?: V3, detail = 1): Part {
   return {
     geometry: new IcosahedronGeometry(radius, detail),
@@ -189,7 +189,7 @@ export function slopedBox(size: V3, rise: number, at: V3, color: PaletteKey, rot
   return { geometry, matrix: place(at, rot), color };
 }
 
-/** Bakes parts into one geometry: positions, normals and a colour per vertex. */
+/** Bakes parts into one geometry: positions, normals and a color per vertex. */
 export function merge(parts: readonly Part[]): BufferGeometry {
   const pieces = parts.map((p) => {
     const g = p.geometry.index ? p.geometry.toNonIndexed() : p.geometry.clone();
@@ -227,9 +227,9 @@ export function merge(parts: readonly Part[]): BufferGeometry {
   return out;
 }
 
-/** Lit by the scene's lights, flat-shaded, coloured per vertex: every solid thing. */
+/** Lit by the scene's lights, flat-shaded, colored per vertex: every solid thing. */
 export const LIT = new MeshLambertMaterial({ vertexColors: true, flatShading: true });
-/** Unlit, coloured per vertex: things that glow (lit windows, lantern glass). */
+/** Unlit, colored per vertex: things that glow (lit windows, lantern glass). */
 export const GLOW = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 /** A window or lantern that is not lit. */
 export const DARK = new MeshLambertMaterial({ color: PALETTE.mesaNear, flatShading: true });

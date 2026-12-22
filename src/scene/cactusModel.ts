@@ -1,7 +1,7 @@
 import { TorusGeometry } from 'three';
 import { ball, cyl, merge, part, prism, ring, type V3 } from './build.ts';
 
-// The cactus guide, in metres, facing +Z: a saguaro with two arms, a face and a neckerchief.
+// The cactus guide, in meters, facing +Z: a saguaro with two arms, a face and a neckerchief.
 
 const R = 0.3;
 const ARM_R = 0.17;

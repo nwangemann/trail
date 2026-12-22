@@ -112,7 +112,7 @@ export function outlineTriangles(outline: readonly number[], z: number): number[
 
 /**
  * The tops of the mesas under an outline: from each stretch of skyline a strip runs `depth`
- * metres back from the plane at `z`, so a camera above the band sees ground on top of it.
+ * meters back from the plane at `z`, so a camera above the band sees ground on top of it.
  * Faces up. Steep stretches give the mesa's flanks.
  */
 export function outlineTops(outline: readonly number[], z: number, depth: number): number[] {
@@ -144,7 +144,7 @@ export function mesaTriangles(bands: readonly MesaBand[], depth = 0): Float32Arr
 /**
  * Stands a band built along X at z = 0 where it belongs: a band toward the sunset is only
  * moved to its `z`; one on the `east` or `west` of the basin is turned to run along Z, at
- * `z` metres out, facing the camp, with its middle at `along`.
+ * `z` meters out, facing the camp, with its middle at `along`.
  */
 function turned(xyz: number[], band: MesaBand): number[] {
   const side = band.side ?? 'north';

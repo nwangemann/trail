@@ -183,7 +183,7 @@ test('under reduced motion the camera cuts and the scene holds still', async ({ 
   await page.keyboard.press('2');
   await page.keyboard.press('ArrowLeft');
   await expect(page).toHaveURL(/#\/career\/extra-space-engineer$/);
-  // A travelling camera would still be on its way at the first of these.
+  // A traveling camera would still be on its way at the first of these.
   await page.waitForTimeout(250);
   const early = await canvas.screenshot();
   await page.waitForTimeout(1500);
@@ -263,7 +263,7 @@ test('the About dialog meets AA contrast and holds focus', async ({ page }) => {
   }
 });
 
-test('the page has one main heading, named landmarks and a labelled scene', async ({ page }) => {
+test('the page has one main heading, named landmarks and a labeled scene', async ({ page }) => {
   await ready(page, '/#/career/hovrtek');
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();

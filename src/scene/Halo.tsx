@@ -3,7 +3,7 @@ import { PALETTE } from '../core/palette.ts';
 
 let texture: CanvasTexture | null = null;
 
-/** A soft round glow, white at the centre and clear at the edge; made once and shared. */
+/** A soft round glow, white at the center and clear at the edge; made once and shared. */
 function glow(): CanvasTexture {
   if (texture) return texture;
   const canvas = document.createElement('canvas');

@@ -23,7 +23,7 @@ export const JOURNEY = {
   longest: 3.4,
   /**
    * He is never drawn riding faster than this on average, m/s. A trip that would need more
-   * leaves out the middle: he sets off, fades, and is seen again on the last `arriveOver` metres.
+   * leaves out the middle: he sets off, fades, and is seen again on the last `arriveOver` meters.
    */
   topSpeed: 15,
   leaveFor: 0.6,
@@ -40,7 +40,7 @@ export const JOURNEY = {
 export type JourneyLimits = { readonly [K in keyof typeof JOURNEY]: number };
 
 export interface JourneyState {
-  /** Metres along the trail. */
+  /** Meters along the trail. */
   at: number;
   /** The mark he is at or riding to. */
   mark: Mark;
@@ -58,7 +58,7 @@ export interface JourneyState {
   way: number;
   /** The horse's heading, rotation about +Y. */
   heading: number;
-  /** Metres per second along the trail, for the gait; 0 at rest. */
+  /** Meters per second along the trail, for the gait; 0 at rest. */
   speed: number;
   /** 1 in the saddle, 0 standing on his own feet, between while he mounts or gets down. */
   mount: number;
@@ -89,14 +89,14 @@ export function createJourney(): JourneyState {
   };
 }
 
-/** How long a ride of `distance` metres takes, in seconds; 0 for no distance. */
+/** How long a ride of `distance` meters takes, in seconds; 0 for no distance. */
 export function rideTime(distance: number, limits: JourneyLimits = JOURNEY): number {
   if (distance < 0.01) return 0;
   const time = limits.base + distance / limits.metresPerSecond;
   return Math.min(limits.longest, Math.max(limits.shortest, time));
 }
 
-/** Whether a ride of `distance` metres is too long to show whole. */
+/** Whether a ride of `distance` meters is too long to show whole. */
 export function needsJump(distance: number, limits: JourneyLimits = JOURNEY): boolean {
   const time = rideTime(distance, limits);
   return time > 0 && distance / time > limits.topSpeed;

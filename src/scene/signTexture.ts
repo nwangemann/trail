@@ -47,7 +47,7 @@ function draw(text: string, aspect: number, color: string): CanvasTexture {
 /**
  * The lettering for a board, as a texture with a transparent ground: `text` fitted to a board
  * `aspect` times as wide as tall (`core/signs.ts`). Boards with the same text, shape and
- * colour share one texture; it is disposed when the last component using it unmounts.
+ * color share one texture; it is disposed when the last component using it unmounts.
  */
 export function useSignTexture(
   text: string,

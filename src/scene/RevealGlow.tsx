@@ -7,7 +7,7 @@ import { placeGlow, revealOver } from '../core/reveal.ts';
 import { revealSeconds } from '../state/reveal.ts';
 import { Halo } from './Halo.tsx';
 
-/** How wide a place's glow is at its fullest, metres, and how high over the ground it hangs. */
+/** How wide a place's glow is at its fullest, meters, and how high over the ground it hangs. */
 const GLOW = { size: 26, lift: 2 } as const;
 
 /** The three places, in the dock's order: the street (Career), the camp (Projects), the office (Contact). */

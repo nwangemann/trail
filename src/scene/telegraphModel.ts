@@ -8,7 +8,7 @@ import {
   type StructureModel,
 } from './structures/parts.ts';
 
-// The telegraph office, in metres, facing +Z: a small gabled office with a porch, and a line
+// The telegraph office, in meters, facing +Z: a small gabled office with a porch, and a line
 // of telegraph poles leading away behind it with the wires sagging between them.
 
 const W = 3.4;

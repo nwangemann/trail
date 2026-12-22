@@ -10,12 +10,12 @@ import { CONFIG } from '../core/config.ts';
 export interface FigureMaterials {
   skin: MeshLambertMaterial;
   ink: MeshLambertMaterial;
-  /** Lit, coloured per vertex: the kit and the horse (`build.ts` geometry). */
+  /** Lit, colored per vertex: the kit and the horse (`build.ts` geometry). */
   kit: MeshLambertMaterial;
-  /** Unlit, coloured per vertex: lantern glass. */
+  /** Unlit, colored per vertex: lantern glass. */
   glow: MeshBasicMaterial;
   /**
-   * Lit, coloured per vertex, like `kit`, for what fades on its own (the neckerchief). Not in
+   * Lit, colored per vertex, like `kit`, for what fades on its own (the neckerchief). Not in
    * `all`: its owner sets it with `setMaterialOpacity`.
    */
   cloth: MeshLambertMaterial;

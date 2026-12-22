@@ -16,7 +16,7 @@ import { butteTriangles, mesaTriangles, ribbonTriangles, slabTriangles } from '.
 import { PALETTE } from '../core/palette.ts';
 
 /**
- * A geometry from loose triangles, with a colour per corner: `mesaNear` on a wall and `mesaTop`
+ * A geometry from loose triangles, with a color per corner: `mesaNear` on a wall and `mesaTop`
  * on ground that faces up, by how level each triangle lies.
  */
 function rockGeometry(xyz: Float32Array) {

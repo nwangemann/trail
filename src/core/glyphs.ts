@@ -306,7 +306,7 @@ export function grow(polygon: Polygon, by: number): Point[] {
     const iy = (p[1] - ay) / inL;
     const ox = (bx - p[0]) / outL;
     const oy = (by2 - p[1]) / outL;
-    // Outward normals (to the right of a counter-clockwise edge), and the corner's mitre.
+    // Outward normals (to the right of a counter-clockwise edge), and the corner's miter.
     const nx = iy + oy;
     const ny = -ix - ox;
     const scale = by / Math.max(1 + ix * ox + iy * oy, 0.2);

@@ -27,7 +27,7 @@ describe('gait', () => {
     expect(run(P.walkSpeed * 3, 3).blend).toBeCloseTo(1, 2);
   });
 
-  it('advances one cycle per stride length travelled', () => {
+  it('advances one cycle per stride length traveled', () => {
     const g = createGait();
     stepGait(g, P.strideLength / 4, 1, P);
     expect(g.phase).toBeCloseTo(0.25);

@@ -153,7 +153,7 @@ describe('a journey', () => {
     expect(j.fade).toBe(1);
   });
 
-  it('leaves out the middle of a trip too long to show: off, a fade, and in on the last metres', () => {
+  it('leaves out the middle of a trip too long to show: off, a fade, and in on the last meters', () => {
     // No real trip is that long, so the limit is lowered to make one.
     const limits = { ...JOURNEY, topSpeed: 5 };
     const j = at('street');

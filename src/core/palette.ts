@@ -1,5 +1,5 @@
 /**
- * Every colour in the world and the interface, in one place. The scene is dusk: a warm band at
+ * Every color in the world and the interface, in one place. The scene is dusk: a warm band at
  * the horizon under a cooling sky, dark silhouettes, and firelight as the one bright accent.
  * Hex strings, so both three.js (`new Color(hex)`) and CSS can use them.
  */
@@ -38,7 +38,7 @@ export const PALETTE = {
   nameHead: '#a04f86',
   nameSide: '#ff7d68',
   nameRim: '#ffe3a3',
-  /** The river, holding the colour of the low sky. */
+  /** The river, holding the color of the low sky. */
   river: '#ffb877',
 
   /** Things: wood, canvas, plants, the figure. */
@@ -67,7 +67,7 @@ export const PALETTE = {
 
 export type PaletteKey = keyof typeof PALETTE;
 
-/** The figure's colours under the names solar and elemental use (`core/figure.ts`). */
+/** The figure's colors under the names solar and elemental use (`core/figure.ts`). */
 export const CHARACTER_COLOR = PALETTE.figure;
 export const EYE_COLOR = PALETTE.figureEye;
 
@@ -76,7 +76,7 @@ const channel = (v: number) => {
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 };
 
-/** Relative luminance of a `#rrggbb` colour (WCAG 2). */
+/** Relative luminance of a `#rrggbb` color (WCAG 2). */
 export function luminance(hex: string): number {
   const n = Number.parseInt(hex.slice(1), 16);
   return (
@@ -84,7 +84,7 @@ export function luminance(hex: string): number {
   );
 }
 
-/** WCAG contrast ratio between two `#rrggbb` colours, from 1 to 21. */
+/** WCAG contrast ratio between two `#rrggbb` colors, from 1 to 21. */
 export function contrast(a: string, b: string): number {
   const la = luminance(a);
   const lb = luminance(b);
@@ -92,13 +92,13 @@ export function contrast(a: string, b: string): number {
 }
 
 /**
- * How opaque the `panel` colour is behind text laid straight over the scene (the home title
+ * How opaque the `panel` color is behind text laid straight over the scene (the home title
  * block). High enough that `text` passes WCAG AA over the brightest thing the scene can show.
  * `styles/page.css` repeats it as `--scrim`.
  */
 export const SCRIM_ALPHA = 0.8;
 
-/** The `#rrggbb` colour seen when `top` at opacity `alpha` lies over `under` (sRGB blending, as CSS does). */
+/** The `#rrggbb` color seen when `top` at opacity `alpha` lies over `under` (sRGB blending, as CSS does). */
 export function over(top: string, alpha: number, under: string): string {
   const t = Number.parseInt(top.slice(1), 16);
   const u = Number.parseInt(under.slice(1), 16);

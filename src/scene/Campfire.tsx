@@ -22,10 +22,10 @@ import { prefersReducedMotion } from '../state/motion.ts';
 import { LIT, merge, part, type Part } from './build.ts';
 import { opens } from './clickable.ts';
 
-// Shapes are made once and shared. Sizes are in metres (the campfire's parts, built facing +Z).
+// Shapes are made once and shared. Sizes are in meters (the campfire's parts, built facing +Z).
 const STONE = new DodecahedronGeometry(0.14, 0);
 const LOG = new CylinderGeometry(0.09, 0.09, 1.1, 6);
-/** A cone one metre tall and one across, standing on its base, so a flame scales from its foot. */
+/** A cone one meter tall and one across, standing on its base, so a flame scales from its foot. */
 const FLAME = new ConeGeometry(0.5, 1, 7, 1, true).translate(0, 0.5, 0);
 
 const STONE_RING = 0.75;
@@ -40,7 +40,7 @@ const STONES = Array.from({ length: 8 }, (_, i) => {
   } as const;
 });
 
-// Three logs stand like the poles of a tipi: feet 0.6 m out, crossing over the centre at
+// Three logs stand like the poles of a tipi: feet 0.6 m out, crossing over the center at
 // y = 0.55, with the last of each log reaching past the crossing.
 const LOG_FOOT = 0.6;
 const LOG_CROSS = 0.55;
@@ -67,7 +67,7 @@ const HEARTH = merge([
   })),
 ]);
 
-/** The flames, outermost first: width, height, colour, and where each is in the flicker. */
+/** The flames, outermost first: width, height, color, and where each is in the flicker. */
 const FLAMES = [
   { width: 0.5, height: 1.1, colour: PALETTE.ember, phase: 0, opacity: 0.55 },
   { width: 0.36, height: 0.85, colour: PALETTE.fire, phase: 2.1, opacity: 0.75 },
@@ -78,7 +78,7 @@ const FLAME_FOOT = 0.12;
 const HALO = { size: 3, height: 0.7, opacity: 0.25 } as const;
 const EMBER_SIZE = 0.045;
 
-/** A soft round glow, white at the centre and clear at the edge; the material tints it. */
+/** A soft round glow, white at the center and clear at the edge; the material tints it. */
 function glowTexture(): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
@@ -112,7 +112,7 @@ void main() {
 }
 `;
 
-// The points add their colour to what is behind them, so a dimmer colour is a fainter ember.
+// The points add their color to what is behind them, so a dimmer color is a fainter ember.
 const EMBER_FRAGMENT = /* glsl */ `
 uniform vec3 uColour;
 varying float vFade;
@@ -156,10 +156,10 @@ function uploadEmbers(geometry: BufferGeometry): void {
 }
 
 /**
- * The campfire at the centre of the camp: a ring of stones, three crossed logs, three flames
+ * The campfire at the center of the camp: a ring of stones, three crossed logs, three flames
  * that glow through one another, a soft halo, and embers that rise and fade (`core/embers.ts`).
  * The flames move with the same flicker as the fire's light (`Lights.tsx`). Its light is not
- * here: the glowing parts are unlit colours. Clicking the fire goes home. Under reduced motion
+ * here: the glowing parts are unlit colors. Clicking the fire goes home. Under reduced motion
  * the flames and embers hold still.
  */
 export function Campfire() {

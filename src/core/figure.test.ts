@@ -40,7 +40,7 @@ describe('the figure', () => {
     expect(f.foot.scale).toEqual([1, 0.55, 1.35]);
   });
 
-  it("has elemental's colours and finish", () => {
+  it("has elemental's colors and finish", () => {
     expect(f.skin).toEqual({ color: '#f5ead6', roughness: 0.6 });
     expect(f.ink).toEqual({ color: '#11151c', roughness: 0.3 });
   });

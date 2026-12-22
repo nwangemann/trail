@@ -3,7 +3,7 @@
  * This is the stylesheet the first paint waits for. The scene's interface has its own
  * (`world.css`), which arrives with it.
  */
-/* Colours mirror src/core/palette.ts (interface group). Change both together. */
+/* Colors mirror src/core/palette.ts (interface group). Change both together. */
 :root {
   color-scheme: dark;
   --panel: #1b1526;
@@ -11,7 +11,7 @@
   --text: #f6ecdd;
   --text-muted: #c9b8a8;
   --accent: #ffb25e;
-  /* The fire's colours (fireCore, fire, ember in palette.ts), for the loading mark. */
+  /* The fire's colors (fireCore, fire, ember in palette.ts), for the loading mark. */
   --fire-core: #fff1c2;
   --fire: #ff9a3c;
   --ember: #ff5a1f;
@@ -22,7 +22,7 @@
   --sky-low: #f2674a;
   --sky-horizon: #ffb25e;
   --name-rim: #ffe3a3;
-  /* SCRIM_ALPHA in palette.ts: the panel colour behind text laid straight over the scene. */
+  /* SCRIM_ALPHA in palette.ts: the panel color behind text laid straight over the scene. */
   --scrim: color-mix(in srgb, var(--panel) 80%, transparent);
   /* DOCK.clearPx in layout.ts: the strip at the foot of the window that belongs to the dock. */
   --dock-clear: calc(72px + env(safe-area-inset-bottom));

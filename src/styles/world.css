@@ -10,7 +10,7 @@
   touch-action: none;
 }
 
-/* The four sections, bottom centre, clear of a phone's home indicator. */
+/* The four sections, bottom center, clear of a phone's home indicator. */
 .dock {
   position: fixed;
   left: 50%;
@@ -685,7 +685,7 @@ kbd {
 }
 
 .contact-sheet {
-  /* Centred by its margins, not a transform: a transform can leave it a fraction of a pixel
+  /* Centered by its margins, not a transform: a transform can leave it a fraction of a pixel
      off the window's grid, which WebKit counts as not wholly in view. */
   left: 0;
   right: 0;
@@ -742,7 +742,7 @@ kbd {
   list-style: none;
 }
 
-/* A link button: a ticket with a coloured edge, the service above its address. */
+/* A link button: a ticket with a colored edge, the service above its address. */
 .contact-links a {
   display: flex;
   flex-direction: column;

@@ -4,7 +4,7 @@ import type { Vec3 } from './layout.ts';
 /**
  * Look-around: a mouse drag turns the view a little, and it eases back to the station on
  * release. Only where the camera looks changes, never where it stands, and never the route.
- * Pure state and maths; the camera rig feeds it pointer positions and applies the offset.
+ * Pure state and math; the camera rig feeds it pointer positions and applies the offset.
  */
 
 export interface LookParams {
@@ -116,7 +116,7 @@ export function lookTarget(
   const z = target[2] - from[2];
   const cos = Math.cos(yaw);
   const sin = Math.sin(yaw);
-  // Turn about the vertical axis: a positive yaw turns left (anticlockwise from above).
+  // Turn about the vertical axis: a positive yaw turns left (counterclockwise from above).
   const rx = x * cos + z * sin;
   const rz = -x * sin + z * cos;
   const flat = Math.hypot(rx, rz);

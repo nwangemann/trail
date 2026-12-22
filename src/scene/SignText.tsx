@@ -2,7 +2,7 @@ import { PALETTE } from '../core/palette.ts';
 import { useSignTexture } from './signTexture.ts';
 
 /**
- * Lettering on a board: a flat panel `width` × `height` metres facing +Z, showing `text` fitted
+ * Lettering on a board: a flat panel `width` × `height` meters facing +Z, showing `text` fitted
  * to it. It is unlit, so a sign reads at dusk away from the fire. Place it a hair in front of
  * the board it belongs to.
  */

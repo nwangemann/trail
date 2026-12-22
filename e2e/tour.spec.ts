@@ -18,7 +18,7 @@ const ROUTES: Route[] = [
 const NAMES = { stops: CAREER, projects: PROJECTS };
 
 /**
- * Share of the canvas taken by its most common colour, from a screenshot decoded by the browser
+ * Share of the canvas taken by its most common color, from a screenshot decoded by the browser
  * itself (no image library). A string script: e2e/ is type-checked without the DOM library.
  */
 const flatShare = (png: Buffer) => `(async () => {
@@ -33,7 +33,7 @@ const flatShare = (png: Buffer) => `(async () => {
   const { data } = g.getImageData(0, 0, c.width, c.height);
   const counts = new Map();
   let samples = 0;
-  // Every 7th pixel, colours rounded to 16 levels a channel.
+  // Every 7th pixel, colors rounded to 16 levels a channel.
   for (let i = 0; i < data.length; i += 28) {
     const key = (data[i] >> 4) * 256 + (data[i + 1] >> 4) * 16 + (data[i + 2] >> 4);
     counts.set(key, (counts.get(key) ?? 0) + 1);
@@ -77,7 +77,7 @@ for (const route of ROUTES) {
     expect(await page.evaluate('window.violations')).toEqual([]);
 
     const share = (await page.evaluate(flatShare(await canvas.screenshot()))) as number;
-    expect(share, 'the canvas is one flat colour').toBeLessThan(0.9);
+    expect(share, 'the canvas is one flat color').toBeLessThan(0.9);
   });
 }
 

@@ -6,7 +6,7 @@ import { Halo } from './Halo.tsx';
 import { Near } from './Near.tsx';
 import { SignText } from './SignText.tsx';
 
-// A milepost: a short post with a small board for one milestone (sizes in metres).
+// A milepost: a short post with a small board for one milestone (sizes in meters).
 const POST = { width: 0.1, height: 0.9 } as const;
 const BOARD = { width: 0.9, height: 0.3, depth: 0.04, y: 0.95 } as const;
 const LANTERN = { size: 0.1, y: BOARD.y + BOARD.height / 2 + 0.05 } as const;

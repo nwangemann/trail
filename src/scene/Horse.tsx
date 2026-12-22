@@ -7,7 +7,7 @@ import { ball, box, cone, cyl, merge, part, rod, type V3 } from './build.ts';
 import { FIGURE_FRAME_PRIORITY } from './Figure.tsx';
 import type { FigureMaterials } from './figureMaterials.ts';
 
-// The horse, in metres, facing +Z, about 1.55 m at the shoulder. Built for its outline: a
+// The horse, in meters, facing +Z, about 1.55 m at the shoulder. Built for its outline: a
 // deep chest, a rising neck, a long head held forward, four slim legs and a hanging tail.
 
 const ALONG_Z: V3 = [Math.PI / 2, 0, 0];

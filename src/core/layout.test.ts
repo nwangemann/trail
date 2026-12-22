@@ -198,7 +198,7 @@ describe('camera stations', () => {
       ctx({ stopIndex: 3, aspect: 0.45, inset: sheet }),
     );
     expect(s.position[2]).toBeLessThan(-3);
-    // Higher than a wagon's cover, so travelling between stops never passes through one.
+    // Higher than a wagon's cover, so traveling between stops never passes through one.
     expect(s.position[1]).toBeGreaterThan(2.8);
   });
 
@@ -206,7 +206,7 @@ describe('camera stations', () => {
     const half = Math.tan((FOV_DEG * Math.PI) / 360);
     const across = (s: ReturnType<typeof stationFor>, x: number, aspect: number) =>
       onScreen(s.position, s.target, [x, 2, STREET.z])[0] / (half * aspect);
-    // Wide: every stop is inside the view, and the view is centred on the street.
+    // Wide: every stop is inside the view, and the view is centered on the street.
     const wide = stationFor({ space: 'career', stop: null }, ctx({ aspect: 16 / 9 }));
     expect(wide.position[0]).toBe(streetCentreX(7));
     for (let i = 0; i < 7; i++) expect(Math.abs(across(wide, stopX(i, 7), 16 / 9))).toBeLessThan(1);
@@ -229,7 +229,7 @@ describe('camera stations', () => {
 
   it('keep the subject clear of a side panel by moving the camera sideways', () => {
     const open = stationFor({ space: 'career', stop: 'x' }, ctx({ stopIndex: 2, inset: side }));
-    // Panel on the right: the camera and its aim move right, so the stop sits left of centre.
+    // Panel on the right: the camera and its aim move right, so the stop sits left of center.
     expect(open.position[0]).toBeGreaterThan(open.focus[0]);
     expect(open.target[0]).toBeCloseTo(open.position[0]);
   });
@@ -500,7 +500,7 @@ describe('camp props and the cameras', () => {
         // The figure's feet on the walk line, and the foot of a milepost in front of it.
         expect(down([x, 0, STREET.walkZ]), where).toBeLessThan(freeBottom);
         expect(down([x, 0, STREET.walkZ + 1.2]), where).toBeLessThan(freeBottom);
-        // The top windows of the three-storey building (7 m) on any screen; its cornice and
+        // The top windows of the three-story building (7 m) on any screen; its cornice and
         // flag (9.3 m) wherever a side panel leaves the full height free.
         expect(down([x, 7, STREET.z + 1.6]), where).toBeGreaterThan(0);
         if (inset.bottom === 0) expect(down([x, 9.3, STREET.z]), where).toBeGreaterThan(0);
@@ -599,7 +599,7 @@ describe('camp props and the cameras', () => {
     }
   });
 
-  it('centres every line of the name and keeps its letters inside the fitted width', () => {
+  it('centers every line of the name and keeps its letters inside the fitted width', () => {
     const words = ['NATHAN', 'WANGEMANN'];
     for (const aspect of [16 / 9, 375 / 812]) {
       const fit = nameFit(words, aspect);

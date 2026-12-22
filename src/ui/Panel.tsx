@@ -114,7 +114,7 @@ export function Panel({
 }
 
 /**
- * A link to the next or previous item, with its key, or the same words greyed out at the end of
+ * A link to the next or previous item, with its key, or the same words grayed out at the end of
  * the line.
  */
 function StepLink({

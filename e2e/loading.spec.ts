@@ -57,7 +57,7 @@ test('the sky and the mark show while the scene loads, then give way to it', asy
   await expect(mark.locator('.loader-ember')).toHaveCSS('animation-name', 'ember-breathe');
   await expect(mark).toHaveCSS('pointer-events', 'none');
   // Readable over whatever part of the sky is behind it: muted text on the solid panel
-  // colour, a pair the palette's unit test holds to AA.
+  // color, a pair the palette's unit test holds to AA.
   await expect(mark).toHaveCSS('background-color', 'rgb(27, 21, 38)');
   await expect(mark).toHaveCSS('color', 'rgb(201, 184, 168)');
 

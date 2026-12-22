@@ -38,7 +38,7 @@ void main() {
 
 // The gradient eases from each stop to the next by the height of the view direction. The sun's
 // glow is measured in degrees of bearing and elevation from the sun, with bearing counted for
-// less, so it lies along the horizon. A little noise hides the steps of 8-bit colour.
+// less, so it lies along the horizon. A little noise hides the steps of 8-bit color.
 const SKY_FRAGMENT = /* glsl */ `
 uniform vec3 uColours[STOPS];
 uniform float uStops[STOPS];
@@ -233,7 +233,7 @@ function starGeometry() {
  * The dusk sky (`core/sky.ts`): a gradient from the warm horizon to deep blue overhead, the
  * glow of the sun just set toward −Z, and stars that come out higher up. It is drawn on a
  * sphere that moves with the camera, so it shows no parallax, and it ignores fog and tone
- * mapping, so its colours are the palette's own. Under reduced motion the stars do not twinkle.
+ * mapping, so its colors are the palette's own. Under reduced motion the stars do not twinkle.
  */
 export function Sky() {
   const root = useRef<Group>(null);

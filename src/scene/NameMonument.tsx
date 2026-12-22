@@ -20,7 +20,7 @@ import { revealSeconds } from '../state/reveal.ts';
 
 const WORDS = PROFILE.name.toUpperCase().split(/\s+/);
 
-/** The letters' own measures, for each metre of their height unless a line says metres. */
+/** The letters' own measures, for each meter of their height unless a line says meters. */
 const LETTER = {
   /** How thick a letter is, front to back. */
   depth: 0.2,
@@ -32,7 +32,7 @@ const LETTER = {
   /** Where up the face the gold has turned to rose. */
   rose: 0.42,
   /**
-   * The share of the land's haze the letters take: less from the rim, so their colour carries
+   * The share of the land's haze the letters take: less from the rim, so their color carries
    * that far, and nearly all of it from the camp, where they are a landmark in the distance.
    */
   haze: 0.34,
@@ -41,7 +41,7 @@ const LETTER = {
 
 /** The shafts of light through the gaps between the letters. */
 const SHAFTS = {
-  /** How far a shaft reaches toward the rim, metres. */
+  /** How far a shaft reaches toward the rim, meters. */
   length: 200,
   /** A gap wider than this share of the letter height gets a shaft at each side of it. */
   wide: 0.3,
@@ -73,7 +73,7 @@ const MONUMENT: Paint = {
   side: linear('nameSide'),
 };
 
-/** Collects triangles with a colour at each corner. */
+/** Collects triangles with a color at each corner. */
 class Soup {
   readonly xyz: number[] = [];
   readonly rgb: number[] = [];
@@ -94,7 +94,7 @@ class Soup {
   }
 }
 
-/** Every piece of every letter, in metres from the middle of the last line's foot. */
+/** Every piece of every letter, in meters from the middle of the last line's foot. */
 function pieces(letters: readonly NameLetter[], h: number) {
   return letters.flatMap((l, order) =>
     l.glyph.polygons.map((polygon) => ({
@@ -263,7 +263,7 @@ void main() {
 
 /**
  * The reveal (`core/reveal.ts`): seconds since the letters began to light. Each letter comes
- * up from `unlit` of its colour in its turn (`aOrder`), in the vertex shader of both the slabs
+ * up from `unlit` of its color in its turn (`aOrder`), in the vertex shader of both the slabs
  * and the light round them; at any other time the number is large and every letter is lit.
  */
 const LIT = { value: lettersClock(Infinity) };
@@ -294,7 +294,7 @@ function lightMaterial() {
 }
 
 /**
- * The monument's slabs: unlit, coloured per corner and hazed with the land. They are drawn
+ * The monument's slabs: unlit, colored per corner and hazed with the land. They are drawn
  * after the shafts, which lie between them and the rim, so the light never washes the letters
  * out.
  */

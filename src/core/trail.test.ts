@@ -154,7 +154,7 @@ describe('the trail', () => {
       HITCH.position[2] + Math.cos(HITCH.rotationY) * 1.2,
     ];
     expect(nearest(rail)).toBeGreaterThan(1.0);
-    // Its two ends, a metre either side of its middle.
+    // Its two ends, a meter either side of its middle.
     for (const side of [-1, 1]) {
       const end: [number, number] = [
         rail[0] + Math.cos(HITCH.rotationY) * side,
@@ -212,7 +212,7 @@ describe('the trail', () => {
       }
     }
     expect(toSegment([0, 0], RIM_LEG[0]!, RIM_LEG[1]!)).toBeGreaterThan(0.9 + HALF_WIDTH + 0.5);
-    // It ends at the rider's place, and its last metres are up on the spur, level.
+    // It ends at the rider's place, and its last meters are up on the spur, level.
     expect(MARKS.overlook.at).toBe(RIM_LEG_END);
     expect(ON_FOOT.overlook).toBeNull();
     sampleTrail(RIM_LEG_END, p);

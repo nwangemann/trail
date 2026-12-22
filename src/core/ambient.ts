@@ -10,10 +10,10 @@ import { seededRandom } from './sky.ts';
 
 export const MOTES = {
   count: 70,
-  /** They drift within this distance of the fire, and up to this height, in metres. */
+  /** They drift within this distance of the fire, and up to this height, in meters. */
   radius: 5.5,
   height: 3.2,
-  /** They rise this fast, metres per second, and wander this far sideways. */
+  /** They rise this fast, meters per second, and wander this far sideways. */
   rise: 0.07,
   wander: 0.35,
   /** Size on screen, CSS pixels. */
@@ -58,7 +58,7 @@ export const SMOKE = {
   height: 4.2,
   footWidth: 0.16,
   topWidth: 0.9,
-  /** How far its top sways, metres, and how fast the sway travels up it. */
+  /** How far its top sways, meters, and how fast the sway travels up it. */
   sway: 0.3,
   swayRate: 0.5,
   /** Its opacity at the foot; it thins to nothing at the top. */
@@ -134,7 +134,7 @@ export function streakDirection(
  */
 export const BIRDS = {
   count: 7,
-  /** How far off they are drawn, and a bird's wingspan at that distance, metres. */
+  /** How far off they are drawn, and a bird's wingspan at that distance, meters. */
   distance: 300,
   span: 4.6,
   /** A wing is this thick at the body, as a share of the span. */
@@ -142,7 +142,7 @@ export const BIRDS = {
   /** Wing tips rise and fall by this share of the span, this many beats a second. */
   flap: 0.26,
   flapRate: 0.75,
-  /** Each bird is this far behind and beside the one in front, metres: a loose V. */
+  /** Each bird is this far behind and beside the one in front, meters: a loose V. */
   behind: 7.5,
   beside: 3.6,
   /** A crossing takes `crossing` seconds and one begins every `every` seconds. */
@@ -199,11 +199,11 @@ export function flockShown(progress: number): number {
  */
 export const RIM_DUST = {
   count: 64,
-  /** The box: this long down the wind, this high over the rock and this deep, metres. */
+  /** The box: this long down the wind, this high over the rock and this deep, meters. */
   span: 24,
   height: 4.2,
   depth: 8,
-  /** They drift this fast down the wind, metres per second, rise this much on the way… */
+  /** They drift this fast down the wind, meters per second, rise this much on the way… */
   wind: 0.8,
   lift: 1.4,
   /** …and wander this far. */
@@ -242,7 +242,7 @@ export const FAR_SMOKE = {
   topWidth: 8,
   sway: 1.5,
   swayRate: 0.11,
-  /** Its top stands this far down the wind from its foot, metres. */
+  /** Its top stands this far down the wind from its foot, meters. */
   lean: 10,
   opacity: 0.2,
 } as const;

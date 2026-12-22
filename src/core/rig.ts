@@ -18,7 +18,7 @@ export interface Rig {
    * a crane shot, which also carries the camera over the wagons instead of through them.
    */
   lift: number;
-  /** The station being travelled to, and how far away it was when the move began. */
+  /** The station being traveled to, and how far away it was when the move began. */
   goal: Station | null;
   span: number;
 }
@@ -28,19 +28,19 @@ export const RIG_OMEGA = 3.5;
 
 /**
  * A far move, such as the descent from the rim into the camp and the way back up, is slower,
- * so the basin is crossed and not jumped: a move longer than `from` metres over the ground
- * slows evenly to `omega` at `to` metres and beyond, which is about three seconds.
+ * so the basin is crossed and not jumped: a move longer than `from` meters over the ground
+ * slows evenly to `omega` at `to` meters and beyond, which is about three seconds.
  */
 export const RIG_FAR = { from: 25, to: 60, omega: 2.1 } as const;
 
-/** The springs' rate for a move that was `span` metres over the ground when it began. */
+/** The springs' rate for a move that was `span` meters over the ground when it began. */
 export function rigOmega(span: number): number {
   const t = Math.min(1, Math.max(0, (span - RIG_FAR.from) / (RIG_FAR.to - RIG_FAR.from)));
   return RIG_OMEGA + (RIG_FAR.omega - RIG_OMEGA) * t;
 }
 
 /**
- * Travelling with the rider (docs/world.md, "The rider's path"). While he rides, the camera
+ * Traveling with the rider (docs/world.md, "The rider's path"). While he rides, the camera
  * looks at him, a little above the saddle, and moves at a pace set by how long his ride takes,
  * so the two arrive together; over the last part of the ride its look goes over to the station.
  */
@@ -72,7 +72,7 @@ export interface Follow {
 }
 /** Longest step fed to the springs, so a stalled frame does not fling the camera. */
 export const RIG_MAX_DT = 0.1;
-/** The arc's peak height is this share of the move's length, up to `RIG_MAX_LIFT` metres. */
+/** The arc's peak height is this share of the move's length, up to `RIG_MAX_LIFT` meters. */
 export const RIG_LIFT_PER_METRE = 0.12;
 export const RIG_MAX_LIFT = 3.5;
 
@@ -191,7 +191,7 @@ export function stepRig(
   rig.lift = Math.min(rig.span * RIG_LIFT_PER_METRE, RIG_MAX_LIFT) * 4 * done * (1 - done);
 }
 
-/** True once the camera is within `epsilon` metres of the station and nearly still. */
+/** True once the camera is within `epsilon` meters of the station and nearly still. */
 export function rigSettled(rig: Rig, station: Station, epsilon = 0.01): boolean {
   for (let i = 0; i < 3; i++) {
     const axis = i as 0 | 1 | 2;

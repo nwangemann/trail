@@ -4,7 +4,7 @@ import { slabTriangles } from '../core/mesa.ts';
 import { PALETTE } from '../core/palette.ts';
 import { NameMonument } from './NameMonument.tsx';
 
-/** How far the rim's plateau runs to either side and back from its edge, metres. */
+/** How far the rim's plateau runs to either side and back from its edge, meters. */
 const PLATEAU = { half: 260, depth: 120 } as const;
 
 type Outline = readonly (readonly [number, number])[];

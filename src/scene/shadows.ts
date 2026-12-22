@@ -1,7 +1,7 @@
 import { CircleGeometry, MeshBasicMaterial, type BufferGeometry } from 'three';
 import { merge, part } from './build.ts';
 
-/** A flat disc one metre across, lying on the ground. */
+/** A flat disc one meter across, lying on the ground. */
 export const SHADOW_DISC = new CircleGeometry(0.5, 20).rotateX(-Math.PI / 2);
 /** How high above the ground a shadow lies, so it does not flicker against it. */
 export const SHADOW_Y = 0.012;

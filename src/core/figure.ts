@@ -36,13 +36,13 @@ export function updateMotion(
 export interface FigureLayout {
   /** Capsule body: radius, straight length between the caps, cap and radial segments. */
   body: { radius: number; length: number; capSegments: number; radialSegments: number };
-  /** Centre of the body above the feet's ground, at rest. */
+  /** Center of the body above the feet's ground, at rest. */
   bodyY: number;
   eye: {
     radius: number;
     widthSegments: number;
     heightSegments: number;
-    /** Right eye at +x; the left one mirrors it. Relative to the body centre. */
+    /** Right eye at +x; the left one mirrors it. Relative to the body center. */
     x: number;
     y: number;
     z: number;
@@ -54,7 +54,7 @@ export interface FigureLayout {
     length: number;
     capSegments: number;
     radialSegments: number;
-    /** Shoulder pivots, relative to the body centre (left arm at +x). */
+    /** Shoulder pivots, relative to the body center (left arm at +x). */
     shoulderX: number;
     shoulderY: number;
   };
@@ -62,7 +62,7 @@ export interface FigureLayout {
     radius: number;
     widthSegments: number;
     heightSegments: number;
-    /** Foot centres: left at +x. */
+    /** Foot centers: left at +x. */
     x: number;
     y: number;
     scale: readonly [number, number, number];

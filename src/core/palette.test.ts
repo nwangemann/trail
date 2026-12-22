@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PALETTE, SCRIM_ALPHA, contrast, over } from './palette.ts';
 
 describe('palette', () => {
-  it('holds only #rrggbb colours', () => {
+  it('holds only #rrggbb colors', () => {
     for (const hex of Object.values(PALETTE)) expect(hex).toMatch(/^#[0-9a-f]{6}$/);
   });
 
@@ -13,7 +13,7 @@ describe('palette', () => {
     }
   });
 
-  it('blends one colour over another', () => {
+  it('blends one color over another', () => {
     expect(over('#000000', 1, '#ffffff')).toBe('#000000');
     expect(over('#000000', 0, '#ffffff')).toBe('#ffffff');
     expect(over('#000000', 0.5, '#ffffff')).toBe('#808080');

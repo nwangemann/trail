@@ -30,7 +30,7 @@ function build(floors: 1 | 2 | 3): StructureModel {
     for (const x of [-1.4, 0, 1.4]) glass.push(windowPane(x, y + 1.35, FRONT));
   }
   if (floors > 1) {
-    // A balcony on the first upper storey: floor, rail and five posts.
+    // A balcony on the first upper story: floor, rail and five posts.
     const y = STOREY;
     body.push(
       box([W, 0.08, 0.8], [0, y + 0.1, FRONT + 0.4], 'wood'),
@@ -61,8 +61,8 @@ function build(floors: 1 | 2 | 3): StructureModel {
 }
 
 /**
- * The headquarters, one to three storeys. The three share every shape and colour and gain a
- * storey each time, then a balcony, then a flag, so they read as one company growing.
+ * The headquarters, one to three stories. The three share every shape and color and gain a
+ * story each time, then a balcony, then a flag, so they read as one company growing.
  */
 export const HEADQUARTERS: Readonly<Record<1 | 2 | 3, StructureModel>> = {
   1: build(1),

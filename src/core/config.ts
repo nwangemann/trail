@@ -52,7 +52,7 @@ export const CONFIG = {
   } satisfies GaitParams & Record<string, number>,
   /** How the figure stands in this world. */
   figure: {
-    /** Metres per figure unit: the figure (0.7 units from sole to crown) stands 1.33 m tall. */
+    /** Meters per figure unit: the figure (0.7 units from sole to crown) stands 1.33 m tall. */
     scale: 1.9,
   },
 } as const;

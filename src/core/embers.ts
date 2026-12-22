@@ -4,7 +4,7 @@ import { seededRandom } from './sky.ts';
  * The embers that rise from the campfire: a fixed set of sparks, each of which leaves the heart
  * of the fire, climbs with a slight drift, fades, and starts again. All state lives in typed
  * arrays made once, and a step writes into them in place, so a frame allocates nothing.
- * Positions are metres from the foot of the fire. Pure numbers.
+ * Positions are meters from the foot of the fire. Pure numbers.
  */
 
 export interface EmberParams {
@@ -12,10 +12,10 @@ export interface EmberParams {
   /** An ember starts within this distance of the fire's axis, at this height. */
   spawnRadius: number;
   spawnHeight: number;
-  /** Climbing speed, metres per second. */
+  /** Climbing speed, meters per second. */
   minRise: number;
   maxRise: number;
-  /** The most it drifts sideways, metres per second, in each of x and z. */
+  /** The most it drifts sideways, meters per second, in each of x and z. */
   drift: number;
   /** Seconds from leaving the fire to gone. */
   minLife: number;
@@ -39,7 +39,7 @@ export interface Embers {
   readonly positions: Float32Array;
   /** Brightness per ember, 0 to 1. */
   readonly fade: Float32Array;
-  /** Metres per second, xyz per ember. */
+  /** Meters per second, xyz per ember. */
   readonly velocities: Float32Array;
   /** Seconds since each ember left the fire, and how long it lasts. */
   readonly ages: Float32Array;
@@ -102,7 +102,7 @@ export function createEmbers(p: EmberParams = EMBERS, seed = 1): Embers {
   return e;
 }
 
-/** Moves every ember on by `dt` seconds; one that has burnt out starts again from the fire. */
+/** Moves every ember on by `dt` seconds; one that has burned out starts again from the fire. */
 export function stepEmbers(e: Embers, dt: number, p: EmberParams = EMBERS): void {
   if (!(dt > 0)) return;
   for (let i = 0; i < e.count; i++) {

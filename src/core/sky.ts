@@ -7,7 +7,7 @@ import type { PaletteKey } from './palette.ts';
  * shows no parallax; the scene reads everything about it from here.
  */
 
-/** Radius of the sky sphere, metres: beyond the furthest scenery, inside the camera's far plane. */
+/** Radius of the sky sphere, meters: beyond the furthest scenery, inside the camera's far plane. */
 export const SKY_RADIUS = 300;
 
 export interface SkyStop {
@@ -17,7 +17,7 @@ export interface SkyStop {
 }
 
 /**
- * The gradient, from the horizon up. Below the first stop and above the last the colour holds;
+ * The gradient, from the horizon up. Below the first stop and above the last the color holds;
  * between two stops it eases from one to the next.
  */
 export const SKY_STOPS: readonly SkyStop[] = [
@@ -36,7 +36,7 @@ export const SUN = {
   widthDeg: 25,
   /** How far the glow spreads sideways for each degree it rises: it lies along the horizon. */
   spread: 2.4,
-  /** Share of the sun's colour at the centre of the glow, 0 to 1. */
+  /** Share of the sun's color at the center of the glow, 0 to 1. */
   strength: 0.85,
 } as const satisfies Record<string, number | PaletteKey>;
 
@@ -48,7 +48,7 @@ export const SUN = {
 export const GOLDEN = {
   /** Heights of the four gradient stops, in the order of `SKY_STOPS`. */
   stops: [0, 0.1, 0.3, 0.66],
-  /** The sun's centre, degrees above the horizon, and the disc's radius in degrees. */
+  /** The sun's center, degrees above the horizon, and the disc's radius in degrees. */
   elevationDeg: 0.9,
   discDeg: 3.1,
   /** The glow round it: wider and fuller than at dusk. */

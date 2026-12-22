@@ -1,7 +1,7 @@
 import { CylinderGeometry, TorusGeometry } from 'three';
 import { box, cyl, merge, part, rod, type V3 } from './build.ts';
 
-// A covered wagon, in metres. Its long side faces +Z (toward the fire) and that side is open:
+// A covered wagon, in meters. Its long side faces +Z (toward the fire) and that side is open:
 // no board above the bed, and the cover rolled up, so the model inside can be seen.
 
 export const BED = { length: 3.0, depth: 1.5, bottom: 0.75, height: 0.45 } as const;

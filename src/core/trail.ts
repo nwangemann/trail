@@ -13,7 +13,7 @@ import type { Route } from './route.ts';
  * The rider's trail: the one fixed way he travels between places. It runs from the street,
  * down through the north gap in the wagon circle to the fire, round behind the fire and out
  * through the gap on the east to the telegraph office. Every journey is a ride along part of it, so a position on it
- * is one number: metres from its start at the street (docs/world.md, "The rider's path").
+ * is one number: meters from its start at the street (docs/world.md, "The rider's path").
  *
  * The overlook is off that line. A second line, the rim leg, runs from the fire out through
  * the south gap and up to the rim; its positions are numbers above `RIM_LEG_FROM`. The rim is
@@ -74,7 +74,7 @@ function lengths(line: readonly Point[], from: number): number[] {
   }, []);
 }
 
-/** Metres from the start of the trail to each corner. */
+/** Meters from the start of the trail to each corner. */
 export const TRAIL_AT: readonly number[] = lengths(TRAIL, 0);
 
 export const TRAIL_LENGTH = TRAIL_AT[TRAIL_AT.length - 1]!;

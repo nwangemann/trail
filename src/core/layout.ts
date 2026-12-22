@@ -2,7 +2,7 @@ import { lineWidth, setLine, type Glyph } from './glyphs.ts';
 import type { Route } from './route.ts';
 
 /**
- * Where everything stands, and where the camera stands to look at it. One unit is one metre,
+ * Where everything stands, and where the camera stands to look at it. One unit is one meter,
  * +Y is up, and the sun sets toward −Z: the home view looks from +Z across the campfire to the
  * town on the horizon. Pure numbers; the scene reads them, and docs/world.md has the map.
  */
@@ -13,7 +13,7 @@ export const FOV_DEG = 45;
 const HALF_FOV_TAN = Math.tan((FOV_DEG * Math.PI) / 360);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-/** The camp at the centre of the world. */
+/** The camp at the center of the world. */
 export const CAMP = {
   fire: [0, 0, 0],
   /*
@@ -38,7 +38,7 @@ export const CAMP = {
 
 export const WAGON_COUNT = 6;
 /**
- * Distance from the fire to the centre of each wagon. Wide enough that the camera looking at
+ * Distance from the fire to the center of each wagon. Wide enough that the camera looking at
  * one wagon stands between it and the fire, with the fire behind it, on a landscape screen.
  */
 export const WAGON_RING_RADIUS = 8.5;
@@ -58,7 +58,7 @@ export interface Placement {
   rotationY: number;
 }
 
-/** Wagon `index` (0–5): its centre on the ground, turned so its open side faces the fire. */
+/** Wagon `index` (0–5): its center on the ground, turned so its open side faces the fire. */
 export function wagonPlacement(index: number): Placement {
   const bearing = wagonBearing(index);
   return {
@@ -74,7 +74,7 @@ export const STREET = {
   z: -24,
   /** The line the figure walks, in front of the buildings. */
   walkZ: -21,
-  /** Distance between neighbouring stops. */
+  /** Distance between neighboring stops. */
   spacing: 6,
   /**
    * X of the latest stop, the current role. It stands straight behind the fire in the home
@@ -99,7 +99,7 @@ export const OVERVIEW = { farthest: 60, margin: 4 } as const;
 
 /**
  * The frame of a career stop's view. The camera stands at `eyeY`, far enough back for `height`
- * metres, and tilts so the ground at (`groundY`, `groundZ`), just in front of the mileposts,
+ * meters, and tilts so the ground at (`groundY`, `groundZ`), just in front of the mileposts,
  * lies on the lower edge of the free part of the window.
  */
 export const STOP_VIEW = { eyeY: 3.2, height: 11.2, groundY: -0.15, groundZ: -19.5 } as const;
@@ -196,7 +196,7 @@ export function signpostYaw(arm: SignpostArm): number {
 export interface MesaBand {
   /** The line the band stands on; it is a flat silhouette facing the camp. */
   z: number;
-  /** Its length along X, centred on x = 0. */
+  /** Its length along X, centered on x = 0. */
   width: number;
   /** Height of its tallest mesa. */
   maxHeight: number;
@@ -215,7 +215,7 @@ export const MESA_BANDS: readonly MesaBand[] = [
   { z: -130, width: 300, maxHeight: 20, seed: 66 },
 ];
 
-/** How far back from its skyline each band's top runs, metres: seen only from above. */
+/** How far back from its skyline each band's top runs, meters: seen only from above. */
 export const MESA_DEPTH = 34;
 
 /**
@@ -257,7 +257,7 @@ export const RIVER = {
   ],
 } as const satisfies { width: number; course: readonly (readonly [number, number])[] };
 
-/** The ground is one square plane this long on each side, centred on the fire. */
+/** The ground is one square plane this long on each side, centered on the fire. */
 export const GROUND_SIZE = 1200;
 
 /** Distance haze: none nearer than `near`, complete from `far`, measured from the camera. */
@@ -265,7 +265,7 @@ export const FOG = { near: 40, far: 200 } as const;
 
 /**
  * From far outside the camp the haze stands further off, or the rim would look into a wall of
- * it: between `from` and `to` metres from the fire, over the ground, it opens from `FOG` to
+ * it: between `from` and `to` meters from the fire, over the ground, it opens from `FOG` to
  * this. Complete before the camera's far plane, so the land's edge is never seen.
  */
 export const FOG_AFAR = { near: 95, far: 385, from: 50, to: 78 } as const;
@@ -280,7 +280,7 @@ export function afar(distance: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/** The haze for a camera `distance` metres from the fire, over the ground, written to `out`. */
+/** The haze for a camera `distance` meters from the fire, over the ground, written to `out`. */
 export function hazeAt(distance: number, out: { near: number; far: number }): void {
   const t = afar(distance);
   out.near = FOG.near + (FOG_AFAR.near - FOG.near) * t;
@@ -289,17 +289,17 @@ export function hazeAt(distance: number, out: { near: number; far: number }): vo
 
 /**
  * Small detail (lettering, the models on the wagons, the mileposts) is drawn only for a camera
- * within this many metres of it, over the ground. Every section's camera stands nearer than
+ * within this many meters of it, over the ground. Every section's camera stands nearer than
  * that to what it shows (the career overview on a portrait phone is the furthest, 66 m from
  * the street); from the rim, 75 m and more from the nearest wagon, where each would be a few
  * pixels, none of it is drawn. The finest detail (the models on the wagons, the lettering and
- * glow of the mileposts) is drawn only within `fine` metres: a stop's or a project's own
+ * glow of the mileposts) is drawn only within `fine` meters: a stop's or a project's own
  * camera, and the projects overview. So a camera crossing the basin never draws everything
  * at once.
  */
 export const DETAIL = { within: 70, fine: 55 } as const;
 
-/** Whether detail `distance` metres from the camera, over the ground, is drawn. */
+/** Whether detail `distance` meters from the camera, over the ground, is drawn. */
 export function detailShown(distance: number, fine = false): boolean {
   return distance < (fine ? DETAIL.fine : DETAIL.within);
 }
@@ -312,7 +312,7 @@ export function detailShown(distance: number, fine = false): boolean {
  */
 export interface Waypoint {
   space: 'career' | 'projects' | 'contact';
-  /** The click target: a box round the whole place, by its centre and its size. */
+  /** The click target: a box round the whole place, by its center and its size. */
   centre: Vec3;
   size: Vec3;
   /** Where the glow that answers the pointer hangs. */
@@ -322,7 +322,7 @@ export interface Waypoint {
   below: boolean;
 }
 
-/** How far the street's target reaches past its end buildings, its height and its depth, metres. */
+/** How far the street's target reaches past its end buildings, its height and its depth, meters. */
 const STREET_TARGET = { past: 4, height: 9, depth: 8 } as const;
 /** The camp's target stands this far outside the wagon ring; the office's is this wide and tall. */
 const CAMP_TARGET = { outside: 2, height: 5 } as const;
@@ -368,7 +368,7 @@ export function waypoints(stops: number): readonly Waypoint[] {
   ];
 }
 
-/** Where the lights stand (the scene sets their colour and strength). */
+/** Where the lights stand (the scene sets their color and strength). */
 export const LIGHTS = {
   /** The fire's light is this high above `CAMP.fire`… */
   fireHeight: 0.9,
@@ -435,20 +435,20 @@ export const NAME = {
   x: -3,
   z: -165,
   baseY: 23,
-  /** A letter is never taller than this, metres… */
+  /** A letter is never taller than this, meters… */
   maxHeight: 16,
   /** …nor a line narrower in letters than this before the name breaks into two lines. */
   minHeight: 9,
   /** Two lines are capped lower, so the stack does not tower. */
   maxStackedHeight: 13,
-  /** Gap between two lines, per metre of letter height. */
+  /** Gap between two lines, per meter of letter height. */
   lineGap: 0.28,
   /** The share of the window's width one line, and the wider of two lines, may take. */
   fill: 0.6,
   stackedFill: 0.86,
   /**
    * The mesa under the letters, as [x, z] corners: a long table whose front edge bows toward
-   * the camp. Its skirt is the same outline pushed `skirt` metres further forward, at
+   * the camp. Its skirt is the same outline pushed `skirt` meters further forward, at
    * `skirtHeight`.
    */
   mesa: [
@@ -466,13 +466,13 @@ export const NAME = {
 export interface NameFit {
   /** The words on each line. */
   lines: readonly (readonly string[])[];
-  /** Height of a letter, metres. */
+  /** Height of a letter, meters. */
   height: number;
-  /** Width of the widest line, metres. */
+  /** Width of the widest line, meters. */
   width: number;
 }
 
-/** Width of the words set on one line, for each metre of letter height (`core/glyphs.ts`). */
+/** Width of the words set on one line, for each meter of letter height (`core/glyphs.ts`). */
 const lineUnits = (words: readonly string[]) => lineWidth(words.join(' '));
 
 /**
@@ -496,7 +496,7 @@ export function nameFit(words: readonly string[], aspect: number): NameFit {
 export interface NameLetter {
   character: string;
   glyph: Glyph;
-  /** The letter's lower left corner, as metres right of `NAME.x` and above the line's foot. */
+  /** The letter's lower left corner, as meters right of `NAME.x` and above the line's foot. */
   x: number;
   y: number;
   /** Which line it is on, counted from the top, and which letter of the whole name. */
@@ -505,8 +505,8 @@ export interface NameLetter {
 }
 
 /**
- * Every letter of the name as `fit` sets it: each line centred on `NAME.x`, the last line's
- * foot at 0 and the lines above it `NAME.lineGap` apart. Positions are in metres.
+ * Every letter of the name as `fit` sets it: each line centered on `NAME.x`, the last line's
+ * foot at 0 and the lines above it `NAME.lineGap` apart. Positions are in meters.
  */
 export function nameLetters(fit: NameFit): NameLetter[] {
   const out: NameLetter[] = [];
@@ -546,7 +546,7 @@ function overlookEye(aspect: number): Vec3 {
 /**
  * The overlook: the rider on the rim at the left, the basin below, and the name on the horizon
  * with the sun behind it. The horizon lies on the upper third of the window, and on a wide
- * window the camera turns a little left, which puts the sun and the name right of centre.
+ * window the camera turns a little left, which puts the sun and the name right of center.
  */
 export function overlookStation(aspect: number): Station {
   const w = wideness(aspect);
@@ -642,7 +642,7 @@ interface Subject {
   height: number;
   /** Horizontal unit vector from the subject toward the camera, as [x, z]. */
   toward: readonly [number, number];
-  /** Camera height above the subject's centre, per metre of horizontal distance. */
+  /** Camera height above the subject's center, per meter of horizontal distance. */
   rise: number;
   /** Limits on the straight-line distance from camera to subject. */
   min: number;
@@ -782,7 +782,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
     // The office, with the horse and hitching post to its left on a wide window.
     const [ox, , oz] = TELEGRAPH.position;
     const wide = clamp((ctx.aspect - 0.6) / 0.6, 0, 1);
-    // Camera-left of the office is (−view.z, +view.x); a wide view centres 1.7 m that way.
+    // Camera-left of the office is (−view.z, +view.x); a wide view centers 1.7 m that way.
     return frame(
       {
         centre: [ox - OFFICE_VIEW[2] * 1.7 * wide, 2.4, oz + OFFICE_VIEW[0] * 1.7 * wide],

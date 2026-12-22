@@ -13,7 +13,7 @@ import { opens } from './clickable.ts';
 
 const PLACES = waypoints(KNOWN.stops.length);
 const BOX = new BoxGeometry(1, 1, 1);
-/** The glow over a place the pointer is on: metres wide, how strong, and how fast it comes and goes (1/s). */
+/** The glow over a place the pointer is on: meters wide, how strong, and how fast it comes and goes (1/s). */
 const LIFT = { size: 20, opacity: 0.4, rate: 9 } as const;
 /**
  * A label keeps this far from the window's sides and its top, and this far above the dock's

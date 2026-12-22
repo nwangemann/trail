@@ -8,9 +8,9 @@
  */
 export const REVEAL = {
   /**
-   * The crest. The camera waits `hold` seconds where it starts, `back` metres behind its
+   * The crest. The camera waits `hold` seconds where it starts, `back` meters behind its
    * station and `down` below it, looking `lookUp` above the station's line of sight (a slope:
-   * metres up for each metre away); then springs at rate `omega` (1/s) carry it to the station.
+   * meters up for each meter away); then springs at rate `omega` (1/s) carry it to the station.
    */
   hold: 0.3,
   back: 7,
@@ -19,7 +19,7 @@ export const REVEAL = {
   omega: 1.7,
   /** The letters: the first lights at `from` seconds, each `each` after the one before, over `rise`. */
   letters: { from: 1.6, each: 0.06, rise: 0.5 },
-  /** How much of its colour a letter has before it lights: a dark shape against the sun. */
+  /** How much of its color a letter has before it lights: a dark shape against the sun. */
   unlit: 0.3,
   /** The words (the lower third and the dock) come in at this many seconds. */
   words: 2.8,

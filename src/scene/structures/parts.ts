@@ -1,7 +1,7 @@
 import type { BufferGeometry } from 'three';
 import { box, type Part, type V3 } from '../build.ts';
 
-// The parts every building on the street shares (sizes in metres; a building faces +Z).
+// The parts every building on the street shares (sizes in meters; a building faces +Z).
 
 export const BOARDWALK = { height: 0.15, depth: 1.0 } as const;
 export const NAME_BOARD = { height: 0.4, depth: 0.05 } as const;
@@ -32,7 +32,7 @@ export function boardwalk(width: number, z: number): Part {
 
 export interface NameBoard {
   width: number;
-  /** Centre of the board. */
+  /** Center of the board. */
   at: V3;
 }
 

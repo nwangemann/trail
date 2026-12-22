@@ -29,11 +29,11 @@ import { WagonCircle } from './WagonCircle.tsx';
 import { Walker } from './Walker.tsx';
 
 /**
- * Colour (docs/world.md, "Look"). Output is sRGB, with no tone mapping: a surface in plain light
- * shows the colour the palette gives it, and the sky and mesas, which are unlit, match the lit
+ * Color (docs/world.md, "Look"). Output is sRGB, with no tone mapping: a surface in plain light
+ * shows the color the palette gives it, and the sky and mesas, which are unlit, match the lit
  * things beside them. The lights are kept low enough that only the ground at the foot of the
  * fire reaches full brightness. Every tone curve three.js offers was built for photographic
- * scenes and darkens or shifts the dark colours this dusk scene is made of.
+ * scenes and darkens or shifts the dark colors this dusk scene is made of.
  */
 const RENDERER = { toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace } as const;
 
@@ -84,7 +84,7 @@ export default function Scene() {
         <Walker />
         <Rider />
         <CameraRig />
-        {/* After the rig, so the sky is centred on where the camera is this frame. */}
+        {/* After the rig, so the sky is centered on where the camera is this frame. */}
         <Sky />
         <ContextWatch />
         <QualityGovernor />

@@ -46,7 +46,7 @@ const KERCHIEF_RATE = 6;
 const WARM = { raise: 1.05, drift: 0.07, period: 5.5 } as const;
 /** Where the lantern stands by the fire, on the ground beside him (figure units). */
 const ON_GROUND = [0.38, 0.062, 0.16] as const;
-/** The horse's legs go round once for this many metres at a canter. */
+/** The horse's legs go round once for this many meters at a canter. */
 const HORSE_STRIDE = 3.2;
 /** A link from outside the street to a stop this many back from the current role is a jump. */
 const FAR_STOPS = 2;

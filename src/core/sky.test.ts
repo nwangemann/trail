@@ -21,7 +21,7 @@ describe('the sky gradient', () => {
     expect(SKY_STOPS.at(-1)!.h).toBeLessThanOrEqual(1);
   });
 
-  it('runs through the four sky colours of the palette, warm at the horizon', () => {
+  it('runs through the four sky colors of the palette, warm at the horizon', () => {
     expect(SKY_STOPS.map((s) => s.colour)).toEqual(['skyHorizon', 'skyLow', 'skyMid', 'skyHigh']);
     for (const stop of SKY_STOPS) expect(PALETTE[stop.colour]).toMatch(/^#[0-9a-f]{6}$/);
   });

@@ -4,7 +4,7 @@ import type { Route } from '../core/route.ts';
 import { entryRoute } from '../state/known.ts';
 import { box, merge, type Part } from './build.ts';
 
-// The signpost, in metres: a post with three arms, each pointing at its place.
+// The signpost, in meters: a post with three arms, each pointing at its place.
 
 export const ARM = { length: 1.3, height: 0.26, depth: 0.05, reach: 0.55 } as const;
 const POST_HEIGHT = 2.6;

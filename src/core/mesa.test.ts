@@ -43,7 +43,7 @@ describe('mesaOutline', () => {
       const [x0, y0] = pts[i - 1]!;
       const [x1, y1] = pts[i]!;
       highest = Math.max(highest, y1!);
-      // A level stretch well above the ground, at least a couple of metres long.
+      // A level stretch well above the ground, at least a couple of meters long.
       if (y0 === y1 && y0! > b.maxHeight * 0.4 && x1! - x0! >= 2) tops++;
     }
     expect(tops).toBeGreaterThanOrEqual(3);
