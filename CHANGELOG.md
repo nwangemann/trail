@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.1 — 2026-12-22
 
 - On a short phone screen the name Projects in the valley no longer lies on the title line: it stands just above it.
 
