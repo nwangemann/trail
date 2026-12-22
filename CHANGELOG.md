@@ -5,6 +5,7 @@
 - soundscape is one of the six projects, in the first wagon: a sound wave of glowing bars over a small stage, and its panel shows the picture from its README. It replaces an earlier project, whose model and screenshots are gone.
 - The name on each wagon's board stands clear of the wheels; longer names were partly hidden.
 - The resume text uses American spelling and DevMountain's own name, and the student stop shows its start date alone.
+- The six projects are described as selected projects, in the page's description and the README; the list no longer follows the GitHub profile's pins. `npm run projects:refresh` (before, `npm run pinned`) and the `refresh-projects` workflow update the facts about the listed projects and never change which are listed.
 
 ## 0.7.0 — 2026-12-17
 

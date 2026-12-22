@@ -1,9 +1,9 @@
-name: refresh-pinned
+name: refresh-projects
 
-# Refreshes src/content/pinned.json from the GitHub profile's pinned repositories. It runs only
-# when started by hand (the Actions tab, or `gh workflow run refresh-pinned.yml`), never on a
-# schedule. When the list changed it checks the result, commits it to main and, if the deploy
-# workflow exists, deploys that commit.
+# Refreshes the facts about the repositories listed in src/content/repositories.json; it never
+# adds, drops or reorders one. It runs only when started by hand (the Actions tab, or
+# `gh workflow run refresh-projects.yml`), never on a schedule. When a fact changed it checks the
+# result, commits it to main and, if the deploy workflow exists, deploys that commit.
 on:
   workflow_dispatch:
     inputs:
@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: refresh-pinned
+  group: refresh-projects
   cancel-in-progress: false
 
 jobs:
@@ -34,18 +34,18 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # The workflow's own token is enough: the pinned list is public data.
-      - run: npm run pinned
+      # The workflow's own token is enough: the repositories are public.
+      - run: npm run projects:refresh
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Look for a change
         id: diff
         run: |
-          if git diff --quiet -- src/content/pinned.json; then
-            echo "The pinned list is unchanged."
+          if git diff --quiet -- src/content/repositories.json; then
+            echo "The projects are unchanged."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            git diff --stat -- src/content/pinned.json
+            git diff --stat -- src/content/repositories.json
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.diff.outputs.changed == 'true'
@@ -58,8 +58,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add src/content/pinned.json
-          git commit -m 'chore: refresh the pinned projects'
+          git add src/content/repositories.json
+          git commit -m 'chore: refresh the facts about the projects'
           git push origin HEAD:main
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       # A push made with the workflow's token starts no other workflow, so the deploy is

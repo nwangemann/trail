@@ -1,4 +1,4 @@
-trail is an interactive 3D resume for the browser: a dusk campfire scene in the desert where the career timeline is a main street, the six pinned GitHub projects are wagons round the fire, and contact details are at the telegraph office. Built with Vite, React 19, TypeScript 7 and three.js through React Three Fiber. `docs/world.md` is the design; read it before any scene work.
+trail is an interactive 3D resume for the browser: a dusk campfire scene in the desert where the career timeline is a main street, six selected projects are wagons round the fire, and contact details are at the telegraph office. Built with Vite, React 19, TypeScript 7 and three.js through React Three Fiber. `docs/world.md` is the design; read it before any scene work.
 
 ## Library APIs
 
@@ -15,7 +15,7 @@ three.js and React Three Fiber change quickly. Do not code from memory: read the
 - Colours come from `src/core/palette.ts`.
 - All visible text is plain, professional and neutral. The western theme is in the visuals only: no slang, no jokes, no weapons, no alcohol.
 - Anything longer than a short label is DOM text over the canvas, not text drawn in the scene.
-- The app makes no runtime API calls. Pinned projects are fetched by a script and committed.
+- The app makes no runtime API calls. The facts about the projects are fetched by a script and committed.
 - Every data source goes in `docs/data-sources.md`, every dependency in `docs/dependencies.md`, every bundled asset in `THIRD_PARTY_NOTICES.md`.
 - `README.md` is the front page, for visitors and users only: what the project is, what it does, how to use and run it, data credits, known limits in a user's words, docs links, licence. Checks, tests, CI, release steps, upkeep scripts, debug flags, repository layout, and anything about agents, plans or how something was verified go in `docs/development.md`, never in the README. `docs:check` enforces it: fix the README, do not loosen the check.
 - `../solar` and `../elemental` (checked out beside this repository) are finished sibling projects on the same stack. To reuse code from solar, copy the file and adapt it; do not rewrite it from memory.

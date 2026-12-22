@@ -18,7 +18,7 @@ const SHADOWS = shadowsGeometry(
 );
 
 /**
- * The six wagons round the fire, one per pinned project in the order of `PROJECTS`. With
+ * The six wagons round the fire, one per project in the order of `PROJECTS`. With
  * fewer than six projects the remaining wagons stay, dark and not clickable.
  */
 export function WagonCircle() {

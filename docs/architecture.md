@@ -4,15 +4,15 @@
 
 Each layer imports only from the layers above it in this list. The one exception is types: `src/core` may import a type from `src/content` (`import type`), since that adds no code.
 
-- `src/content`: the resume as typed data, and the pinned projects. No logic beyond formatting dates and joining the pinned list with display details.
+- `src/content`: the resume as typed data, and the projects. No logic beyond formatting dates and joining the list of repositories with display details.
 - `src/core`: pure TypeScript. Links, world layout, camera stations and motion, gestures, colours, damping, adaptive resolution. No React, three or DOM, so everything here runs and is unit-tested in Node.
 - `src/state`: small external stores read with `useSyncExternalStore` (ADR 3).
 - `src/scene`: React Three Fiber components, loaded as their own chunk. They read positions from `core/layout.ts` and content from `src/content`; they hold no resume text and no layout numbers of their own.
 - `src/ui`: the DOM interface: the plain resume, and the controls over the scene.
 - `src/App.tsx`: the page. Its first render is the plain resume; then it loads the scene over it, and brings the resume back whenever the scene cannot draw.
 - `src/prerender.tsx` and `scripts/prerender.ts`: render that first render into `index.html` at build time (ADR 5), with the JSON-LD `Person` in the head (ADR 7) and, last, the Content Security Policy with the hashes of the finished page's inline code (ADR 8).
-- `scripts`: Node scripts run by hand, by the build or in CI, such as the pinned-projects refresh.
-- `.github/workflows`: `check` (the checks, the browser tests and the base-path test on every push and pull request), `deploy` (GitHub Pages, built with `--base "/<repo>/"`, when a `v*` tag is pushed or by hand; ADR 7) and `refresh-pinned` (the pinned refresh, started by hand, which deploys `main` when the list changed).
+- `scripts`: Node scripts run by hand, by the build or in CI, such as the projects refresh.
+- `.github/workflows`: `check` (the checks, the browser tests and the base-path test on every push and pull request), `deploy` (GitHub Pages, built with `--base "/<repo>/"`, when a `v*` tag is pushed or by hand; ADR 7) and `refresh-projects` (the projects refresh, started by hand, which deploys `main` when a fact changed).
 
 ## How a move works
 
@@ -39,10 +39,10 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 
 ## Content modules
 
-- `content/types.ts`: the shapes: `Profile`, `CareerStop`, `Milestone`, `SkillGroup`, `PinnedRepo`, `Project`.
+- `content/types.ts`: the shapes: `Profile`, `CareerStop`, `Milestone`, `SkillGroup`, `ProjectRepo`, `Project`.
 - `content/resume.ts`: `PROFILE`, `CAREER` (seven stops, oldest first) and `SKILLS`, plus `formatMonth` and `formatRange`.
-- `content/pinned.json`: the pinned repositories, written by `npm run pinned`.
-- `content/projects.ts`: `PROJECTS`: the pinned list joined with a display title, tags, which model each wagon carries, and up to three screenshots from the project's README (path, size and description). An unknown repository gets the generic model.
+- `content/repositories.json`: the six repositories, chosen and ordered by hand; `npm run projects:refresh` updates their description, links, language and topics.
+- `content/projects.ts`: `PROJECTS`: the list of repositories joined with a display title, tags, which model each wagon carries, and up to three screenshots from the project's README (path, size and description). An unknown repository gets the generic model.
 
 ## Core modules
 
@@ -67,7 +67,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `mesa.ts`: the far mesas: a seeded outline of flat tops and stepped sides, and its triangles for the scene.
 - `sky.ts`: the dusk sky as data: the gradient's stops, the sun's glow, and a seeded field of stars (the same sky every time).
 - `palette.ts`: every colour, with `contrast` to test text against WCAG AA, and `SCRIM_ALPHA`, how opaque the dark backdrop behind text over the scene must be for that text to pass over the brightest thing behind it.
-- `pinned.ts`: the GraphQL query for pinned repositories and `parsePinned`, which validates the answer.
+- `repos.ts`: the GraphQL request for the listed repositories by name (`reposRequest`) and `parseRepos`, which validates the answer and keeps the list's order.
 - `csp.ts`: `contentSecurityPolicy`, the page's Content Security Policy from the hashes of its inline script and style attributes; the build writes it into `index.html` (ADR 8).
 - `person.ts`: `personLd`, the schema.org `Person` built from `PROFILE` and the current role, and `scriptJson`, which makes JSON safe inside a `<script>`. The build writes it into `index.html` (ADR 7).
 - `damp.ts`: frame-rate independent smoothing and a critically damped spring.
@@ -103,7 +103,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `Rider.tsx`: today's rider, the one figure off the street: he rides the trail between the fire, the street and the telegraph office (`core/trail.ts`, `core/journey.ts`), gets down at the fire and at the office, and stays by the fire in Projects, where the horse is not drawn.
 - `Horse.tsx`: the horse, built from tapered cylinders and faceted balls in seven draw calls. `Rider` and `Walker` each draw it with their figure: ridden, led on the reins, or standing by. `BlobShadow.tsx` is the dark oval under it.
 - `Mileposts.tsx`: a short post and board for each milestone in front of its stop; those of the current stop light up. `Street.tsx` also stands the eight team lanterns by the last stop.
-- `WagonCircle.tsx` and `Wagon.tsx`: the six covered wagons round the fire, one per pinned project (`wagonModel.ts` holds the shape). A wagon with a project has a lit lantern, the project's title on its board, its model on the bed, and opens the project when clicked.
+- `WagonCircle.tsx` and `Wagon.tsx`: the six covered wagons round the fire, one per project (`wagonModel.ts` holds the shape). A wagon with a project has a lit lantern, the project's title on its board, its model on the bed, and opens the project when clicked.
 - `dioramas/`: the model each wagon carries: `Solar`, `Elemental`, `BubbleBox`, `Soundscape`, `Stellar`, `Fore`, and `Generic` (a lettered crate) for any other repository; `Diorama.tsx` picks one by the project's `diorama`. Each is two to four draw calls, moves gently by the scene's clock (`time.ts`) and holds still under reduced motion.
 - `Telegraph.tsx`: the telegraph office (`telegraphModel.ts`): a gabled office with a porch and "Contact" on its board, three poles with sagging wires leading away, and the hitching post in front of the horse. Clicking the office opens contact.
 - `Signpost.tsx`: the signpost by the fire (`signpostModel.ts`): three arms that point at main street, the wagon circle and the telegraph office (`signpostYaw` in `core/layout.ts`), each opening its space when clicked.
@@ -123,7 +123,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 
 ## Interface modules
 
-- `Resume.tsx`: the plain resume (profile, career, skills and contact; the pinned projects are shown only in the scene): the page's first render, the page itself at `?plain` and wherever the scene cannot draw, and what prints. Its "Print or save as PDF" button is the downloadable resume.
+- `Resume.tsx`: the plain resume (profile, career, skills and contact; the projects are shown only in the scene): the page's first render, the page itself at `?plain` and wherever the scene cannot draw, and what prints. Its "Print or save as PDF" button is the downloadable resume.
 - `Loader.tsx`: the loading sky with the name, and the loading mark, shown while the scene loads and only where it can (see "How the page loads").
 - `SceneBoundary.tsx`: catches a scene that cannot start and tells the page (see "When the scene cannot draw").
 - `World.tsx`: the scene and everything over it, as one lazily loaded chunk.

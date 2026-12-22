@@ -23,7 +23,7 @@
     "size:check": "node scripts/size-check.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run docs:check && npm run size:check",
     "prepare": "husky || true",
-    "pinned": "node scripts/fetch-pinned.ts",
+    "projects:refresh": "node scripts/refresh-projects.ts",
     "screenshots": "node scripts/copy-screenshots.mjs"
   },
   "dependencies": {
@@ -48,7 +48,7 @@
     "vite": "^8.3.6",
     "vitest": "^5.1.2"
   },
-  "description": "An interactive 3D resume: a dusk campfire scene in the desert where a career timeline, pinned projects and contact details are places to visit.",
+  "description": "An interactive 3D resume: a dusk campfire scene in the desert where a career timeline, selected projects and contact details are places to visit.",
   "license": "MIT",
   "engines": {
     "node": ">=24"

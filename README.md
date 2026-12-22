@@ -1,6 +1,6 @@
 # trail
 
-An interactive 3D resume for the browser. A desert basin at sunset, seen first from a rim above it, with the name standing on the horizon; below is a camp round a fire: the career is a main street to walk, the six projects pinned on GitHub are wagons circled round the fire, and contact details are at the telegraph office. The resume (profile, career, skills and contact) is always there as a plain page, which is what shows wherever the scene cannot and what prints; the pinned projects are shown only in the scene.
+An interactive 3D resume for the browser. A desert basin at sunset, seen first from a rim above it, with the name standing on the horizon; below is a camp round a fire: the career is a main street to walk, six projects are wagons circled round the fire, and contact details are at the telegraph office. The resume (profile, career, skills and contact) is always there as a plain page, which is what shows wherever the scene cannot and what prints; the projects are shown only in the scene.
 
 **Live:** https://nwangemann.github.io/trail/
 
@@ -10,7 +10,7 @@ An interactive 3D resume for the browser. A desert basin at sunset, seen first f
 
 - **Home:** the overlook. A rider on a rim of rock looks out over the whole basin: the camp and its fire, main street, and the name in letters of rock against the setting sun, with the title and headline facts beneath. Choose a section and the view comes down into the camp; between the places down there he rides, and the camera rides with him.
 - **Career:** seven stops along main street. It opens at the current role, stop 7 of 7, and Previous steps back in time to the first. A figure walks from stop to stop; over the years he gains a book, a hat, a satchel, a vest, boots, a horse and a lantern, so walking back he sheds them. The buildings grow with the roles, and each stop has mileposts for its milestones and a panel with the details.
-- **Projects:** the six repositories pinned on GitHub, one per wagon, each with a small moving model and a panel with its links and, for most, screenshots of the real thing.
+- **Projects:** six selected projects, one per wagon, each with a small moving model and a panel with its links and, for most, screenshots of the real thing.
 - **Contact:** the telegraph office, with links to GitHub and LinkedIn.
 
 | A career stop                                                                                                                  | A project                                                                                                         | On a phone                                                                                         |

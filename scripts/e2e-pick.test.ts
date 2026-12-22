@@ -5,7 +5,12 @@ import { RULES, SMOKE, pick } from './e2e-pick.mjs';
 describe('pick', () => {
   it('runs nothing for docs, dev notes, unit tests and upkeep scripts', () => {
     expect(
-      pick(['docs/world.md', 'dev/plan.md', 'src/core/trail.test.ts', 'scripts/fetch-pinned.ts']),
+      pick([
+        'docs/world.md',
+        'dev/plan.md',
+        'src/core/trail.test.ts',
+        'scripts/refresh-projects.ts',
+      ]),
     ).toBeNull();
   });
 

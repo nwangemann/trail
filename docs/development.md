@@ -25,16 +25,18 @@ Address switches for looking at the scene: `?perf` shows draw calls and frame ti
 
 The live site is https://nwangemann.github.io/trail/. Move the changelog's Unreleased entries under a new version heading, set `version` in `package.json`, then tag and push, for example `git tag v0.1.0 && git push origin v0.1.0`. The tag deploys itself to GitHub Pages (`.github/workflows/deploy.yml`, [ADR 7](adr/0007-pages-deploy.md)); `main` alone never goes live.
 
-## Refresh the pinned projects
+## Refresh the projects
+
+`src/content/repositories.json` lists the six projects, chosen and ordered by hand. This updates their description, links, language and topics from GitHub, and never adds, drops or reorders one (`-- --dry` prints the result and writes nothing):
 
 ```bash
-GITHUB_TOKEN=$(gh auth token) npm run pinned
+GITHUB_TOKEN=$(gh auth token) npm run projects:refresh
 ```
 
-Or on GitHub, from the Actions tab (**refresh-pinned**, Run workflow) or from a terminal:
+Or on GitHub, from the Actions tab (**refresh-projects**, Run workflow) or from a terminal:
 
 ```bash
-gh workflow run refresh-pinned.yml
+gh workflow run refresh-projects.yml
 ```
 
-The workflow runs only when started by hand. If the pinned list changed, it runs the checks, commits `src/content/pinned.json` to `main` and deploys that commit (so `main` as it stands goes live: untick `deploy` if it is not ready); with no change it does nothing.
+The workflow runs only when started by hand. If a fact changed, it runs the checks, commits `src/content/repositories.json` to `main` and deploys that commit (so `main` as it stands goes live: untick `deploy` if it is not ready); with no change it does nothing.
