@@ -83,9 +83,18 @@ test('the line fills by real steps, and the mark fades out as the scene fades in
   await page.goto('/#/career', { waitUntil: 'commit' });
   const line = page.locator('.loader-line');
   await expect(page.locator('.loader')).toBeVisible();
-  const filled = () => line.evaluate((el) => getComputedStyle(el).getPropertyValue('--filled'));
-  // The interface's code arrives first; the scene's is the one held back.
-  await expect.poll(filled).toBe('40%');
+  // Two stages have happened: the page is here and its own script has run. The scene's code
+  // is the one held back.
+  await expect(page.locator('html')).toHaveAttribute('data-stage', '2');
+  const fill = () =>
+    line.evaluate((el) => {
+      const style = getComputedStyle(el, '::after');
+      return [style.transitionProperty, new DOMMatrix(style.transform).a.toFixed(2)];
+    });
+  // The line is filled by a transform, which runs off the main thread.
+  await expect.poll(fill).toEqual(['transform', '0.28']);
+  // The mark itself fades in from 0.4 s, so a scene that is ready sooner shows none.
+  await expect(page.locator('.loader')).toHaveCSS('animation-delay', '0.4s');
   await expect(page.locator('.world.ready')).toBeAttached({ timeout: 15_000 });
   // At the hand-off it is fading and out of reach, while the scene's status takes over.
   // Read in one step: on a slow machine the fade can end, and the mark go, between two reads.
@@ -344,4 +353,74 @@ test('the plain page does not ask for the scene at all', async ({ page }) => {
   await page.waitForTimeout(800);
   expect(asked).toEqual([]);
   await expect(page.locator('link[rel="modulepreload"][href*="Scene-"]')).toHaveCount(0);
+});
+
+test('a long wait is given words at 4 s and a way out at 10 s', async ({ page }) => {
+  test.slow();
+  await slowScene(page, 16_000);
+  await page.goto('/', { waitUntil: 'commit' });
+  const mark = page.locator('.loader');
+  await expect(mark).toContainText('The resume on this page is complete', { timeout: 8000 });
+  const keep = page.getByRole('button', { name: 'Keep waiting' });
+  await expect(keep).toBeVisible({ timeout: 10_000 });
+  await expect(mark).toContainText('Still loading the 3D view');
+  await expect(mark.getByRole('link', { name: 'Stay on the plain page' })).toHaveAttribute(
+    'href',
+    '?plain',
+  );
+  // The sentences wrap inside a phone's window.
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(mark).toHaveCSS('white-space', 'normal');
+  const box = (await mark.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  expect(box.y + box.height).toBeLessThanOrEqual(568);
+  await keep.click();
+  await expect(keep).toHaveCount(0);
+  await expect(mark).toContainText(WORDS);
+});
+
+test('a visitor who saves data is offered the scene, and nothing of it is fetched until asked', async ({
+  page,
+}) => {
+  test.slow();
+  await page.addInitScript(
+    'Object.defineProperty(navigator, "connection", { get: () => ({ saveData: true }) })',
+  );
+  const fetched: string[] = [];
+  page.on('request', (request) => {
+    if (/\/assets\/(Scene|World)-/.test(request.url())) fetched.push(request.url());
+  });
+  await page.goto('/');
+  const load = page.getByRole('button', { name: 'Load the 3D view, about 230 KB' });
+  await expect(load).toBeVisible();
+  await expect(page.locator('html')).not.toHaveClass(/scene-loading/);
+  await expect(page.locator('link[rel="modulepreload"][href*="/assets/Scene-"]')).toHaveCount(0);
+  const box = (await load.boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await page.waitForTimeout(1500);
+  expect(fetched).toEqual([]);
+  await load.click();
+  await expect(page.locator('.loader')).toContainText(WORDS);
+  await expect(page.locator('.world')).toHaveClass(/ready/, { timeout: 60_000 });
+  expect(fetched.length).toBeGreaterThan(0);
+  await expect(page.locator('.resume-layer')).toHaveCount(0);
+  await expect(page.locator('p[role="status"]')).toHaveText(/^Home/);
+});
+
+test('a scene that fails to load leaves one line saying so', async ({ page }) => {
+  await page.route(/\/assets\/Scene-[^/]+\.js$/, (route) => route.abort());
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.getByRole('heading', { level: 2, name: 'Skills' })).toBeVisible();
+  const mark = page.locator('.loader');
+  await expect(mark).toHaveText('The 3D view did not load. The resume on this page is complete.', {
+    timeout: 30_000,
+  });
+  await expect(mark).toBeVisible();
+  await expect(mark.locator('.loader-ember')).toBeHidden();
+  // It belongs to the first screen and scrolls away with it.
+  await expect(mark).toHaveCSS('position', 'absolute');
+  await expect(page.locator('.world')).toHaveCount(0);
 });

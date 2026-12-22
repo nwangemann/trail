@@ -3,7 +3,8 @@ import { flushSync } from 'react-dom';
 import { prefersReducedMotion } from './state/motion.ts';
 import { isEngaged, subscribeEngaged, watchEngagement } from './state/engaged.ts';
 import { openScene, sceneVisibility, subscribeVisibility } from './state/visibility.ts';
-import { Loader, type LoadStage } from './ui/Loader.tsx';
+import { lastStageAt } from './state/stages.ts';
+import { Loader } from './ui/Loader.tsx';
 import { Resume } from './ui/Resume.tsx';
 import { SceneBoundary } from './ui/SceneBoundary.tsx';
 import { useChunk } from './ui/useChunk.ts';
@@ -12,12 +13,21 @@ const IN_BROWSER = typeof window !== 'undefined';
 /** `?plain` shows the plain resume in place of the scene. */
 const PLAIN = IN_BROWSER && new URLSearchParams(window.location.search).has('plain');
 
+/**
+ * The visitor has asked the browser to save data, or the connection is very slow: the script in
+ * `index.html` found so, and the scene is offered, with its size, in place of being fetched.
+ */
+const OFFER = IN_BROWSER && document.documentElement.classList.contains('scene-offer');
+
 // The scene's interface and the scene itself (three, React Three Fiber) are their own chunks,
 // so the resume never waits for them (ADR 2). Both start loading at once.
 const loadWorld = () => import('./ui/World.tsx');
-/** The two chunks on their way, or `null` where the scene will not load. */
-const LOADING =
-  IN_BROWSER && !PLAIN ? { world: loadWorld(), scene: import('./scene/Scene.tsx') } : null;
+function loadScene() {
+  // A chunk that fails to load is the boundary's business, when the page comes to show it.
+  loadWorld().catch(() => {});
+  import('./scene/Scene.tsx').catch(() => {});
+}
+if (IN_BROWSER && !PLAIN && !OFFER) loadScene();
 
 const never = () => () => {};
 const NOT_YET = { pageHidden: false, contextLost: false, ready: false, drawn: false } as const;
@@ -28,6 +38,15 @@ const FADE_MS = 600;
 const FADE_REDUCED_MS = 300;
 /** How long the mark says the scene is about to open before it opens by itself. */
 const CUE_MS = 600;
+/** A scene ready sooner than this after navigation opens with no mark at all (`page.css`). */
+const QUIET_MS = 400;
+/** When the mark first says more than "loading", and when it offers a way out of the wait. */
+const WORDS_MS = 4000;
+const CHOICE_MS = 10_000;
+/** A start that reaches no new stage for this long, in a page that can be seen, has failed. */
+const STALL_MS = 30_000;
+/** How far the wait has come: the plain mark, words, or the choice (answered: words again). */
+type Waited = 'mark' | 'words' | 'choice';
 
 /**
  * False in the prerendered markup and in the first render in the browser, which must match it;
@@ -53,29 +72,6 @@ function useResumeGone(drawn: boolean): boolean {
     return () => clearTimeout(timer);
   }, [drawn]);
   return gone;
-}
-
-/**
- * How far the scene's loading has come, for the loading mark: each chunk's arrival is a step,
- * and the first drawn frame is the last. Real steps, not a timer.
- */
-function useLoadStage(ready: boolean): LoadStage {
-  const [arrived, setArrived] = useState({ world: false, scene: false });
-  useEffect(() => {
-    if (!LOADING) return;
-    let live = true;
-    const mark = (key: 'world' | 'scene') => () => {
-      if (live) setArrived((a) => ({ ...a, [key]: true }));
-    };
-    // A chunk that fails to load is the boundary's business; here it is simply not a step.
-    LOADING.world.then(mark('world'), () => {});
-    LOADING.scene.then(mark('scene'), () => {});
-    return () => {
-      live = false;
-    };
-  }, []);
-  if (ready) return 3;
-  return ((arrived.world ? 1 : 0) + (arrived.scene ? 1 : 0)) as LoadStage;
 }
 
 /**
@@ -106,9 +102,8 @@ function WorldChunk() {
 
 /**
  * While the scene loads, the script in `index.html` keeps the class `scene-loading` on the root
- * element: the loading sky is shown and the resume is off the screen (`styles/page.css`). The
- * class comes off when that is over, so the resume is in sight whenever it is on the page
- * again: once the scene has faded in, and at once if the scene cannot draw.
+ * element, which shows the loading mark (`styles/page.css`). The class comes off when the mark
+ * has nothing more to say: once the scene has faded in, or its context is lost.
  */
 function useLoadingSkyEnds(over: boolean) {
   useEffect(() => {
@@ -128,13 +123,22 @@ function useLoadingSkyEnds(over: boolean) {
  * scrolled, selected text, pressed a key or moved focus into it, `state/engaged.ts`) keeps it,
  * with a button on the mark that opens the scene when they choose.
  *
+ * A long wait is given words at 4 s and a way out at 10 s; a start that fails, or stops for
+ * 30 s, leaves one line saying so. Where the visitor saves data the scene is not fetched: the
+ * mark is an offer, with the size, and its button starts the load.
+ *
  * The resume is shown whenever the scene cannot draw: no WebGL, a failed load, or a lost
  * graphics context, and while the page is being printed. With `?plain` the scene never loads.
  */
 export function App() {
   const started = useStarted();
   const [failed, setFailed] = useState(false);
-  const { contextLost, ready, drawn } = useSyncExternalStore(
+  // Held back until the visitor asks for it, where the scene is only offered.
+  const [held, setHeld] = useState(OFFER);
+  // When the wait began, in `performance.now()` milliseconds: navigation, or the asking.
+  const [since, setSince] = useState(0);
+  const [waited, setWaited] = useState<Waited>('mark');
+  const { pageHidden, contextLost, ready, drawn } = useSyncExternalStore(
     subscribeVisibility,
     sceneVisibility,
     () => NOT_YET,
@@ -142,9 +146,14 @@ export function App() {
   const gone = useResumeGone(drawn);
   const printing = usePrinting();
   const engaged = useSyncExternalStore(subscribeEngaged, isEngaged, notEngaged);
-  const stage = useLoadStage(ready);
-  useLoadingSkyEnds(failed || gone || contextLost);
-  const scene = started && !PLAIN && !failed;
+  const scene = started && !PLAIN && !failed && !held;
+  // The mark is in the first render (and so in the built page), and stays until the resume
+  // has gone. The page shows it only while the scene is really on its way: the class the
+  // script in `index.html` set comes off as soon as the scene has arrived or cannot draw.
+  // After a failed start it stays, to say so in one line; where no mark ever showed (no
+  // WebGL), none shows then either. Where the scene is offered, the mark is the offer.
+  const loader = !started || (scene && !gone) || failed || (held && !PLAIN);
+  useLoadingSkyEnds((started && !loader) || contextLost);
   // The scene is ready behind the resume. A visitor who has not touched the page is told it is
   // about to open, and then it opens; one who is using the resume keeps it until they ask.
   const cue = scene && ready && !drawn && !engaged;
@@ -156,9 +165,42 @@ export function App() {
   }, [scene, ready]);
   useEffect(() => {
     if (!cue) return;
+    // Ready before the mark has shown: a mark that flashed for a few frames would read as a
+    // fault, so there is none and no cue.
+    if (!since && performance.now() < QUIET_MS) {
+      document.documentElement.classList.remove('scene-loading');
+      openScene();
+      return;
+    }
     const timer = setTimeout(openScene, CUE_MS);
     return () => clearTimeout(timer);
-  }, [cue]);
+  }, [cue, since]);
+  // A long wait: words at 4 s, then a way out of it at 10 s.
+  useEffect(() => {
+    if (!scene || ready) return;
+    const at = (ms: number, next: Waited) =>
+      setTimeout(() => setWaited(next), Math.max(0, since + ms - performance.now()));
+    const words = at(WORDS_MS, 'words');
+    const choice = at(CHOICE_MS, 'choice');
+    return () => {
+      clearTimeout(words);
+      clearTimeout(choice);
+    };
+  }, [scene, ready, since]);
+  // A start that has stopped: no new stage for 30 s. A hidden page draws nothing, so its time
+  // does not count.
+  useEffect(() => {
+    if (!scene || ready || pageHidden) return;
+    const from = performance.now();
+    let timer: ReturnType<typeof setTimeout>;
+    const check = () => {
+      const left = STALL_MS - (performance.now() - Math.max(from, lastStageAt()));
+      if (left <= 0) setFailed(true);
+      else timer = setTimeout(check, left);
+    };
+    timer = setTimeout(check, STALL_MS);
+    return () => clearTimeout(timer);
+  }, [scene, ready, pageHidden]);
   // Opened with the mark's button, which then leaves the page: focus goes on to the scene,
   // unless the visitor has put it somewhere else meanwhile.
   const asked = useRef(false);
@@ -169,11 +211,33 @@ export function App() {
     if (active && active !== document.body && active.isConnected) return;
     document.querySelector<HTMLElement>('.dock a[aria-current="page"], .dock a')?.focus();
   }, [gone]);
-  const open = () => {
-    asked.current = true;
-    openScene();
+  // The mark's button: load the offered scene, open the ready one, or keep waiting.
+  const act = () => {
+    if (held) {
+      asked.current = true;
+      document.documentElement.classList.replace('scene-offer', 'scene-loading');
+      document.documentElement.classList.add('scene-asked');
+      setSince(performance.now());
+      loadScene();
+      setHeld(false);
+    } else if (ready) {
+      asked.current = true;
+      openScene();
+    } else setWaited('words');
   };
-  const phase = drawn ? 'open' : waiting ? 'waiting' : cue ? 'cue' : 'loading';
+  const phase = failed
+    ? 'failed'
+    : held
+      ? 'offer'
+      : drawn
+        ? 'open'
+        : waiting
+          ? 'waiting'
+          : cue
+            ? 'cue'
+            : waited === 'mark'
+              ? 'loading'
+              : waited;
   const resume = !scene || contextLost || !gone || printing;
   // Fading out under the scene: still drawn for a moment, but no longer there to focus or read.
   const leaving = scene && drawn && !contextLost && !printing;
@@ -181,7 +245,7 @@ export function App() {
     <>
       {/* In the first render, to match the built page; after that, only while the scene loads.
           Ahead of the resume, so its button is the first thing the Tab key reaches. */}
-      {(!started || (scene && !gone)) && <Loader stage={stage} phase={phase} onOpen={open} />}
+      {loader && <Loader phase={phase} onAct={act} />}
       {resume && (
         <div className={leaving ? 'resume-layer leaving' : 'resume-layer'} inert={leaving}>
           {/* The way back to the scene is offered only where there is a scene to go back to. */}

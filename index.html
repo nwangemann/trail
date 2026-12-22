@@ -36,7 +36,11 @@
       // it. "Can load" means a script is running, the address does not ask for the plain page,
       // and WebGL 2 is there. It is settled here, before anything is painted, so the mark is
       // there from the first paint. If one of the page's scripts then fails to arrive, the
-      // mark goes.
+      // mark goes. The mark's line counts the stages of the start, and the page being here is
+      // the first (src/state/stages.ts).
+      // A visitor who has asked the browser to save data, or whose connection is very slow, is
+      // offered the scene with its size instead: nothing of it is fetched until they ask
+      // (src/App.tsx).
       // The scene's two scripts are asked for here as well, so they download beside the first
       // script and not after it has run. (The stylesheet is in the page, so nothing the first
       // paint needs waits behind them. The list is filled in at build time.)
@@ -48,9 +52,17 @@
           if (gl) {
             var lose = gl.getExtension('WEBGL_lose_context');
             if (lose) lose.loseContext();
+            root.dataset.stage = '1';
+            var net = navigator.connection;
+            if (net && (net.saveData || /2g/.test(net.effectiveType))) {
+              root.classList.add('scene-offer');
+              return;
+            }
             root.classList.add('scene-loading');
-          }
-        } catch (e) {}
+          } else return;
+        } catch (e) {
+          return;
+        }
         addEventListener(
           'error',
           function (event) {

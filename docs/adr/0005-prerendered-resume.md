@@ -66,3 +66,10 @@ The resume is readable while the scene loads, so some visitors are reading it wh
 - Only focus inside the resume counts. The scene's interface moves focus to its own panels on a link to a place, and that is not the visitor.
 - The hand-over is a cross-fade of 0.6 s. Under reduced motion it is 0.3 s of opacity, not a cut: opacity moves nothing, and a cut from a bright page to a dusk scene reads as a fault.
 - The reveal at home starts at the opening, and input counts against it only from then.
+
+## Amendment, 2026-12-22: the wait says what is happening
+
+- The mark's line is filled by the stages of the start (`state/stages.ts`), counted on the root element and drawn by CSS with `transform`. React state filled it before, by `width`, and stood still exactly when the scene's code was busy.
+- No mark before 0.4 s: a scene ready sooner opens without a mark and without a cue, since a mark that shows for a few frames reads as a fault.
+- At 4 s the mark says the resume on the page is complete; at 10 s it offers to keep waiting or to stay on the plain page. No new stage for 30 s in a visible page is a failed start, and so is a chunk that does not arrive: one line says so. A hidden page's time does not count, because a hidden page draws nothing.
+- Where `navigator.connection` reports `saveData` or a 2G connection, the scene is offered with its size and not fetched. The check is in the head script, so not even the early requests go out.
