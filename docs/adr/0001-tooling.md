@@ -14,7 +14,7 @@ trail is a browser app: a 3D scene with a DOM interface over it, built from type
 - oxlint instead of ESLint, and Prettier for formatting.
 - Vitest for unit tests, Playwright for a smoke test against the production build.
 - Husky runs `npm run check` before each commit; commitlint enforces Conventional Commits. A GitHub Actions workflow runs the same checks.
-- MIT licence.
+- MIT license.
 
 ## Consequences
 

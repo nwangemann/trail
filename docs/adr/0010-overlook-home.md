@@ -16,7 +16,7 @@ Home was the fireside: a camera at eye level in the wagon circle, with the name,
 ## Decision
 
 - Home is the overlook (`overlookStation` in `src/core/layout.ts`). The fireside is no longer a station; the camp is seen close in Projects.
-- The name is one style: monument letters of rock on a far mesa, coloured by the sunset (amber at the foot, rose, dusk at the head, a lit edge), hazed with the land. They are part of the world, so every view has them on its horizon. The letters afloat and the letters of light were dropped; the look of the first was worked into the rock.
+- The name is one style: monument letters of rock on a far mesa, colored by the sunset (amber at the foot, rose, dusk at the head, a lit edge), hazed with the land. They are part of the world, so every view has them on its horizon. The letters afloat and the letters of light were dropped; the look of the first was worked into the rock.
 - No screen passes: rays and bloom were too heavy a look, and ADR 2 stands as it is. The light round the letters is geometry (a rim band and sheets of light through the gaps).
 - The hour follows the camera, not the route: far from the fire it is golden hour, and it turns to the camp's dusk on the way in (`afar`). No state is kept for it.
 - The rider is the one figure. At home he is at a fourth mark, the overlook, on a second line of the trail (the rim leg). A trip to or from the rim is never shown whole.

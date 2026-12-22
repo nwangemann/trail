@@ -96,14 +96,14 @@ All together 1.0 MB; a visitor loads only the open project's, and each picture o
 
 ## What keeps it cheap
 
-- **One draw call per object.** A building, a wagon, the horse's body or the campfire's hearth is a list of simple shapes baked into one geometry with a colour per vertex (`scene/build.ts`). Three shared materials draw nearly everything.
+- **One draw call per object.** A building, a wagon, the horse's body or the campfire's hearth is a list of simple shapes baked into one geometry with a color per vertex (`scene/build.ts`). Three shared materials draw nearly everything.
 - **State swaps, it does not rebuild.** Lit and dark windows, the figure's kit at each stage and lit mileposts are prebuilt geometries or materials that are switched.
 - **Nothing is drawn that cannot be read.** Names on boards, the models on the wagons and the mileposts are drawn only for a camera within 70 m (`scene/Near.tsx`); milepost lettering and the glow round the street lanterns only in the career space. From further off they are a few pixels.
 - **Shadows without shadow maps.** A dark oval under each thing; the wagons' six are one mesh.
 - **Shaders compile ahead.** Where the browser compiles in parallel, every visible material compiles once the scene mounts, so no frame waits for a shader the first time something comes into view.
 - **No per-frame allocation.** Frame code mutates refs and reused objects.
 - **The frame loop stops** while the page is hidden or the graphics context is lost.
-- **three.js is tree-shaken** through a catalogue of the classes the scene uses (ADR 2).
+- **three.js is tree-shaken** through a catalog of the classes the scene uses (ADR 2).
 - **Shader text is stripped in the build.** Comments, indentation and blank lines go from every template tagged `/* glsl */` (`scripts/glsl-strip.ts`); the minifier leaves shader text as written, since it is only a string to it. The shaders' notes are mostly JavaScript comments above them, so it saves little (about 0.1 KB gzipped); it keeps a new note inside a shader from costing bytes.
 
 ## Not yet measured

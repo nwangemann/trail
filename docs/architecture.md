@@ -5,7 +5,7 @@
 Each layer imports only from the layers above it in this list. The one exception is types: `src/core` may import a type from `src/content` (`import type`), since that adds no code.
 
 - `src/content`: the resume as typed data, and the projects. No logic beyond formatting dates and joining the list of repositories with display details.
-- `src/core`: pure TypeScript. Links, world layout, camera stations and motion, gestures, colours, damping, adaptive resolution. No React, three or DOM, so everything here runs and is unit-tested in Node.
+- `src/core`: pure TypeScript. Links, world layout, camera stations and motion, gestures, colors, damping, adaptive resolution. No React, three or DOM, so everything here runs and is unit-tested in Node.
 - `src/state`: small external stores read with `useSyncExternalStore` (ADR 3).
 - `src/scene`: React Three Fiber components, loaded as their own chunk. They read positions from `core/layout.ts` and content from `src/content`; they hold no resume text and no layout numbers of their own.
 - `src/ui`: the DOM interface: the plain resume, and the controls over the scene.
@@ -26,7 +26,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 ## How the page loads
 
 1. `index.html` arrives with the plain resume already in it (ADR 5) and a link to the page stylesheet (`styles/page.css`: the resume, the loading sky and its mark, and print). The scene's interface styles (`styles/world.css`) arrive with the World chunk. With JavaScript off, or where the scene cannot load, the resume is the page and is readable at once.
-2. Before anything is painted, a short inline script in the head of `index.html` checks that the scene can load here (the address does not ask for the plain page, and a WebGL 2 context can be made). If so it puts the class `scene-loading` on the root element, and the first paint is not the resume but what `ui/Loader.tsx` has put in the page for this: a dusk sky in the scene's colours (a CSS gradient) with the name across it in the scene's own slab letters (inline SVG from `core/glyphs.ts`), the title, a link to the plain resume, and the loading mark: an ember that breathes, "Loading the 3D scene", and a line that fills as the real steps finish. The resume stays in the page, not displayed. If the entry script fails to arrive, the same inline script takes the class off and the resume shows. One frame later it asks for the scene's two chunks.
+2. Before anything is painted, a short inline script in the head of `index.html` checks that the scene can load here (the address does not ask for the plain page, and a WebGL 2 context can be made). If so it puts the class `scene-loading` on the root element, and the first paint is not the resume but what `ui/Loader.tsx` has put in the page for this: a dusk sky in the scene's colors (a CSS gradient) with the name across it in the scene's own slab letters (inline SVG from `core/glyphs.ts`), the title, a link to the plain resume, and the loading mark: an ember that breathes, "Loading the 3D scene", and a line that fills as the real steps finish. The resume stays in the page, not displayed. If the entry script fails to arrive, the same inline script takes the class off and the resume shows. One frame later it asks for the scene's two chunks.
 3. The entry script takes over that markup (`hydrateRoot`) and, unless the address has `?plain`, starts loading two more chunks at once: the interface over the scene (`ui/World.tsx`) and the scene (`scene/Scene.tsx`, with three.js).
 4. When the scene has drawn its first frames it says so (`setSceneDrawn` in `state/visibility.ts`). The scene and its interface fade in over the sky, the mark fades out, and then the sky, the mark and the resume are removed from the page and the class comes off the root element (`App.tsx`). Under reduced motion it is a cut.
 5. A link to a place opens with the camera already at that place's station. A link to home opens with the reveal (`core/reveal.ts`, `state/reveal.ts`; `docs/world.md`, "Camera"): the camera crests the rim, the name lights, and then the words come in.
@@ -35,7 +35,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 
 - **No WebGL, or a failure at start-up:** `SceneBoundary` catches it and tells the page, and the plain resume simply stays, with no link back to the 3D view.
 - **The context is lost later** (a GPU reset, too many contexts): the scene stays mounted but hidden, its frame loop stops, and the plain resume shows. When the browser restores the context, the scene comes back where it was.
-- **The page is hidden** (another tab, a minimised window): the frame loop stops, and nothing is drawn until the page shows again.
+- **The page is hidden** (another tab, a minimized window): the frame loop stops, and nothing is drawn until the page shows again.
 
 ## Content modules
 
@@ -66,7 +66,7 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `signs.ts`: fitting a label to a board: where to break it into two lines and how large the lettering can be, from an estimate of text width.
 - `mesa.ts`: the far mesas: a seeded outline of flat tops and stepped sides, and its triangles for the scene.
 - `sky.ts`: the dusk sky as data: the gradient's stops, the sun's glow, and a seeded field of stars (the same sky every time).
-- `palette.ts`: every colour, with `contrast` to test text against WCAG AA, and `SCRIM_ALPHA`, how opaque the dark backdrop behind text over the scene must be for that text to pass over the brightest thing behind it.
+- `palette.ts`: every color, with `contrast` to test text against WCAG AA, and `SCRIM_ALPHA`, how opaque the dark backdrop behind text over the scene must be for that text to pass over the brightest thing behind it.
 - `repos.ts`: the GraphQL request for the listed repositories by name (`reposRequest`) and `parseRepos`, which validates the answer and keeps the list's order.
 - `csp.ts`: `contentSecurityPolicy`, the page's Content Security Policy from the hashes of its inline script and style attributes; the build writes it into `index.html` (ADR 8).
 - `person.ts`: `personLd`, the schema.org `Person` built from `PROFILE` and the current role, and `scriptJson`, which makes JSON safe inside a `<script>`. The build writes it into `index.html` (ADR 7).
@@ -86,16 +86,16 @@ Nothing else moves the camera, so a link, a key press and a click always end in 
 - `input.ts`: whether the last input was the keyboard, so a panel opened from it takes focus.
 - `visibility.ts`: whether the page is hidden, whether the WebGL context is lost, and whether the scene has drawn yet.
 - `reveal.ts`: the reveal's clock: it starts when the scene has drawn on a first visit to home, and is ended by any input, by leaving home, or by its own length. The scene reads its seconds each frame; the dock, the lower third, the corner links and the hint subscribe to the one moment the words come in.
-- Home is the overlook, a view from a rim of rock south of the camp (`OVERLOOK`, `NAME` and `overlookStation` in `core/layout.ts`; the rim is drawn by `scene/Overlook.tsx`, and the rider on it is `scene/Rider.tsx`, at the trail's `overlook` mark). The name stands on the horizon, built by `scene/NameMonument.tsx` from a slab face kept as outline data in `core/glyphs.ts` (convex pieces on a grid one unit tall, with widths, tracking and kerning; no font file) and set by `nameFit` and `nameLetters`. The letters are rock that holds the sunset (gold at the foot, rose above it, dusk at the head, with a lit edge round each face). They take most of the land's haze from the camp, so they stand as a pale landmark on the horizon of every view, and less of it from the rim, where their colour carries; out there, light also spills round their edges and shafts of it come through the gaps between them.
+- Home is the overlook, a view from a rim of rock south of the camp (`OVERLOOK`, `NAME` and `overlookStation` in `core/layout.ts`; the rim is drawn by `scene/Overlook.tsx`, and the rider on it is `scene/Rider.tsx`, at the trail's `overlook` mark). The name stands on the horizon, built by `scene/NameMonument.tsx` from a slab face kept as outline data in `core/glyphs.ts` (convex pieces on a grid one unit tall, with widths, tracking and kerning; no font file) and set by `nameFit` and `nameLetters`. The letters are rock that holds the sunset (gold at the foot, rose above it, dusk at the head, with a lit edge round each face). They take most of the land's haze from the camp, so they stand as a pale landmark on the horizon of every view, and less of it from the rim, where their color carries; out there, light also spills round their edges and shafts of it come through the gaps between them.
 
 ## Scene modules
 
 Every object is built in code from simple shapes; nothing is downloaded.
 
-- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost.
+- `Scene.tsx`: the canvas, the renderer's color settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost.
 - `CameraRig.tsx`: moves the camera to the current route's station each frame (`core/rig.ts`) and applies look-around (`core/look.ts`).
-- `Campfire.tsx`: the stones, logs, flames, halo and embers at the centre of the camp (`core/embers.ts`, `core/flicker.ts`). Clicking it goes home.
-- `build.ts`: how objects are made. An object is a list of parts (boxes, cylinders, cones, prisms, each with a place and a palette colour); `merge` bakes the list into one geometry with a colour per vertex, so a whole building is one draw call. It also holds the three shared materials: lit, glowing and dark.
+- `Campfire.tsx`: the stones, logs, flames, halo and embers at the center of the camp (`core/embers.ts`, `core/flicker.ts`). Clicking it goes home.
+- `build.ts`: how objects are made. An object is a list of parts (boxes, cylinders, cones, prisms, each with a place and a palette color); `merge` bakes the list into one geometry with a color per vertex, so a whole building is one draw call. It also holds the three shared materials: lit, glowing and dark.
 - `Street.tsx`: main street. One building per career stop, from `structures/` (`schoolhouse.ts`, `tent.ts`, `shack.ts`, `storefront.ts`, `headquarters.ts`, with the shared door, window, boardwalk and name board in `parts.ts`). `structures/Structure.tsx` draws one: body, glass (glowing when its stop has been reached), the name on its board, and an unseen box that opens the stop when clicked.
 - `Figure.tsx`: the figure, copied from solar. Here its materials come from its parent (`figureMaterials.ts`), so the figure and what it wears fade as one, and it has places to hang a kit.
 - `FigureKit.tsx`: what the figure wears: book, hat, satchel, vest, rope, boots and lantern, as one merged shape per stage that is swapped as he passes a stop (`core/stages.ts`). `Halo.tsx` is the glow round a lantern.
@@ -114,7 +114,7 @@ Every object is built in code from simple shapes; nothing is downloaded.
 - `Near.tsx`: a group drawn only while the camera is near it (`DETAIL` and `detailShown` in `core/layout.ts`): names on boards, the signpost's lettering and each stop's mileposts within 70 m, the models on the wagons and the mileposts' lettering within 55 m. From the rim none of it is drawn, which keeps the widest view to about 85 draw calls, and a camera crossing the basin never draws everything at once.
 - `clickable.ts`: `opens(route)`, the props that make an object open a place: the click (unless the press moved more than 6 px) and the pointer cursor.
 - `signTexture.ts` and `SignText.tsx`: lettering for boards. The text is drawn once to a canvas, fitted by `core/signs.ts`, and shared as a texture by every board with the same text; the texture is disposed when the last board using it goes.
-- `Sky.tsx`: the sky sphere and the stars, each one draw call with a small shader, centred on the camera every frame (`core/sky.ts`).
+- `Sky.tsx`: the sky sphere and the stars, each one draw call with a small shader, centered on the camera every frame (`core/sky.ts`).
 - `Lights.tsx`: the three lights: the flickering fire, the afterglow of the sunset and the dim light of the sky.
 - `Terrain.tsx`: the ground plane, the mesa bands as one unlit mesh (`core/mesa.ts`), and the scene's haze.
 - `QualityGovernor.tsx`: lowers the pixel ratio when frames run slow (`?quality=off` pins it).
@@ -173,4 +173,4 @@ Every object is built in code from simple shapes; nothing is downloaded.
   - `e2e/journey.spec.ts`: the rider's path: the address, panel and status change at once, before he arrives; quick choices one after another end at the last; only one figure is ever drawn (by draw calls); no horse in Projects; no ride under reduced motion.
   - `e2e/reveal.spec.ts`: the reveal: at home the words wait and then come in; a key or a press ends it at once, and a section chosen during it opens; no reveal on a link to another place, on coming back home, or under reduced motion (the picture holds still from the first frame).
   - `e2e/waypoints.spec.ts`: the valley as the menu: the names at home and none elsewhere, a press on the street and on the camp, the name lit by the pointer and by the dock, and no pointer hand left behind.
-  - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.
+  - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat color.

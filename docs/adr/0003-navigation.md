@@ -21,7 +21,7 @@ A visitor may have a minute. They must reach any section at once, always know ho
 - Travel uses critically damped springs, not fixed-duration tweens, so changing destination mid-move is smooth.
 - A dock with the four spaces is always on screen. Escape goes up one level and ends at home.
 - Dragging only looks around a little and never changes the route.
-- With `prefers-reduced-motion`, the camera cuts instead of travelling.
+- With `prefers-reduced-motion`, the camera cuts instead of traveling.
 
 ## Consequences
 

@@ -32,7 +32,7 @@
 - Life seen from the rim: a flock of birds crosses the sky above the sun, dust lifts off the rim rock and drifts past the rider, and the camp's smoke stands as a tall column over the basin. All three are drawn only from outside the camp and hold still under reduced motion.
 - Measured again with the new home (`docs/performance.md`): a frame still costs about 4 ms or less, the busiest moment is the descent to the current role at 147 draw calls, and the opening's slowest frame is about 13 ms.
 - While the scene loads, the page shows a dusk sky with the name in the scene's letters, in place of the resume document, so the scene fades up out of a sky like its own. A "Plain resume" link is on it. Without JavaScript or WebGL, and at `?plain`, the resume is the page as before (ADR 5, amended).
-- The rider goes between the rim and the camp out of sight: he turns back from the edge and fades, and rides in on the last few metres from the south gap.
+- The rider goes between the rim and the camp out of sight: he turns back from the edge and fades, and rides in on the last few meters from the south gap.
 
 ## 0.5.2 — 2026-12-01
 
@@ -53,7 +53,7 @@
 
 ## 0.4.0 — 2026-11-28
 
-- The browser tests run in WebKit (Safari's engine) and on an iPhone-sized touch screen as well as Chromium, each as its own CI job. The page no longer adds a second preload link for a script the app has already asked for (seen in Safari and on slow machines), and the contact card on a phone is centred without a transform, so it lines up with the window to the pixel.
+- The browser tests run in WebKit (Safari's engine) and on an iPhone-sized touch screen as well as Chromium, each as its own CI job. The page no longer adds a second preload link for a script the app has already asked for (seen in Safari and on slow machines), and the contact card on a phone is centered without a transform, so it lines up with the window to the pixel.
 
 ## 0.3.0 — 2026-11-28
 
@@ -78,7 +78,7 @@ The first release.
 
 ### World shell
 
-- A grey-box world (one box per object) with a guided camera that follows the address. Stations frame each subject for any screen shape and keep it clear of the panel area; long moves arc over the camp.
+- A gray-box world (one box per object) with a guided camera that follows the address. Stations frame each subject for any screen shape and keep it clear of the panel area; long moves arc over the camp.
 - The dock (Home, Career, Projects, Contact), keyboard controls (`1`–`4`, arrows or `A` / `D`, `Esc`, `H`) and a status line for screen readers.
 - Clicking a wagon, building or the telegraph office opens it; the wheel, a trackpad flick or a swipe steps through stops and projects, one step per gesture.
 - Dragging with the mouse looks around a little and eases back on release.
@@ -91,7 +91,7 @@ The first release.
 
 - The dusk sky: a gradient from a warm horizon to deep blue, the glow of the sun just set behind the town, and stars that come out higher up and twinkle slowly (still under reduced motion).
 - Mesas on the horizon: three bands of flat-topped silhouettes that pale with distance, with a gap behind the town for the sun's glow, and haze that fades the far ground into the dusk.
-- Lighting: a flickering fire that lights the camp, a low afterglow that gives the buildings form, and a dim violet light from the sky. No tone mapping, so lit colours match the palette.
+- Lighting: a flickering fire that lights the camp, a low afterglow that gives the buildings form, and a dim violet light from the sky. No tone mapping, so lit colors match the palette.
 - The campfire: stones, crossed logs, three flames that move with the light, a halo and rising embers. Clicking it goes home.
 - The home view keeps the whole campfire above the dock on every screen size.
 - The second headline fact reads "Dev Lead for a team of developers".
@@ -99,7 +99,7 @@ The first release.
 
 ### Career
 
-- Main street: a schoolhouse with a bell, a canvas tent, a lean-to shack, a storefront with a false front, and a headquarters that gains a storey at each of its three stops. Each is one merged shape with a colour per vertex, carries its organization's name on a board, and lights its windows once its stop has been reached.
+- Main street: a schoolhouse with a bell, a canvas tent, a lean-to shack, a storefront with a false front, and a headquarters that gains a story at each of its three stops. Each is one merged shape with a color per vertex, carries its organization's name on a board, and lights its windows once its stop has been reached.
 - The figure from solar and elemental walks main street: he stands at the current stop, walks to the next when it changes while the camera travels with him, and fades out outside the career space.
 - He gains something at every stop: a book, a hat, a satchel, a vest and rope, a wider hat and boots, and at the last stop a lit lantern; he also stands a little taller each time.
 - The same figure, as he is today, stands by the campfire warming his hands in every space but career.
@@ -109,7 +109,7 @@ The first release.
 - The street is shifted so the current role's building stands straight behind the campfire in the home view; earlier stops run off to the left. On a narrow window the career overview keeps the recent end of the street.
 - Career opens at the current role, and stepping onward goes back in time. The stops are counted and listed in that order (the current role is "Stop 1 of 7"); the street itself still runs oldest to newest, left to right. Close or Escape shows the whole street.
 - The career overview has a legend: all seven stops with their years, as links. It is one line shorter on a phone held sideways, so it does not cover the street.
-- A stop's view now starts at the ground in front of the building, clear of the dock, instead of centring on the building's middle.
+- A stop's view now starts at the ground in front of the building, clear of the dock, instead of centering on the building's middle.
 
 ### Projects
 

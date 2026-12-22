@@ -36,7 +36,7 @@ GitHub Pages, deployed by `.github/workflows/deploy.yml`, copied from solar unch
 
 A shared link should unfurl with a picture and a sentence, and link-preview crawlers need absolute URLs, so they point at the Pages address. As in solar:
 
-- `index.html` carries `og:*` and `twitter:card` tags, a canonical link and `theme-color` (the page's panel colour), with `og:url` and `og:image` under `package.json`'s `homepage`.
+- `index.html` carries `og:*` and `twitter:card` tags, a canonical link and `theme-color` (the page's panel color), with `og:url` and `og:image` under `package.json`'s `homepage`.
 - The card is `public/social-card.jpg`, 1280 × 640, a JPEG under 300 KB (about 75 KB): the home view, the rider on the rim above the basin with the name on the horizon and the title and facts at the foot, with the dock and buttons hidden. `npm run shots` (`playwright.shots.config.ts`, `e2e/shots/`) takes it from the production build in Chromium on the GPU. It is run by hand after a visible change at home, not in CI.
 - `scripts/share-meta.test.ts` checks that the tags exist, that their URLs match `homepage`, that the title matches the resume content, and that the card is bundled at the size the tags state.
 

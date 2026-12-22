@@ -3,7 +3,7 @@
 - Strict TypeScript with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`.
 - Components PascalCase, modules camelCase, named exports.
 - `src/core` stays free of React, three and DOM imports and is unit-tested. `src/content` holds all resume text.
-- One source of truth each: content in `src/content`, positions and camera stations in `src/core/layout.ts`, links in `src/core/route.ts`, colours in `src/core/palette.ts`.
+- One source of truth each: content in `src/content`, positions and camera stations in `src/core/layout.ts`, links in `src/core/route.ts`, colors in `src/core/palette.ts`.
 - Per-frame code mutates refs and reused objects; it allocates nothing and never sets React state.
 - Security: the built page carries a Content Security Policy (ADR 8). Everything loads from the site's own origin, and the only inline code is what the build wrote, named by hash. No `'unsafe-inline'`, no `'unsafe-eval'`, no other hosts.
 - Tone: all visible text is plain, professional and neutral. The theme is visual.

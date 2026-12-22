@@ -5,7 +5,7 @@
 
 ## Context
 
-The career is seven stops along main street, built oldest on the left. The rule for the site is that whatever is shown first is the most recent, most relevant experience, so Career opens at the current role. Until now that rule also set the numbering: the current role was "Stop 1 of 7", Next went back in time, and stepping onward walked the figure leftwards, against the way the street reads and the way the career happened.
+The career is seven stops along main street, built oldest on the left. The rule for the site is that whatever is shown first is the most recent, most relevant experience, so Career opens at the current role. Until now that rule also set the numbering: the current role was "Stop 1 of 7", Next went back in time, and stepping onward walked the figure leftward, against the way the street reads and the way the career happened.
 
 ## Options
 

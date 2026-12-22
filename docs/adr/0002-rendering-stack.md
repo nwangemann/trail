@@ -12,7 +12,7 @@ The scene must look striking, start fast and run on phones. The priorities, in o
 - **three.js with React Three Fiber only.** The scene is a React tree; three.js is tree-shaken to the classes used. Text, glow and helpers are written here.
 - **Add drei.** Many ready helpers (text, cameras, loaders), but it is easy to pull in tens of kilobytes for a few lines of use, and its text needs a font download.
 - **Add a post-processing library for bloom.** Real bloom looks good on fire and lanterns, but it adds a library, extra render passes on every frame, and its cost is highest on the phones with the least to spare.
-- **Model files (glTF).** Richer characters, but downloads at start-up, a loader, and licences to track.
+- **Model files (glTF).** Richer characters, but downloads at start-up, a loader, and licenses to track.
 - **WebGPU renderer.** Not yet available everywhere; no benefit for a scene this size.
 
 ## Decision
@@ -27,5 +27,5 @@ The scene must look striking, start fast and run on phones. The priorities, in o
 ## Consequences
 
 - The whole page stays within the size budget in `docs/standards.md`, and start-up needs one HTML file, one stylesheet and two scripts.
-- Characters are stylised and simple. If the cowboy, horse or cactus cannot be made to look good from code, a small compressed model for that one character is the fallback, by a new ADR that records its size and licence.
+- Characters are stylized and simple. If the cowboy, horse or cactus cannot be made to look good from code, a small compressed model for that one character is the fallback, by a new ADR that records its size and license.
 - Bloom can be revisited after the scene is complete, with its measured frame cost on a phone in the ADR.

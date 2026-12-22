@@ -13,9 +13,9 @@ An interactive 3D resume for the browser. A desert basin at sunset, seen first f
 - **Projects:** six selected projects, one per wagon, each with a small moving model and a panel with its links and, for most, screenshots of the real thing.
 - **Contact:** the telegraph office, with links to GitHub and LinkedIn.
 
-| A career stop                                                                                                                  | A project                                                                                                         | On a phone                                                                                         |
-| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| ![The last stop: a three-storey building, the figure on horseback, lit mileposts and the stop's panel](docs/images/career.png) | ![A covered wagon carrying a small model of the solar system, with the project's panel](docs/images/projects.png) | ![A career stop on a phone: the building above, the panel as a sheet below](docs/images/phone.png) |
+| A career stop                                                                                                                 | A project                                                                                                         | On a phone                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| ![The last stop: a three-story building, the figure on horseback, lit mileposts and the stop's panel](docs/images/career.png) | ![A covered wagon carrying a small model of the solar system, with the project's panel](docs/images/projects.png) | ![A career stop on a phone: the building above, the panel as a sheet below](docs/images/phone.png) |
 
 ## How to get about
 
@@ -72,6 +72,6 @@ Then open http://localhost:5173.
 - [How it was built with an AI agent](docs/ai-workflow.md)
 - [Changelog](CHANGELOG.md)
 
-## Licence
+## License
 
 MIT. Third-party data and assets are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
