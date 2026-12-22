@@ -24,6 +24,11 @@ describe('contentSecurityPolicy', () => {
     expect(text).not.toMatch(/'unsafe-inline'|'unsafe-eval'|\*|https?:|data:|blob:/);
   });
 
+  it('names the stylesheet the build put in the page by its hash', () => {
+    const p = parse(contentSecurityPolicy({ scripts: [], styleAttributes: [], styles: ['s='] }));
+    expect(p.get('style-src')).toEqual(["'self'", "'sha256-s='"]);
+  });
+
   it("asks for 'unsafe-hashes' only when there are style attributes to name", () => {
     const p = parse(contentSecurityPolicy({ scripts: ['a='], styleAttributes: [] }));
     expect(p.get('style-src')).toEqual(["'self'"]);

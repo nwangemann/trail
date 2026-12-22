@@ -21,7 +21,7 @@ Taken on 2026-12-17 on a Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×. Ran
 | Fast (20 Mbps)  | 0.11 to 0.12 s | 0.38 to 0.40 s | 1 s and 2 s   |
 | Slow (1.6 Mbps) | 0.38 to 0.39 s | 2.11 s         | reported only |
 
-The page asks for the scene's two chunks itself, one frame after the first paint, instead of waiting for the entry script to ask: on a fast connection that took the scene from about 0.44 s to 0.38 s. The first load of a fresh browser also starts its GPU process, which can add more than a second to that run. On the slow connection the scene's chunk (three.js) is what the two seconds are spent on; the loading sky with the name is on screen throughout, with a link to the plain resume on it.
+The page asks for the scene's two chunks itself, from the script in its head, instead of waiting for the entry script to ask: on a fast connection that took the scene from about 0.44 s to 0.38 s. The table is from before the stylesheet went into the page; "Load, by stage" below has the first paint since. The first load of a fresh browser also starts its GPU process, which can add more than a second to that run. On the slow connection the scene's chunk (three.js) is what the two seconds are spent on; the loading sky with the name is on screen throughout, with a link to the plain resume on it.
 
 ### Load, by stage
 
@@ -39,6 +39,17 @@ Taken on 2026-12-22 on the same machine, 1280 × 720 at 2×, cache off, the medi
 - **On a slow processor it is the main thread.** Between the scene's code arriving and the first frames there are three long tasks: running the code, building the scene, and the first draw. At 4× the longest is 0.28 s; at 6×, 0.45 s.
 - **Nothing stalls after the first frames.** The shaders compiled ahead are ready within a few milliseconds of the first frames on every profile, and no long task falls in the 4.5 s after them, which is the whole reveal.
 - **A second visit** downloads nothing (the host answers each file "not changed"), and still takes 0.4 s from the scene's code to the renderer with no long task in it.
+
+After the stylesheet went into the page and the scene's request moved ahead of the first paint (2026-12-22), the same run, taken twice in turn with the build before it:
+
+| Profile                   | First paint      | Scene's code asked for | First frames     |
+| ------------------------- | ---------------- | ---------------------- | ---------------- |
+| Fast                      | 0.08 (from 0.14) | 0.05 (from 0.11)       | 0.43 (from 0.45) |
+| Slow                      | 0.21 (from 0.37) | 0.18 (from 0.36)       | 2.13 (from 2.16) |
+| Slow, processor 4× slower | 0.28 (from 0.42) | 0.21 (from 0.38)       | 2.61 (from 2.66) |
+| Slow, second visit        | 0.19 (from 0.34) | 0.18 (from 0.33)       | 0.98 (from 0.98) |
+
+The first paint now needs the HTML alone. The scene's first frames barely move: on a slow connection the scene's code and the page's own script share one connection's worth of bytes, so asking sooner changes the order they arrive in and not the total. The differences in the last column are within what two runs of the same build give.
 
 ### Frames at rest
 
@@ -83,7 +94,7 @@ Every visible material compiles as soon as the scene mounts (`compileAsync` in `
 | JavaScript before the resume is interactive | 73 kB   | 74 kB   | 80 kB  |
 | All JavaScript, with the scene              | 303 kB  | 306 kB  | 320 kB |
 
-three.js is 133 kB of it, React Three Fiber 51 kB, React 67 kB and the app 48 kB (each gzipped alone). `index.html` is 15 kB (6 kB gzipped) with the resume and the loading sky's name in it. The page's stylesheet, which the first paint waits for, is 5 kB (1.9 kB gzipped); the scene interface's 11 kB comes with its chunk.
+three.js is 133 kB of it, React Three Fiber 51 kB, React 67 kB and the app 48 kB (each gzipped alone). `index.html` is 20 kB (7.5 kB gzipped) with the resume, the loading sky's name and the page's stylesheet in it (5 kB, 1.9 kB gzipped); the scene interface's 11 kB of styles comes with its chunk.
 
 ### Memory
 

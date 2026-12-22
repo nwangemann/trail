@@ -37,9 +37,9 @@
       // for the plain page, and WebGL 2 is there. It is settled here, before anything is
       // painted, so the resume never flashes first; everywhere else the resume is the page.
       // If one of the page's scripts then fails to arrive, the resume comes back.
-      // On the first frame the scene's two scripts are asked for as well, so they download
-      // beside the first script and not after it has run. (After the first paint, so they
-      // never compete with the stylesheet. The list is filled in at build time.)
+      // The scene's two scripts are asked for here as well, so they download beside the first
+      // script and not after it has run. (The stylesheet is in the page, so nothing the first
+      // paint needs waits behind them. The list is filled in at build time.)
       (function () {
         if (/[?&]plain(=|&|$)/.test(location.search)) return;
         var root = document.documentElement;
@@ -60,22 +60,13 @@
           true,
         );
         var early = /*scene-chunks*/ [];
-        requestAnimationFrame(function () {
-          for (var i = 0; i < early.length; i++) {
-            // The app can run before this frame (in WebKit, or on a slow machine); its own
-            // preload is then already here, with an absolute address.
-            var url = new URL(early[i], location.href).href;
-            var links = document.getElementsByTagName('link');
-            var have = false;
-            for (var j = 0; j < links.length; j++) if (links[j].href === url) have = true;
-            if (have) continue;
-            var link = document.createElement('link');
-            link.rel = 'modulepreload';
-            link.crossOrigin = '';
-            link.href = early[i];
-            document.head.appendChild(link);
-          }
-        });
+        for (var i = 0; i < early.length; i++) {
+          var link = document.createElement('link');
+          link.rel = 'modulepreload';
+          link.crossOrigin = '';
+          link.href = early[i];
+          document.head.appendChild(link);
+        }
       })();
     </script>
   </head>

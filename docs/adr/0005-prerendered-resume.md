@@ -38,3 +38,10 @@ With the overlook as home (ADR 10), a page of text that showed for a few tenths 
 - A reader on a slow connection sees the sky, the name and the mark for as long as the scene's code takes (about two seconds at 1.6 Mbps), not the resume. The "Plain resume" link on the sky is there for them; it is an ordinary link and works before any script has run.
 - Without JavaScript, without WebGL 2 and with `?plain`, nothing changed: the class is never set and the resume is the first paint. Tests hold each of those, and that the sky's heading is the only one while it shows.
 - The name's letters come into the entry chunk with this (about 1 kB gzipped), which is now 73 kB; its ceiling is 74 kB, under the budget of 80.
+
+## Amendment, 2026-12-22: nothing ahead of the first paint
+
+- The build places the page's stylesheet in the page itself (`inlineStylesheet` in `scripts/prerender.ts`), so the first paint needs the HTML and nothing else: 0.21 s on a slow connection, from 0.37 s. The stylesheet of the scene's interface is not part of this; it still arrives with its chunk.
+- The script in the head asks for the scene's two chunks as it runs, not one frame after the first paint. The frame's wait was there so the chunks never queued ahead of the stylesheet, and there is no stylesheet to queue ahead of now.
+- Vite lists the page's stylesheet among the files a lazy chunk fetches first, and fails the import if the file is missing. The build takes it out of those lists and fails if a chunk still names it. A static host answers 404 for a missing file where `vite preview` answers with the page, so this is checked against a server that answers 404.
+- The policy names the stylesheet by its hash (ADR 8).

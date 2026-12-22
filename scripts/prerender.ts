@@ -28,7 +28,7 @@ const SCENE_CHUNKS = ['World', 'Scene'];
  * that markup (`hydrateRoot` in `src/main.tsx`) instead of drawing it again.
  *
  * Last, it writes the Content Security Policy (`src/core/csp.ts`, ADR 8) at the top of the head,
- * with the hashes of the page's own inline script and style attributes as served.
+ * with the hashes of the page's own inline script, stylesheet and style attributes as served.
  *
  * It also writes the JSON-LD `Person` (`src/core/person.ts`) into the head, from the resume
  * content and `package.json`'s `homepage`, so search engines read the same facts the page shows.
@@ -37,6 +37,9 @@ const SCENE_CHUNKS = ['World', 'Scene'];
  * browser can start downloading them while the first script is still on its way: on a slow
  * connection that is most of half a second sooner. The plain page (`?plain`) does not ask for
  * them.
+ *
+ * It places the page's stylesheet in the page (`inlineStylesheet`), so the first paint waits for
+ * no second request. The stylesheet of the scene's interface still arrives with its chunk.
  *
  * The page's modules are TypeScript with JSX, so they are loaded through a short-lived Vite
  * server in middleware mode, the same way Vite renders on a server. Build only: the dev
@@ -47,12 +50,30 @@ export function prerender(): Plugin {
   return {
     name: 'trail:prerender',
     apply: 'build',
+    enforce: 'post',
     configResolved(config) {
       base = config.base;
     },
+    generateBundle: {
+      // After Vite has written each chunk's list of files to fetch first.
+      order: 'post',
+      handler(_, bundle) {
+        const inlined = pageStylesheets(bundle);
+        for (const chunk of Object.values(bundle)) {
+          if (chunk.type !== 'chunk') continue;
+          chunk.code = withoutStylesheetDeps(chunk.code, inlined);
+          for (const file of inlined) {
+            if (depsList(chunk.code)?.includes(file)) {
+              throw new Error(`prerender: ${chunk.fileName} still names ${file}`);
+            }
+          }
+        }
+      },
+    },
     transformIndexHtml: {
       order: 'post',
-      async handler(html, ctx) {
+      async handler(source, ctx) {
+        const html = inlineStylesheet(source, ctx.bundle ?? {});
         if (!html.includes(ROOT)) throw new Error('prerender: index.html has no empty #root');
         if (!html.includes(EARLY))
           throw new Error('prerender: index.html has no scene-chunks list');
@@ -96,12 +117,78 @@ export function prerender(): Plugin {
   };
 }
 
+/** The stylesheets the page's own entry script brings: the ones that go into the page. */
+export function pageStylesheets(bundle: Record<string, object>): string[] {
+  const files: string[] = [];
+  for (const chunk of Object.values(bundle) as {
+    type?: string;
+    isEntry?: boolean;
+    viteMetadata?: { importedCss?: Set<string> };
+  }[]) {
+    if (chunk.type === 'chunk' && chunk.isEntry)
+      files.push(...(chunk.viteMetadata?.importedCss ?? []));
+  }
+  return files;
+}
+
+/**
+ * Puts the page's stylesheet into the page itself, in place of its `<link>`: the first paint
+ * then needs the HTML alone, with no second request ahead of it. The file is dropped from the
+ * build. Stylesheets that arrive with a lazy chunk are not touched.
+ */
+export function inlineStylesheet(
+  html: string,
+  bundle: Record<string, { type: string; fileName: string; source?: string | Uint8Array }>,
+): string {
+  const links = [...html.matchAll(/<link rel="stylesheet"[^>]*href="[^"]*?([^"/]+\.css)"[^>]*>/g)];
+  if (links.length !== 1) {
+    throw new Error(`prerender: expected one stylesheet link in index.html, found ${links.length}`);
+  }
+  const link = links[0]!;
+  const key = Object.keys(bundle).find((k) => bundle[k]!.fileName.endsWith(link[1]!));
+  const asset = key === undefined ? undefined : bundle[key];
+  if (key === undefined || asset?.type !== 'asset' || typeof asset.source !== 'string') {
+    throw new Error(`prerender: no stylesheet ${link[1]} in the build`);
+  }
+  const css = asset.source.trim();
+  if (css.includes('</style') || css.includes('url(')) {
+    throw new Error('prerender: the stylesheet cannot be placed in the page as it is');
+  }
+  delete bundle[key];
+  return html.replace(link[0], () => `<style>${css}</style>`);
+}
+
+const DEPS = /(__vite__mapDeps=[^[]*\[)([^\]]*)(\])/;
+
+/** A chunk's list of files to fetch before a lazy import, as written, or undefined without one. */
+function depsList(code: string): string | undefined {
+  return DEPS.exec(code)?.[2];
+}
+
+/**
+ * Takes the stylesheets in `inlined` out of a chunk's list of files to fetch before a lazy
+ * import. Vite lists the page's stylesheet there, and its loader fails the import when the file
+ * is missing; that stylesheet is in the page (`inlineStylesheet`) and its file is gone. Its
+ * place in the list is given to a script already in it, which the loader then skips as a
+ * repeat, so the numbers that point into the list stay right. Other stylesheets stay.
+ */
+export function withoutStylesheetDeps(code: string, inlined: readonly string[]): string {
+  const gone = (item: string) => inlined.some((file) => item.includes(file));
+  return code.replace(DEPS, (_, open: string, list: string, close: string) => {
+    const items = list.split(',');
+    if (!items.some(gone)) return `${open}${list}${close}`;
+    const script = items.find((item) => /\.js["'`]$/.test(item.trim()));
+    if (script === undefined) throw new Error('prerender: a chunk waits on stylesheets alone');
+    return `${open}${items.map((item) => (gone(item) ? script : item)).join(',')}${close}`;
+  });
+}
+
 const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').digest('base64');
 
 /**
  * The Content Security Policy for the finished page (ADR 8), as a `<meta>` element: the hashes
  * of its inline scripts (those with no `src` and no `type`, so not the JSON-LD block, which is
- * never run) and of its style attributes, taken from the page exactly as it will be served.
+ * never run), of its inline stylesheet and of its style attributes, taken from the page exactly as it will be served.
  */
 export function cspMeta(page: string): string {
   const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => sha256(m[1]!));
@@ -110,6 +197,11 @@ export function cspMeta(page: string): string {
     // The hash is of the attribute's value as the browser reads it; escapes would change it.
     if (style.includes('&')) throw new Error(`prerender: style attribute with an escape: ${style}`);
   }
-  const policy = contentSecurityPolicy({ scripts, styleAttributes: styles.map(sha256) });
+  const sheets = [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => sha256(m[1]!));
+  const policy = contentSecurityPolicy({
+    scripts,
+    styles: sheets,
+    styleAttributes: styles.map(sha256),
+  });
   return `<meta http-equiv="Content-Security-Policy" content="${policy}" />`;
 }

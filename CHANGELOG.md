@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The page paints sooner: its stylesheet is part of the page, so the first paint needs the HTML alone (about 0.2 s on a slow connection, from 0.37 s), and the 3D scene's code is asked for before that paint, not after it.
 - `npm run screenshots` runs on Linux as well as macOS, takes the folder that holds the projects' repositories as an argument, writes a picture only when its source has changed, and records the pictures' sizes itself (`src/content/screenshots.json`).
 - The refresh-projects workflow also refreshes the screenshots, from the projects' own repositories, and commits a picture only when its source has changed.
 

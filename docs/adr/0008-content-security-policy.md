@@ -35,3 +35,7 @@ form-action 'self'
 - The browser tests run with the policy in force. Every route of the tour, the plain page and the About dialog record any violation (`securitypolicyviolation`) and fail on one. A hash that does not match would stop the loading mark, which `e2e/loading.spec.ts` would catch.
 - Tests cannot add a `<style>` element or load a `data:` image into the page. They hide elements through each element's `style`, and decode screenshots with `createImageBitmap` from bytes. `npm run shots`, which only takes a picture, bypasses the policy.
 - A new inline script or style attribute in the built page is picked up and hashed by the build. Loading anything from another host needs a change here first.
+
+## Amendment, 2026-12-22: the page's stylesheet
+
+The build now places the page's stylesheet in the page (ADR 5). It is hashed like the inline script, and `style-src` names it: `style-src 'self' 'sha256-…' 'unsafe-hashes' 'sha256-…'`. `'self'` stays, for the stylesheet that arrives with the scene's interface.
