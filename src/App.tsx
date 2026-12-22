@@ -1,10 +1,11 @@
-import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react';
+import { createElement, useEffect, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { prefersReducedMotion } from './state/motion.ts';
 import { sceneVisibility, subscribeVisibility } from './state/visibility.ts';
 import { Loader, type LoadStage } from './ui/Loader.tsx';
 import { Resume } from './ui/Resume.tsx';
 import { SceneBoundary } from './ui/SceneBoundary.tsx';
+import { useChunk } from './ui/useChunk.ts';
 
 const IN_BROWSER = typeof window !== 'undefined';
 /** `?plain` shows the plain resume in place of the scene. */
@@ -13,7 +14,6 @@ const PLAIN = IN_BROWSER && new URLSearchParams(window.location.search).has('pla
 // The scene's interface and the scene itself (three, React Three Fiber) are their own chunks,
 // so the resume never waits for them (ADR 2). Both start loading at once.
 const loadWorld = () => import('./ui/World.tsx');
-const World = lazy(loadWorld);
 /** The two chunks on their way, or `null` where the scene will not load. */
 const LOADING =
   IN_BROWSER && !PLAIN ? { world: loadWorld(), scene: import('./scene/Scene.tsx') } : null;
@@ -89,6 +89,12 @@ function usePrinting(): boolean {
   return printing;
 }
 
+/** The scene and its interface, once their chunk has arrived (`useChunk` says why not `lazy`). */
+function WorldChunk() {
+  const World = useChunk(loadWorld);
+  return World && createElement(World);
+}
+
 /**
  * While the scene loads, the script in `index.html` keeps the class `scene-loading` on the root
  * element: the loading sky is shown and the resume is off the screen (`styles/page.css`). The
@@ -140,9 +146,7 @@ export function App() {
         <SceneBoundary onFail={() => setFailed(true)}>
           {/* The same element either way, so hiding never remounts the scene. */}
           <div className={drawn ? 'world ready' : 'world'} hidden={contextLost}>
-            <Suspense>
-              <World />
-            </Suspense>
+            <WorldChunk />
           </div>
         </SceneBoundary>
       )}

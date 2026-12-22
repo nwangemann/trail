@@ -1,4 +1,4 @@
-import { Suspense, lazy, useSyncExternalStore } from 'react';
+import { createElement, useSyncExternalStore } from 'react';
 import '../styles/world.css';
 import { AboutPanel } from './AboutPanel.tsx';
 import { ContactCard } from './ContactCard.tsx';
@@ -13,10 +13,11 @@ import { revealWords, subscribeReveal } from '../state/reveal.ts';
 import { Timeline } from './Timeline.tsx';
 import { TitleBlock } from './TitleBlock.tsx';
 import { WaypointLabels } from './WaypointLabels.tsx';
+import { useChunk } from './useChunk.ts';
 import { useGestures } from './useGestures.ts';
 import { useKeys } from './useKeys.ts';
 
-const Scene = lazy(() => import('../scene/Scene.tsx'));
+const loadScene = () => import('../scene/Scene.tsx');
 
 /**
  * The scene with the interface over it: title block, dock, panels, legends, the key list and
@@ -25,12 +26,11 @@ const Scene = lazy(() => import('../scene/Scene.tsx'));
 export default function World() {
   useKeys();
   useGestures();
+  const Scene = useChunk(loadScene);
   const shown = useSyncExternalStore(subscribeReveal, revealWords);
   return (
     <>
-      <Suspense>
-        <Scene />
-      </Suspense>
+      {Scene && createElement(Scene)}
       <WaypointLabels />
       <TitleBlock />
       <div className={shown ? 'corner-links' : 'corner-links before-reveal'}>

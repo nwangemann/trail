@@ -51,6 +51,15 @@ After the stylesheet went into the page and the scene's request moved ahead of t
 
 The first paint now needs the HTML alone. The scene's first frames barely move: on a slow connection the scene's code and the page's own script share one connection's worth of bytes, so asking sooner changes the order they arrive in and not the total. The differences in the last column are within what two runs of the same build give.
 
+The scene's two chunks are then shown the moment they arrive (`src/ui/useChunk.ts`) and no longer through React's `lazy` and `Suspense`, which hold back a suspended part for up to 0.3 s after its placeholder last showed. That wait was the unexplained 0.4 s of the second visit. Taken twice in turn with the build before it, the machine quieter than above (a load average of 6 to 8):
+
+| Profile            | Scene's code run | Renderer         | First frames     |
+| ------------------ | ---------------- | ---------------- | ---------------- |
+| Fast               | 0.26 (from 0.26) | 0.38 (from 0.38) | 0.42 (from 0.42) |
+| Slow, second visit | 0.53 (from 0.53) | 0.63 (from 0.93) | 0.67 (from 0.96) |
+
+A second visit on a slow connection reaches its first frames 0.3 s sooner. A first visit is unchanged: there the scene's code arrives after the wait would have ended anyway.
+
 ### Frames at rest
 
 | View                  | Frame work, 95th percentile | Draw calls |
