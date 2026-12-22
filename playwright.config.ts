@@ -11,6 +11,8 @@ export default defineConfig({
   // CI renders WebGL on the CPU: one worker keeps two scenes from sharing it (as in solar).
   ...(process.env.CI ? { workers: 1 } : {}),
   timeout: process.env.CI ? 120_000 : 30_000,
+  // The scene opens only once it is drawn, which can take more than 5 s on a CPU.
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: 'http://localhost:4177' },
