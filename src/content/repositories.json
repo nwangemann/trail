@@ -1,7 +1,7 @@
 [
   {
     "name": "soundscape",
-    "description": "The music theory of your recording: key, tempo, chords with Roman numerals, cadences and sections, analysed in the browser",
+    "description": "The music theory of your recording: key, tempo, chords with Roman numerals, cadences and sections, analyzed in the browser",
     "url": "https://github.com/nwangemann/soundscape",
     "homepage": "https://nwangemann.github.io/soundscape/",
     "language": "TypeScript",
